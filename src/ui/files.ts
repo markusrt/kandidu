@@ -8,6 +8,7 @@ import type { Messages } from "./i18n";
 export const loadDocx = () => import("../files/docx");
 export const loadPdf = () => import("../files/pdf");
 export const loadZip = () => import("../files/zip");
+export const loadOfficePdf = () => import("../files/officePdf");
 export const loadDemo = () => import("../files/demoTemplates");
 
 /** Reads a picked file after a cheap size check (no full read for huge files). */

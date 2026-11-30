@@ -3,22 +3,45 @@ import { findCvDocument } from "../../domain/documents";
 import { datedName, withExtension } from "../../domain/fileNames";
 import type { Lead, PackageDef, PackageItem } from "../../domain/lead";
 import {
+  buildCoverLetterData,
+  buildCvData,
+  missingValues,
+} from "../../domain/letterData";
+import {
   defaultPackage,
   effectivePackages,
   type PackagePreset,
   presetPackage,
   setPackages,
 } from "../../domain/packages";
+import { splitMissing } from "../../domain/placeholders";
 import { ZIP_MIME } from "../../files/mime";
 import { StoreError } from "../../storage/port";
 import { downloadBytes } from "../download";
-import { loadPdf, loadZip } from "../files";
-import { useMessages } from "../i18n";
+import {
+  activeTemplateBytes,
+  activeTemplateTags,
+  loadDocx,
+  loadOfficePdf,
+  loadPdf,
+  loadZip,
+} from "../files";
+import { letterFormatter, useMessages } from "../i18n";
+import { pdfAvailability } from "../isolation";
+import { PdfEnable, useConvertStatus } from "../PdfButton";
 import { Link } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
 import { newId, nowIso, todayIso } from "../time";
 import { useUnsavedGuard } from "../unsaved";
 import { PackageEditor } from "./PackageEditor";
+
+type LetterKind = "coverLetter" | "cv";
+const LETTER_KINDS: readonly LetterKind[] = ["coverLetter", "cv"];
+
+interface Part {
+  readonly bytes: Uint8Array;
+  readonly pageCount: number;
+}
 
 const PRESETS: readonly PackagePreset[] = [
   "coverLetterAndCv",
@@ -44,6 +67,13 @@ export function PackageStep({ lead }: { lead: Lead }) {
   const [definitions, setDefinitions] = useState(initial);
   const addHeading = useRef<HTMLHeadingElement>(null);
   const [preset, setPreset] = useState<PackagePreset>("coverLetterAndCv");
+  const regenerateId = useId();
+  const [availability] = useState(pdfAvailability);
+  const [regenerate, setRegenerate] = useState(false);
+  // Only the person's own templates replace uploaded PDFs, never the demo.
+  const regenerable = LETTER_KINDS.filter((kind) => snapshot.templates[kind]);
+  const [missing, setMissing] = useState<readonly string[]>();
+  const convert = useConvertStatus();
   // Added, removed or renamed packages only persist on save or download.
   const dirty =
     lead.status !== "review" &&
@@ -115,37 +145,121 @@ export function PackageStep({ lead }: { lead: Lead }) {
     return source;
   }
 
+  /**
+   * Cover letter and CV PDFs generated now from the templates, all with the
+   * same date (003 FR-002); nothing is stored (FR-010).
+   */
+  function letterData(kind: LetterKind, today: string) {
+    const fmt = letterFormatter(m);
+    const project = snapshot.projects.find((p) => p.id === lead.projectId);
+    return kind === "coverLetter"
+      ? buildCoverLetterData(snapshot.profile, project, lead, today, fmt)
+      : buildCvData(snapshot.profile, fmt, today);
+  }
+
+  /** Placeholders that would stay empty, as before a DOCX download (001 FR-025). */
+  async function emptyPlaceholders(
+    kinds: readonly LetterKind[],
+  ): Promise<string[]> {
+    const names = new Set<string>();
+    for (const kind of kinds) {
+      const bytes = await activeTemplateBytes(kind, snapshot, store, m);
+      const found = missingValues(
+        await activeTemplateTags(kind, bytes),
+        letterData(kind, todayIso()),
+      );
+      // The CV only insists on required data (clarification 2026-10-19).
+      for (const name of kind === "cv" ? splitMissing(found).required : found) {
+        names.add(name);
+      }
+    }
+    return [...names];
+  }
+
+  async function generateLetters(
+    kinds: readonly LetterKind[],
+    today: string,
+  ): Promise<Map<LetterKind, Part>> {
+    const [{ renderTemplate }, { convertDocxToPdf }, { inspectPdf }] =
+      await Promise.all([loadDocx(), loadOfficePdf(), loadPdf()]);
+    const generated = new Map<LetterKind, Part>();
+    for (const kind of kinds) {
+      const template = await activeTemplateBytes(kind, snapshot, store, m);
+      const pdf = await convertDocxToPdf(
+        renderTemplate(template, letterData(kind, today)),
+        convert.onProgress,
+      );
+      const { pageCount } = await inspectPdf(pdf);
+      generated.set(kind, { bytes: pdf, pageCount });
+    }
+    return generated;
+  }
+
   async function build() {
     const saved = await saveDefinitions(definitions);
     if (!saved) return;
+    const used = new Set(
+      saved.packages.flatMap((def) => def.items.map((item) => item.kind)),
+    );
+    const kinds = regenerate
+      ? regenerable.filter((kind) => used.has(kind))
+      : [];
+    if (kinds.length > 0 && missing === undefined) {
+      const found = await run(() => emptyPlaceholders(kinds));
+      if (!found) return;
+      if (found.length > 0) {
+        // Shown below; the next click builds anyway.
+        setMissing(found);
+        return;
+      }
+    }
     announce(m.package.building);
+    if (regenerate) convert.start();
     const result = await run(async () => {
       const [{ mergePdfs }, { zipFiles }] = await Promise.all([
         loadPdf(),
         loadZip(),
       ]);
+      // One date for the whole package, even across midnight.
+      const today = todayIso();
+      const generated = await generateLetters(kinds, today);
       const entries = [];
       let pageCount = 0;
       for (const def of saved.packages) {
-        const sources = def.items.map(sourceOf);
-        const parts = [];
-        for (const source of sources) {
-          parts.push(await store.readFile(source.fileId));
+        const parts: Part[] = [];
+        for (const item of def.items) {
+          const own =
+            item.kind === "document" ? undefined : generated.get(item.kind);
+          if (own) {
+            parts.push(own);
+          } else {
+            const source = sourceOf(item);
+            parts.push({
+              bytes: await store.readFile(source.fileId),
+              pageCount: source.pageCount,
+            });
+          }
         }
         entries.push({
-          name: def.fileName,
-          bytes: await mergePdfs(parts),
+          // Freshly dated documents get a freshly dated file name (FR-002).
+          name:
+            generated.size > 0
+              ? def.fileName.replace(/^\d{4}-\d{2}-\d{2}_/, `${today}_`)
+              : def.fileName,
+          bytes: await mergePdfs(parts.map((part) => part.bytes)),
           compress: false,
         });
-        pageCount += sources.reduce((sum, s) => sum + s.pageCount, 0);
+        pageCount += parts.reduce((sum, part) => sum + part.pageCount, 0);
       }
       downloadBytes(
         zipFiles(entries),
-        datedName(todayIso(), [lead.company.name, words.application], "zip"),
+        datedName(today, [lead.company.name, words.application], "zip"),
         ZIP_MIME,
       );
       return { pageCount, names: entries.map((e) => e.name) };
     });
+    convert.clear();
+    setMissing(undefined);
     if (result) {
       announce(
         result.names.length === 1
@@ -188,6 +302,7 @@ export function PackageStep({ lead }: { lead: Lead }) {
     setDefinitions(definitions.map((d) => (d.id === next.id ? next : d)));
   const items = definitions.flatMap((def) => def.items);
   const needsCv = items.some((item) => item.kind === "cv");
+  const cvGenerated = regenerate && regenerable.includes("cv");
   const documentMissing = items.some(
     (item) =>
       item.kind === "document" &&
@@ -199,7 +314,7 @@ export function PackageStep({ lead }: { lead: Lead }) {
     <>
       <h1>{m.package.heading}</h1>
       <p>{m.package.intro}</p>
-      {needsCv && !cv && (
+      {needsCv && !cv && !cvGenerated && (
         <p className="warning">
           {m.package.cvMissing}{" "}
           <Link to={{ name: "setup", step: "lebenslauf" }}>
@@ -269,13 +384,61 @@ export function PackageStep({ lead }: { lead: Lead }) {
         </div>
         {!presetAvailable && <p className="hint">{m.package.noEvidence}</p>}
       </section>
+      {availability === "ready" && regenerable.length > 0 && (
+        <>
+          <div className="check-field">
+            <input
+              id={regenerateId}
+              type="checkbox"
+              checked={regenerate}
+              disabled={busy || running}
+              onChange={(event) => {
+                setRegenerate(event.target.checked);
+                setMissing(undefined);
+              }}
+            />
+            <label htmlFor={regenerateId}>
+              {regenerable.length === 2
+                ? m.package.regenerate
+                : m.package.regenerateOnly(
+                    m.templates.kinds[regenerable[0] ?? "cv"],
+                  )}
+            </label>
+          </div>
+          {regenerate && missing && missing.length > 0 && (
+            <div className="warning">
+              <p>{m.coverLetter.missingHeading}</p>
+              <ul className="tag-list">
+                {missing.map((name) => (
+                  <li key={name}>
+                    <code>{`{${name}}`}</code>
+                  </li>
+                ))}
+              </ul>
+              <p className="hint">{m.package.missingHint}</p>
+            </div>
+          )}
+        </>
+      )}
+      {availability === "needs-reload" && regenerable.length > 0 && (
+        <PdfEnable disabled={busy || running} />
+      )}
       <div className="actions">
         <button
           type="button"
-          disabled={busy || running || (needsCv && !cv) || documentMissing}
+          disabled={
+            busy ||
+            running ||
+            (needsCv && !cv && !cvGenerated) ||
+            documentMissing
+          }
           onClick={() => void build()}
         >
-          {running ? m.package.building : m.package.download}
+          {running
+            ? m.package.building
+            : missing && missing.length > 0
+              ? m.package.downloadAnyway
+              : m.package.download}
         </button>
         <button
           type="button"
@@ -287,6 +450,7 @@ export function PackageStep({ lead }: { lead: Lead }) {
         </button>
         {dirty && <span className="hint">{m.common.unsaved}</span>}
       </div>
+      {convert.status && <p className="hint">{convert.status}</p>}
     </>
   );
 }

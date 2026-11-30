@@ -40,9 +40,63 @@
   departure from ADR 009 covered by ADR 012.
 - Owner input needed during the spike: Word PDFs of the synthetic fixtures
   A–C (after T002); does not block the gate page.
-- **Exact next action:** `/speckit-implement` from T001 (fail fast at T004:
-  if no conversion under the built CSP with isolation, go to T014 with
-  No-go). Node 24.21.0: put `~/.local/node/bin` first on `PATH`.
+- Implementation session (2026-11-30, same Amp thread as planning, because a
+  new orb would not have the two unpushed planning commits; context small).
+  Owner: "Starte die Umsetzung ab T001". Node 24.21.0 installed to
+  `~/.local/node` (SHA-256 checked), Playwright Chromium installed.
+- **C1 spike (US1) implemented and verified 2026-11-30; GATE T014 awaiting
+  the owner.** T001–T013 ticked. Fail-fast at T004 passed: a DOCX converts in
+  Chromium under the production CSP, also on a header-less server after one
+  deliberate service-worker reload. Files: `scripts/fetch-office-engine.mjs`
+  (pinned commit `510d93b`, SHA-256 per file, xz → `public/office/lo/`,
+  git-ignored; runs in `pnpm build` and CI with `actions/cache`),
+  `public/office/{worker,thread,uno}.js` (own glue, no upstream JS, no zetajs),
+  `public/coi-sw.js` (adds COOP/COEP, caches nothing, no `clients.claim`),
+  `src/files/officePdf.ts` (lazy chunk 1.5 KB; queue, timeouts, error codes),
+  `src/files/pdfSupport.ts`, `src/ui/isolation.ts`, `src/ui/PdfButton.tsx`,
+  CoverLetterStep/CvStep/PackageStep, `{Datum}` for CV, CSP
+  `'wasm-unsafe-eval'` + `worker-src 'self'`, second header-less preview in
+  `playwright.config.ts`, dev dependency `pdfjs-dist` 6.5.438 (Apache-2.0,
+  test-only). Fixtures A–C: `scripts/make-fidelity-templates.mjs`;
+  comparison `scripts/compare-fidelity.mjs` → `review/fidelity.md`, `review/img/`.
+- Measurements: first PDF 3.3 s, warm 0.16 s (e2e, local); through the Amp
+  portal with real download ~20 s. Engine raw 146 MB (wasm 94.5, data 51.0),
+  gzip ≈ 45 MB; GitHub Pages gzips `application/wasm` (checked on another
+  Pages site), Kandidu's own Pages transfer not measured yet. Initial JS bundle
+  unchanged (index 88.44 kB; main chunk 511 → 516 kB from the new UI). Zero
+  foreign requests in e2e and through both portals. Pixel 7 memory refusal not
+  reproducible in emulation (desktop Chromium has the memory); the
+  unsupported path is tested by stubbing.
+- Fidelity: Kandidu PDFs of A (1 page), B (1), C (3) rendered; Word PDFs
+  pending from the owner, so SC-001 is open. Aptos falls back (B).
+- Local review (Amp subagent, speckit-reviewer instructions): 1 blocker
+  (regenerate used demo templates when none was uploaded; e2e asserted it),
+  4 should-fix (no missing-value check; `clients.claim` made other tabs
+  "unsupported"; error codes for memory refusal, crash after ready, blocked
+  service worker; inner PDF names kept the old date), nits. All fixed: option
+  only for kinds with an own template, warning + "Trotzdem ZIP
+  herunterladen", inner names re-dated, codes per contract, UNO start
+  failures reported, worker creation errors mapped. Open nits: progress %
+  covers only `soffice.data`; fetch script trusts its stamp; `xz` needed for
+  the build; `uno.js` passes Short properties as Long; non-root base path
+  only code-read.
+- Checks (after the review fixes): `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 —
+  lint, typecheck, architecture, unit 31 files / 392 tests, build, e2e 139
+  passed / 5 skipped (main: 131 / 1; the 4 new skips are real-engine
+  journeys skipped on the mobile project). `e2e/pdf-generation.spec.ts`: 6
+  passed in desktop Chromium.
+- Model routing: Amp session; `pnpm models:check` not applicable.
+- Preview: orb services `kandidu-preview` (4182, headers) and `kandidu-pages`
+  (4183, `KANDIDU_NO_COI_HEADERS=1`), portals
+  <https://t-03hc02x78hg4k9i7qivw0wn4v-p27689.onamp.dev/> and
+  <https://t-03hc02x78hg4k9i7qivw0wn4v-p22676.onamp.dev/>, both converted a CV
+  through the portal; reachable via Amp only while this orb runs.
+- Gate page: `specs/003-pdf-generation/review/C1.md`. Questions: go/no-go;
+  accept ADR 012 artifact provenance (no license file upstream) or self-build.
+- **Exact next action:** wait for the owner's C1 decision and the Word PDFs
+  of fixtures A–C; then rerun `node scripts/compare-fidelity.mjs`, record
+  go/no-go, and on go plan US2/US3 with `/speckit-tasks`. Node 24.21.0: put
+  `~/.local/node/bin` first on `PATH`.
 
 ## 002-visual-design (done and shipped 2026-11-27)
 

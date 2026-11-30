@@ -151,3 +151,6 @@ vite.config.ts.timestamp-*
 # Browser test output
 playwright-report/
 test-results/
+
+# LibreOffice engine, fetched at build time (scripts/fetch-office-engine.mjs)
+public/office/lo/

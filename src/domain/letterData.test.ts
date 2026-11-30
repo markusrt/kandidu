@@ -40,6 +40,7 @@ describe("buildCvData", () => {
     const data = buildCvData(
       { ...sampleProfile(), birthDate: "2001-04-30" },
       fmt,
+      "2026-11-30",
     );
     expect(data.Vorname).toBe("Erika");
     expect(data.Name).toBe("Erika Musterfrau");
@@ -47,8 +48,18 @@ describe("buildCvData", () => {
     expect(data.Website).toBe("");
   });
 
+  it("fills {Datum} with the given day, not the birth date (003 FR-003)", () => {
+    const data = buildCvData(
+      { ...sampleProfile(), birthDate: "2001-04-30" },
+      fmt,
+      "2026-11-30",
+    );
+    expect(data.Datum).toBe("long(2026-11-30)");
+    expect(missingValues(["Datum", "Name"], data)).toEqual([]);
+  });
+
   it("works without a profile", () => {
-    expect(buildCvData(undefined, fmt).Name).toBe("");
+    expect(buildCvData(undefined, fmt, "2026-11-30").Name).toBe("");
   });
 });
 

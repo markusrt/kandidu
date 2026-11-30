@@ -6,6 +6,7 @@ import { DOCX_MIME } from "../../files/mime";
 import { downloadBytes } from "../download";
 import { activeTemplateBytes, activeTemplateTags, loadDocx } from "../files";
 import { letterFormatter, useMessages } from "../i18n";
+import { PdfButton } from "../PdfButton";
 import { Link } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
 import { todayIso } from "../time";
@@ -46,25 +47,21 @@ export function CoverLetterStep({ lead }: { lead: Lead }) {
     };
   }, [profile, project, lead, snapshot.templates.coverLetter, store, m]);
 
+  async function filledDocx() {
+    const bytes = await activeTemplateBytes("coverLetter", snapshot, store, m);
+    const { renderTemplate } = await loadDocx();
+    return renderTemplate(bytes, letterData());
+  }
+  const fileName = (extension: "docx" | "pdf") =>
+    datedName(
+      todayIso(),
+      [lead.company.name, m.letter.fileWords.coverLetter],
+      extension,
+    );
+
   async function download() {
     const done = await run(async () => {
-      const bytes = await activeTemplateBytes(
-        "coverLetter",
-        snapshot,
-        store,
-        m,
-      );
-      const { renderTemplate } = await loadDocx();
-      const out = renderTemplate(bytes, letterData());
-      downloadBytes(
-        out,
-        datedName(
-          todayIso(),
-          [lead.company.name, m.letter.fileWords.coverLetter],
-          "docx",
-        ),
-        DOCX_MIME,
-      );
+      downloadBytes(await filledDocx(), fileName("docx"), DOCX_MIME);
       return true;
     });
     if (done) announce(m.coverLetter.downloaded);
@@ -115,6 +112,12 @@ export function CoverLetterStep({ lead }: { lead: Lead }) {
               : m.coverLetter.download}
           </button>
         </div>
+        <PdfButton
+          docx={filledDocx}
+          fileName={() => fileName("pdf")}
+          anyway={missing.length > 0}
+          disabled={busy || running}
+        />
         <p className="hint">{m.coverLetter.pdfHowTo}</p>
       </section>
       <p>

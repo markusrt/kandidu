@@ -51,7 +51,7 @@ export const PLACEHOLDERS: readonly Placeholder[] = [
       ...(OPTIONAL_PROFILE.has(name) ? { optional: true as const } : {}),
     }),
   ),
-  { name: "Datum", kind: "text", templates: COVER, source: "system" },
+  { name: "Datum", kind: "text", templates: BOTH, source: "system" },
   ...[
     "Stelle",
     "Referenznummer",

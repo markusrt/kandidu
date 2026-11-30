@@ -401,8 +401,7 @@ export const de = {
       {
         text: "Textverarbeitung, Tabellenkalkulation, Englisch (gut) (Beispieltext – bitte ersetzen)",
       },
-      // {Datum} exists only in cover letters (CV: personal data only).
-      { text: "{Ort}", align: "right" },
+      { text: "{Ort}, {Datum}", align: "right" },
     ] as readonly DemoParagraph[],
     coverLetter: [
       { text: "{Name}", spaceAfter: 0, style: "Small" },
@@ -456,7 +455,7 @@ export const de = {
     toProfile: "Persönliche Daten ergänzen",
     downloadAnyway: "Trotzdem herunterladen",
     pdfHowTo:
-      "PDF erstellen: In Word „Datei → Speichern unter → PDF“, in LibreOffice „Datei → Exportieren als → Als PDF exportieren“.",
+      "PDF selbst erstellen: In Word „Datei → Speichern unter → PDF“, in LibreOffice „Datei → Exportieren als → Als PDF exportieren“.",
     uploadLabel: "Lebenslauf-PDF hochladen",
     current: (name: string, pages: string, size: string, date: string) =>
       `Aktuell: ${name} (${pages}, ${size}, hochgeladen am ${date})`,
@@ -861,7 +860,7 @@ export const de = {
     toProfile: "Persönliche Daten",
     downloadAnyway: "Trotzdem herunterladen",
     pdfHowTo:
-      "Öffne die Datei in Word oder LibreOffice, prüfe sie und speichere sie als PDF. Kandidu wandelt DOCX nicht selbst in PDF um.",
+      "Du kannst das PDF auch selbst erstellen: Öffne die DOCX-Datei in Word oder LibreOffice, prüfe sie und speichere sie als PDF.",
     downloaded: "Anschreiben heruntergeladen.",
     toGate: "Weiter zur Freigabe",
   },
@@ -947,6 +946,13 @@ export const de = {
     built: (name: string, pages: string) => `${name} erstellt (${pages}).`,
     cvMissing: "Das Lebenslauf-PDF fehlt. Lade es zuerst hoch.",
     toCv: "Lebenslauf-PDF hochladen",
+    regenerate:
+      "Anschreiben und Lebenslauf neu aus den Vorlagen erzeugen (mit heutigem Datum)",
+    regenerateOnly: (kind: string) =>
+      `${kind} neu aus der eigenen Vorlage erzeugen (mit heutigem Datum)`,
+    missingHint:
+      "Ergänze die Angaben im Lead oder in deinen persönlichen Daten – oder erstelle das Paket trotzdem.",
+    downloadAnyway: "Trotzdem ZIP herunterladen",
   },
 
   history: {
@@ -1015,6 +1021,21 @@ export const de = {
     empty: "Noch kein Text.",
   },
 
+  // PDF generation in the browser (003 spike, ADR 012).
+  pdf: {
+    download: "Als PDF herunterladen",
+    downloadAnyway: "Trotzdem als PDF herunterladen",
+    enable: "PDF-Erzeugung aktivieren",
+    enableHint:
+      "Kandidu kann PDFs direkt in diesem Browser erzeugen, ohne dass eine Datei dein Gerät verlässt. Dafür lädt die Seite einmal neu; deine gespeicherten Daten bleiben erhalten. Beim ersten PDF lädt Kandidu die PDF-Erzeugung einmalig herunter (etwa 45 MB).",
+    unsupported:
+      "In diesem Browser kann Kandidu keine PDFs erzeugen (z. B. auf dem Smartphone oder in einem privaten Fenster). Lade stattdessen das Word-Dokument herunter.",
+    starting: "PDF-Erzeugung wird gestartet …",
+    loading: (percent: number) => `PDF-Erzeugung wird geladen … ${percent} %`,
+    converting: "PDF wird erzeugt …",
+    downloaded: "PDF heruntergeladen.",
+  },
+
   errors: {
     "read-failed": "Die gespeicherten Daten konnten nicht gelesen werden.",
     "data-invalid":
@@ -1044,6 +1065,14 @@ export const de = {
     "render-failed":
       "Die Vorlage konnte nicht ausgefüllt werden. Prüfe sie unter „Vorlagen“.",
     "zip-failed": "Die ZIP-Datei konnte nicht erstellt werden.",
+    "pdf-engine-unsupported":
+      "Dieser Browser kann in Kandidu keine PDFs erzeugen (z. B. auf dem Smartphone oder in einem privaten Fenster). Lade das Word-Dokument herunter, speichere es in Word als PDF und lade das PDF hoch.",
+    "pdf-engine-load":
+      "Die PDF-Erzeugung konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut, oder lade ein selbst erstelltes PDF hoch.",
+    "pdf-convert-failed":
+      "Aus dieser Vorlage konnte kein PDF erzeugt werden. Lade das Word-Dokument herunter, speichere es in Word als PDF und lade das PDF hoch.",
+    "pdf-convert-timeout":
+      "Die PDF-Erzeugung hat zu lange gedauert und wurde abgebrochen. Versuche es erneut, oder lade ein selbst erstelltes PDF hoch.",
     "profile-invalid": "Bitte prüfe deine persönlichen Daten.",
     "title-invalid": "Bitte gib einen Titel mit höchstens 120 Zeichen ein.",
     "link-invalid":

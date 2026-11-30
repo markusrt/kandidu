@@ -7,7 +7,6 @@ Source of truth in code: `src/files/officePdf.ts`. Imported lazily from the UI
 
 ```ts
 type ConvertProgress =
-  | { phase: "isolating" }               // service worker registration / reload needed
   | { phase: "loading"; percent: number } // engine download and start
   | { phase: "converting" };
 
@@ -16,7 +15,10 @@ function convertDocxToPdf(
   onProgress?: (progress: ConvertProgress) => void,
 ): Promise<Uint8Array>; // PDF bytes; loads with inspectPdf without error
 
+// src/files/pdfSupport.ts (no converter load needed):
 function pdfEngineSupport(): "ready" | "needs-isolation" | "unsupported";
+// src/ui/isolation.ts: "needs-reload" when the coi service worker must be
+// registered and the page reloaded once; enablePdfEngine() does that.
 ```
 
 - One engine per tab, started on the first call, reused afterwards.
@@ -29,7 +31,7 @@ function pdfEngineSupport(): "ready" | "needs-isolation" | "unsupported";
 
 | Code | When | UI consequence |
 | --- | --- | --- |
-| `pdf-engine-unsupported` | no `SharedArrayBuffer`/`WebAssembly`, service worker blocked, memory reservation refused | message + "DOCX herunterladen und PDF hochladen" path (FR-007, FR-013) |
+| `pdf-engine-unsupported` | no `SharedArrayBuffer`/`WebAssembly`, worker or service worker cannot be created, memory reservation refused (abort text matching memory/RangeError) | message + "DOCX herunterladen und PDF hochladen" path (FR-007, FR-013) |
 | `pdf-engine-load` | engine files missing or fetch failed (e.g. offline before first load) | message, retry possible |
-| `pdf-convert-failed` | LibreOffice could not open or export the document | message, upload path |
+| `pdf-convert-failed` | LibreOffice could not open or export the document, or the engine crashed after it was ready | message, upload path |
 | `pdf-convert-timeout` | no result within 60 s; worker discarded | message, retry starts a fresh worker |

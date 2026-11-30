@@ -4,7 +4,11 @@ export type FileErrorCode =
   | "pdf-invalid"
   | "pdf-encrypted"
   | "render-failed"
-  | "zip-failed";
+  | "zip-failed"
+  | "pdf-engine-unsupported"
+  | "pdf-engine-load"
+  | "pdf-convert-failed"
+  | "pdf-convert-timeout";
 
 // Codes, not user-facing text; the UI localizes them.
 export class FileError extends Error {

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Planned 2026-11-30 (Spike, C1 for US1); not implemented
+**Status**: Spike US1 implemented and verified 2026-11-30; C1 GATE T014 awaiting the owner's go/no-go
 
 **Spec Language**: de-DE
 
@@ -222,7 +222,7 @@ erzeugten Fassung prüfen.
 
 - Die Umwandlung läuft mit einer quelloffenen, kostenlosen Technik; kostenpflichtige
   Bibliotheken bleiben ausgeschlossen (001, Out of Scope).
-- Ein einmaliger Download von etwa 30 MB beim ersten Erzeugen ist zumutbar, wenn
+- Ein einmaliger Download von etwa 45 MB (gemessen komprimiert; ursprünglich mit 30 MB angenommen) beim ersten Erzeugen ist zumutbar, wenn
   er erst bei Bedarf geschieht und danach im Browser zwischengespeichert ist.
 - Echte Vorlagen und Daten des Owners werden nie ins Repository übernommen; der
   Spike nutzt synthetische Vorlagen, der Owner testet seine eigenen im Browser.

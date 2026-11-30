@@ -38,8 +38,8 @@ go/no-go (see research R1).
   SHA-256 of each artifact, fetched at build time into `public/office/`
   (git-ignored), never at run time. Its JS glue has no license and is **not**
   reused; Kandidu writes its own worker.
-- `zetajs` 1.2.0 (MIT) as the UNO bridge in the worker, if it works with that
-  build; otherwise a minimal own bridge (research R2).
+- No `zetajs`: the build's own Embind UNO API (`Module.uno`) is enough; the
+  bridge is `public/office/uno.js` (research R2, decided in the spike).
 - `coi-serviceworker` (MIT) pattern for cross-origin isolation on GitHub Pages
   (own copy, ~40 lines, research R3).
 
@@ -103,8 +103,9 @@ Post-design re-check: unchanged.
 3. **Converter port** — `src/files/officePdf.ts` exposes
    `convertDocxToPdf(bytes, onProgress)` (contract:
    [contracts/pdf-converter.md](contracts/pdf-converter.md)); it owns one
-   lazily started module worker `src/files/officePdf.worker.ts`, a queue of one
-   job, a timeout, and typed `FileError` codes (`pdf-engine-unsupported`,
+   lazily started classic worker `public/office/worker.js` (with `thread.js`
+   and `uno.js`, because Emscripten's `soffice.js` is a classic script), a
+   queue of one job, a timeout, and typed `FileError` codes (`pdf-engine-unsupported`,
    `pdf-engine-load`, `pdf-convert-failed`, `pdf-convert-timeout`).
 4. **Date** — `buildCvData(profile, fmt, today)` adds `Datum`; placeholder
    catalog marks `Datum` valid for CV templates; contract
@@ -149,14 +150,18 @@ scripts/compare-fidelity.mjs        # NEW PDF → PNG side by side (gate evidenc
 public/coi-sw.js                    # NEW COOP/COEP service worker
 public/office/                      # NEW git-ignored engine files
 src/files/officePdf.ts              # NEW converter port (lazy, worker owner)
-src/files/officePdf.worker.ts       # NEW LibreOffice in a worker
 src/files/officePdf.test.ts         # NEW error mapping, queue, timeout
+src/files/pdfSupport.ts             # NEW availability check (no converter load)
+public/office/worker.js             # NEW classic worker hosting soffice.js
+public/office/thread.js             # NEW pthread entry (no blob: workers)
+public/office/uno.js                # NEW UNO load + writer_pdf_Export
+src/ui/PdfButton.tsx                # NEW PDF download / enable / progress
 src/files/errors.ts                 # new FileError codes
 src/domain/letterData.ts            # Datum in CV data
 src/domain/placeholders.ts          # Datum allowed for CV
 src/ui/isolation.ts                 # NEW register service worker on demand
 src/ui/lead/CoverLetterStep.tsx     # PDF download
-src/ui/setup/…                      # CV PDF download (file found in tasks)
+src/ui/setup/CvStep.tsx             # CV PDF download
 src/ui/lead/PackageStep.tsx         # regenerate option
 src/ui/i18n/de.ts                   # new strings
 vite.config.ts                      # CSP, dev/preview headers

@@ -23,9 +23,18 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: {
-    command: `pnpm preview --host 127.0.0.1 --port ${port} --strictPort`,
-    url: origin,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: `pnpm preview --host 127.0.0.1 --port ${port} --strictPort`,
+      url: origin,
+      reuseExistingServer: false,
+    },
+    // Like GitHub Pages: no COOP/COEP headers (003, ADR 012).
+    {
+      command: `pnpm preview --host 127.0.0.1 --port ${port + 1} --strictPort`,
+      url: `http://127.0.0.1:${port + 1}`,
+      env: { KANDIDU_NO_COI_HEADERS: "1" },
+      reuseExistingServer: false,
+    },
+  ],
 });
