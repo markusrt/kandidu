@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft (specify done; clarification questions open)
+**Status**: Planned 2026-11-30 (Spike, C1 for US1); not implemented
 
 **Spec Language**: de-DE
 
@@ -32,6 +32,14 @@ US2 und US3 werden erst nach einem Go geplant.
 
 Dieses Feature ändert die Owner-Entscheidung „Kein DOCX→PDF im Browser“ (001,
 FR-026, Out of Scope) auf Wunsch des Owners vom 2026-11-30.
+
+## Clarifications
+
+### Session 2026-11-30
+
+- Q: Bleibt der manuelle Upload neben der erzeugten PDF bestehen? → A: Ja, als Ausweichweg (US3), falls eine Vorlage oder ein Gerät die Umwandlung nicht schafft.
+- Q: Woran wird „originalgetreu genug“ gemessen? → A: Der Owner entscheidet am Gate mit seinen eigenen Vorlagen in der laufenden App; dazu kommen automatische Vergleiche mit synthetischen Vorlagen, bei denen Seitenzahl und Umbrüche gleich sein müssen.
+- Q: Welche Geräte müssen umwandeln können? → A: Desktop-Browser. Auf dem Smartphone erscheint eine verständliche Meldung, der Upload-Weg bleibt.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -171,16 +179,17 @@ erzeugten Fassung prüfen.
   späteren Aufruf sowie die Dauer einer Umwandlung messen und dokumentieren.
 - **FR-010**: Bestehende gespeicherte Daten und Sicherungsdateien MUST weiter
   lesbar bleiben; der Spike ändert das Datenformat nicht.
-- **FR-011**: Ob der manuelle Upload neben der erzeugten PDF bestehen bleibt:
-  [NEEDS CLARIFICATION: Bleibt der Upload als Ausweichweg (US3), oder entfällt er
-  nach einem Go ganz?]
-- **FR-012**: Woran der Owner „originalgetreu genug“ misst:
-  [NEEDS CLARIFICATION: Entscheidet der Owner am Gate anhand seiner eigenen
-  Vorlagen in der laufenden App, oder gilt eine feste Schwelle aus dem
-  automatischen Vergleich?]
-- **FR-013**: Welche Geräte die Umwandlung können müssen:
-  [NEEDS CLARIFICATION: Reicht Desktop (Chrome, Edge, Firefox, Safari), oder muss
-  die Umwandlung auch auf dem Smartphone laufen?]
+- **FR-011**: Der manuelle Upload eines selbst erzeugten PDFs MUST als
+  Ausweichweg bestehen bleiben, auch nach einem Go (US3, Clarification
+  2026-11-30).
+- **FR-012**: Ob die Umwandlung originalgetreu genug ist, MUST der Owner am
+  Spike-Gate mit seinen eigenen Vorlagen in der laufenden App entscheiden; die
+  automatischen Vergleiche (FR-008, SC-001) liefern ihm die Grundlage und gelten
+  nur bei gleicher Seitenzahl und gleichen Seitenumbrüchen als bestanden.
+- **FR-013**: Die Umwandlung MUST in aktuellen Desktop-Browsern laufen. Auf
+  Geräten, auf denen sie nicht starten kann (z. B. Smartphones mit zu wenig
+  Speicher), MUST eine verständliche Meldung erscheinen, und der Upload-Weg
+  MUST bleiben.
 
 ### Key Entities
 

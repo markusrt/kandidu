@@ -1,0 +1,45 @@
+# ADR 012: In-browser DOCX→PDF engine
+
+Status: proposed for 003-pdf-generation on 2026-11-30 (spike); the owner
+decides at the C1 gate. Revises 001 FR-026 ("no DOCX→PDF") at the owner's
+request of 2026-11-30.
+
+## Context
+
+Kandidu fills Word templates, but the person converts them to PDF in Word or
+LibreOffice and uploads the PDFs. The date inside the PDFs is then the day of
+conversion, not the day of the application (001 backlog R6). The owner wants
+Kandidu to create both PDFs itself with the current date. Constraints: no
+server, no foreign requests at run time (001 FR-039), no paid libraries,
+static hosting on GitHub Pages.
+
+## Decision (proposed)
+
+- Engine: LibreOffice 26.8.3 compiled to WebAssembly (MPL-2.0), prebuilt
+  artifacts from `Skitionek/serverless-office-converter` commit `510d93b`,
+  pinned by SHA-256, fetched at build time into `public/office/` and served
+  from Kandidu's origin. The repository's unlicensed JS glue is not reused.
+- Bridge: `zetajs` 1.2.0 (MIT) if compatible, else own minimal bridge.
+- Runs in a dedicated Web Worker, loaded only on the first PDF request.
+- Cross-origin isolation through an own service worker adding COOP/COEP,
+  registered on demand (one reload).
+- CSP: `script-src 'self' 'wasm-unsafe-eval'`, `worker-src 'self'`.
+- New `src/files/officePdf.ts` adapter with typed `FileError` codes; the manual
+  PDF upload stays as fallback.
+
+## Consequences
+
+- First PDF costs a ~30 MB download (measured in the spike) and a ~10 s start;
+  later uses are cached by the browser.
+- A service worker now controls the app's pages; a bug there can affect every
+  page, so it only adds headers and never caches app files.
+- The build needs network access to github.com once per engine version; CI
+  caches the files.
+- Fidelity depends on fonts in the build: Calibri/Cambria are substituted
+  metric-compatibly, Aptos and custom fonts are not.
+- License risk: the artifact repository has no license file. If the owner does
+  not accept redistributing these binaries, the go path is a self-built
+  LibreOffice WASM (same engine, clean provenance, long CI build) by amending
+  this ADR.
+- Smartphones may refuse the ~1 GB memory reservation; they get a message and
+  the upload path.
