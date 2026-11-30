@@ -1,6 +1,37 @@
 # Current handoff
 
-## 002-visual-design (active feature, started 2026-11-27)
+## 003-pdf-generation (active feature, started 2026-11-30)
+
+- Branch: **`003-pdf-generation`** (local, from local `main` = `origin/main`
+  `861fb47`). Not pushed. Spec language de-DE.
+- Owner brief (chat 2026-11-30, verbatim): "Kannst du mal recherchieren ob wir
+  die PDF generierung verbessern können. D.h. das Kandidu selbsttändig die Word
+  Dokumente als PDF aktualisiert ohne extra Upload. Das Datum sollte dann auch
+  überall, d.h. Lebenslauf und Anschreiben aktuell sein." After the research
+  answer: "Leg den Spike als Feature 003 an und plane ihn mit Spec Kit".
+  This revises the 001 owner decision FR-026 (no DOCX→PDF) and picks up
+  001-Backlog R6.
+- Research (2026-11-30): in-browser DOCX→PDF via LibreOffice compiled to
+  WebAssembly. Candidate `serverless-office-converter` (MPL-2.0, LibreOffice
+  26.8, Web Worker, ~30 MB xz download, ~10 s first start, 0.1–2 s per
+  conversion, needs cross-origin isolation via a service worker on GitHub
+  Pages, ~1 GB wasm memory, fonts Carlito/Caladea/Liberation/DejaVu).
+  Rejected: `@matbee/libreoffice-converter` (~240 MB), ZetaOffice CDN
+  (foreign requests, FR-039), Nutrient/Apryse (paid). Not yet verified in
+  this repo.
+- Specify done: `specs/003-pdf-generation/spec.md`, checklist
+  `checklists/requirements.md`. Intended delivery mode: Spike (C1) for US1;
+  US2/US3 after a go.
+- **Pending (blocks plan):** owner answers to FR-011 (keep manual upload as
+  fallback?), FR-012 (how fidelity is judged), FR-013 (devices). Asked in chat
+  2026-11-30 with recommendations.
+- **Exact next action:** record the owner's answers in spec `## Clarifications`,
+  then `/speckit-plan` (ADR for the converter, CSP `'wasm-unsafe-eval'`,
+  COOP/COEP service worker), `/speckit-tasks`, `/speckit-analyze`, commit
+  `docs: specify and plan 003-pdf-generation`. Node 24.21.0: put
+  `~/.local/node/bin` first on `PATH`.
+
+## 002-visual-design (done and shipped 2026-11-27)
 
 - Branch: **`002-visual-design`** (local, from local `main` at `0a90efd`,
   which equals `origin/main` after the fetch of 2026-11-27). Not pushed.
