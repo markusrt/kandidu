@@ -53,7 +53,16 @@ describe("message catalogs", () => {
 });
 
 const DEMO_CORE = {
-  cv: ["Name", "Strasse", "PLZ", "Ort", "Telefon", "EMail", "Geburtsdatum"],
+  cv: [
+    "Name",
+    "Strasse",
+    "PLZ",
+    "Ort",
+    "Telefon",
+    "EMail",
+    "Geburtsdatum",
+    "Datum",
+  ],
   coverLetter: [
     "Name",
     "Datum",

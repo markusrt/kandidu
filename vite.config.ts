@@ -4,9 +4,12 @@ import { defineConfig } from "vitest/config";
 
 // Production pages may only talk to their own origin (FR-039, research R7).
 // The dev server stays without CSP because React refresh injects inline code.
+// 'wasm-unsafe-eval' and worker-src let the PDF engine (ADR 012) compile
+// LibreOffice's WebAssembly in a same-origin worker.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "worker-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "connect-src 'self'",
@@ -45,8 +48,21 @@ function appVersion(now: Date): string {
   return `1.0.${yyMM}.${ddHH}`;
 }
 
+// The PDF engine needs cross-origin isolation (SharedArrayBuffer). Local
+// servers send the headers; KANDIDU_NO_COI_HEADERS=1 leaves them out to
+// emulate GitHub Pages, where public/coi-sw.js adds them (ADR 012).
+const isolationHeaders =
+  process.env.KANDIDU_NO_COI_HEADERS === "1"
+    ? {}
+    : {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp",
+      };
+
 export default defineConfig({
   plugins: [react(), cspPlugin()],
+  server: { headers: isolationHeaders },
+  preview: { headers: isolationHeaders },
   define: {
     __APP_VERSION__: JSON.stringify(appVersion(new Date())),
   },

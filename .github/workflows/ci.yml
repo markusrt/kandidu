@@ -15,6 +15,11 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
+      # PDF engine (ADR 012): pinned files, fetched once per pin and cached.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: public/office/lo
+          key: office-engine-${{ hashFiles('scripts/fetch-office-engine.mjs') }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm verify
@@ -77,11 +82,17 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
+      # PDF engine (ADR 012): pinned files, fetched once per pin and cached.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: public/office/lo
+          key: office-engine-${{ hashFiles('scripts/fetch-office-engine.mjs') }}
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         id: pages
       - name: Build for the Pages base path
         run: |
           pnpm install --frozen-lockfile
+          node scripts/fetch-office-engine.mjs
           pnpm exec vite build --base "${{ steps.pages.outputs.base_path }}/"
           cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

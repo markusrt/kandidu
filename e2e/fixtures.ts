@@ -145,6 +145,22 @@ export async function pdfPageWidths(bytes: Uint8Array): Promise<number[]> {
   return doc.getPages().map((page) => Math.round(page.getWidth()));
 }
 
+/** Text of every page, in order (for PDFs Kandidu generates, 003). */
+export async function pdfText(bytes: Uint8Array): Promise<string[]> {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = pdfjs.getDocument({ data: bytes.slice() });
+  const doc = await task.promise;
+  const pages: string[] = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const content = await (await doc.getPage(n)).getTextContent();
+    pages.push(
+      content.items.map((item) => ("str" in item ? item.str : "")).join(" "),
+    );
+  }
+  await task.destroy();
+  return pages;
+}
+
 export async function readFixture(name: string): Promise<string> {
   return readFile(
     new URL(`../src/llm/fixtures/${name}.txt`, import.meta.url),

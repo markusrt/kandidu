@@ -54,9 +54,11 @@ export function letterAddress(lead: Lead): Address {
   return lead.company.address ?? {};
 }
 
+/** `today` (`YYYY-MM-DD`) fills `{Datum}`, also in the CV (003 FR-003). */
 export function buildCvData(
   profile: Profile | undefined,
   fmt: LetterFormatter,
+  today: string,
 ): TemplateData {
   const value = (text: string | undefined) => text?.trim() ?? "";
   return {
@@ -75,6 +77,7 @@ export function buildCvData(
     Geburtsort: value(profile?.birthPlace),
     Staatsangehoerigkeit: value(profile?.nationality),
     Website: value(profile?.website),
+    Datum: fmt.longDate(today),
   };
 }
 
@@ -108,8 +111,7 @@ export function buildCoverLetterData(
   const address = letterAddress(lead);
   const override = lead.salutationOverride?.trim();
   return {
-    ...buildCvData(profile, fmt),
-    Datum: fmt.longDate(today),
+    ...buildCvData(profile, fmt, today),
     Stelle: letterPosition(lead, project),
     Referenznummer: value(lead.position.referenceNumber),
     Firma: value(lead.company.name),

@@ -33,7 +33,10 @@ tasks and recorded in STATUS and the C1 gate page.
 
 ## R2. Bridge to LibreOffice in the worker
 
-- **Decision**: try `zetajs` 1.2.0 (MIT, 63 KB) for UNO calls
+- **Result (spike)**: no `zetajs`. The build's own Embind UNO API
+  (`Module.uno`, `uno_Any`, `uno_Sequence_…PropertyValue`) covers load and
+  `storeToURL`; the bridge is `public/office/uno.js`.
+- **Original plan**: try `zetajs` 1.2.0 (MIT, 63 KB) for UNO calls
   (`loadComponentFromURL` hidden, `storeToURL` with `writer_pdf_Export`).
 - **Spike**: the pinned build limits Embind to 48 UNO types; if zetajs needs
   more, write a minimal bridge using `Module.uno_scripts` and the embind
@@ -56,6 +59,11 @@ tasks and recorded in STATUS and the C1 gate page.
 ## R4. Serving the engine
 
 - **Decision (start)**: decompress at build time and serve raw files.
+- **Measured (2026-11-30)**: raw 146 MB (wasm 94.5 MB, data 51.0 MB); gzip -6
+  gives 35.4 + 9.1 MB ≈ 45 MB. GitHub Pages serves `application/wasm` with
+  `content-encoding: gzip` (checked on webassembly.github.io), so the expected
+  first-use transfer is about 45 MB. Vite preview does not compress (146 MB).
+  Not yet measured on Kandidu's own Pages deployment (needs a merge).
 - **Spike**: measure transfer size from GitHub Pages (does Pages gzip
   `application/wasm`?). If the transfer is far above 30 MB, switch to serving
   xz parts and decompress in the service worker (needs a MIT xz decoder, ~20 KB)

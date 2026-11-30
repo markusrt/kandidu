@@ -23,12 +23,15 @@ const block = (name: string, children: TemplateTag[]): TemplateTag => ({
 });
 
 describe("placeholder catalog", () => {
-  it("has unique names and limits the CV to personal data", () => {
+  it("has unique names and limits the CV to personal data and the date", () => {
     const names = PLACEHOLDERS.map((p) => p.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(placeholdersFor("cv").every((p) => p.source === "profile")).toBe(
-      true,
-    );
+    expect(
+      placeholdersFor("cv")
+        .filter((p) => p.source !== "profile")
+        .map((p) => p.name),
+    ).toEqual(["Datum"]);
+    expect(checkTemplateTags([text("Datum")], "cv")).toEqual([]);
     expect(placeholdersFor("coverLetter").map((p) => p.name)).toContain(
       "Motivation",
     );

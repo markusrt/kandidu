@@ -16,6 +16,7 @@ import {
 } from "../files";
 import { focusOnMount, useReturnFocus } from "../focus";
 import { letterFormatter, useMessages } from "../i18n";
+import { PdfButton } from "../PdfButton";
 import { Link } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
 import { newId, nowIso, todayIso } from "../time";
@@ -40,7 +41,7 @@ export function CvStep() {
       const tags = await activeTemplateTags("cv", bytes);
       const found = missingValues(
         tags,
-        buildCvData(profile, letterFormatter(m)),
+        buildCvData(profile, letterFormatter(m), todayIso()),
       );
       if (!cancelled) setMissing(found);
     });
@@ -49,27 +50,28 @@ export function CvStep() {
     };
   }, [profile, snapshot.templates.cv, store, m]);
 
+  async function filledDocx() {
+    const bytes = await activeTemplateBytes("cv", snapshot, store, m);
+    const { renderTemplate } = await loadDocx();
+    return renderTemplate(
+      bytes,
+      buildCvData(profile, letterFormatter(m), todayIso()),
+    );
+  }
+  const fileName = (extension: "docx" | "pdf") =>
+    datedName(
+      todayIso(),
+      [
+        profile?.firstName ?? "",
+        profile?.lastName ?? "",
+        m.letter.fileWords.cv,
+      ],
+      extension,
+    );
+
   async function download() {
     await run(async () => {
-      const bytes = await activeTemplateBytes("cv", snapshot, store, m);
-      const { renderTemplate } = await loadDocx();
-      const out = renderTemplate(
-        bytes,
-        buildCvData(profile, letterFormatter(m)),
-      );
-      downloadBytes(
-        out,
-        datedName(
-          todayIso(),
-          [
-            profile?.firstName ?? "",
-            profile?.lastName ?? "",
-            m.letter.fileWords.cv,
-          ],
-          "docx",
-        ),
-        DOCX_MIME,
-      );
+      downloadBytes(await filledDocx(), fileName("docx"), DOCX_MIME);
     });
   }
 
@@ -170,6 +172,12 @@ export function CvStep() {
             {required.length > 0 ? m.cv.downloadAnyway : m.cv.downloadFilled}
           </button>
         </div>
+        <PdfButton
+          docx={filledDocx}
+          fileName={() => fileName("pdf")}
+          anyway={required.length > 0}
+          disabled={busy || running}
+        />
         <p className="hint">{m.cv.pdfHowTo}</p>
       </section>
       <section className="card">

@@ -19,7 +19,8 @@ static hosting on GitHub Pages.
   artifacts from `Skitionek/serverless-office-converter` commit `510d93b`,
   pinned by SHA-256, fetched at build time into `public/office/` and served
   from Kandidu's origin. The repository's unlicensed JS glue is not reused.
-- Bridge: `zetajs` 1.2.0 (MIT) if compatible, else own minimal bridge.
+- Bridge: the build's own Embind UNO API in `public/office/uno.js` (no
+  zetajs; decided in the spike).
 - Runs in a dedicated Web Worker, loaded only on the first PDF request.
 - Cross-origin isolation through an own service worker adding COOP/COEP,
   registered on demand (one reload).
@@ -29,7 +30,9 @@ static hosting on GitHub Pages.
 
 ## Consequences
 
-- First PDF costs a ~30 MB download (measured in the spike) and a ~10 s start;
+- First PDF costs about 45 MB transfer with gzip (146 MB raw; GitHub Pages
+  gzips wasm) and a few seconds to start (3.3 s locally, ~20 s through the
+  Amp portal including download);
   later uses are cached by the browser.
 - A service worker now controls the app's pages; a bug there can affect every
   page, so it only adds headers and never caches app files.
