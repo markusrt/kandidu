@@ -19,17 +19,30 @@
   Rejected: `@matbee/libreoffice-converter` (~240 MB), ZetaOffice CDN
   (foreign requests, FR-039), Nutrient/Apryse (paid). Not yet verified in
   this repo.
-- Specify done: `specs/003-pdf-generation/spec.md`, checklist
-  `checklists/requirements.md`. Intended delivery mode: Spike (C1) for US1;
-  US2/US3 after a go.
-- **Pending (blocks plan):** owner answers to FR-011 (keep manual upload as
-  fallback?), FR-012 (how fidelity is judged), FR-013 (devices). Asked in chat
-  2026-11-30 with recommendations.
-- **Exact next action:** record the owner's answers in spec `## Clarifications`,
-  then `/speckit-plan` (ADR for the converter, CSP `'wasm-unsafe-eval'`,
-  COOP/COEP service worker), `/speckit-tasks`, `/speckit-analyze`, commit
-  `docs: specify and plan 003-pdf-generation`. Node 24.21.0: put
-  `~/.local/node/bin` first on `PATH`.
+- Owner answers (chat 2026-11-30, verbatim): "Q1: A, Q2: A, Q3: A" → upload
+  stays as fallback (FR-011); owner judges fidelity with own templates at the
+  gate, synthetic comparisons need equal page count and breaks (FR-012);
+  desktop browsers, phones get a message (FR-013). Recorded in spec
+  `## Clarifications`.
+- Planning findings (2026-11-30): the npm package `serverless-office-converter`
+  is **not published** (npm 404) and its GitHub repository has **no license
+  file**. Plan: fetch only the LibreOffice WASM artifacts (MPL-2.0) of commit
+  `510d93b` at build time, pinned by SHA-256, and write our own worker glue;
+  `zetajs` 1.2.0 (MIT) as UNO bridge if compatible. License risk is an owner
+  decision at C1 ([ADR 012](adr/012-in-browser-pdf-engine.md), proposed);
+  fallback is a self-built LibreOffice WASM.
+- **Delivery Mode: Spike (C1)**. Reason: whether the in-browser engine renders
+  real Word templates faithfully, fast enough and without foreign requests on
+  GitHub Pages is open. tasks.md holds the spike (T001–T014, GATE T014);
+  US2/US3 follow after a go.
+- Analyze (by hand, 2026-11-30): every task cites FR/SC IDs; FR-001–FR-013 and
+  SC-001–SC-007 covered; gaps by design: US2, US3. No constitution conflict;
+  departure from ADR 009 covered by ADR 012.
+- Owner input needed during the spike: Word PDFs of the synthetic fixtures
+  A–C (after T002); does not block the gate page.
+- **Exact next action:** `/speckit-implement` from T001 (fail fast at T004:
+  if no conversion under the built CSP with isolation, go to T014 with
+  No-go). Node 24.21.0: put `~/.local/node/bin` first on `PATH`.
 
 ## 002-visual-design (done and shipped 2026-11-27)
 
