@@ -1,4 +1,4 @@
-# Data model: 003-pdf-generation (spike)
+# Data model: 003-pdf-generation
 
 No stored data changes in the spike (FR-010). IndexedDB schema, backup format
 and existing records stay as they are; generated PDFs live only in memory
@@ -17,9 +17,21 @@ until downloaded or zipped.
   text says it is the date of creation. Existing CV templates without
   `{Datum}` stay valid.
 
-## After a go (US2/US3, not in the spike)
+## US2/US3 (Light, after the C1 go)
 
-Expected changes to plan then: a per-lead choice "generated" vs "uploaded"
-cover letter, the global CV PDF becoming optional, gate conditions (001
-FR-028/FR-029) based on the template instead of an upload, and a schema and
-backup migration. Decided in the post-C1 `/speckit-tasks` run.
+Decided with the owner on 2026-12-01 (spec Clarifications, FR-014–FR-021).
+
+- **Lead** gains one optional field
+  `releasedTemplates?: { coverLetter?: Sha256Hex; cv?: Sha256Hex }`
+  (`Sha256Hex` = 64 lowercase hex characters). Set by `confirmGate` for each
+  kind that will be generated (no uploaded PDF for that kind at release, own
+  template present); removed by `backToReview` (FR-016). No generated PDF is
+  stored.
+- **Choice generated vs uploaded** is not stored: an uploaded PDF
+  (`lead.coverLetterPdf`, global CV document) wins; without one, the package
+  generates from the current own template (FR-017, FR-018). "Erzeugte Fassung
+  verwenden" removes the uploaded PDF (FR-019).
+- **Schema**: `leadSchema` (strict) adds `releasedTemplates` as optional;
+  `SCHEMA_VERSION` stays 2 because every stored record and backup without the
+  field stays valid (FR-021). No migration step.
+- **Backup**: unchanged format; the field travels inside the lead record.

@@ -3,8 +3,8 @@
 ## 003-pdf-generation (active feature, started 2026-11-30)
 
 - Branch: **`003-pdf-generation`** (local, from local `main` = `origin/main`
-  `861fb47`). Pushed and merged with the C1 spike (2026-12-01). Spec
-  language de-DE.
+  `861fb47`). Pushed and merged with the C1 spike (2026-12-01, PR #9);
+  US2/US3 continue on `003-pdf-generation-c3`. Spec language de-DE.
 - Owner brief (chat 2026-11-30, verbatim): "Kannst du mal recherchieren ob wir
   die PDF generierung verbessern können. D.h. das Kandidu selbsttändig die Word
   Dokumente als PDF aktualisiert ohne extra Upload. Das Datum sollte dann auch
@@ -123,12 +123,40 @@
   GitHub Pages with the upstream engine artifacts (ADR 012). Git LFS for the
   later checked-in engine binaries: suggested by the owner, to be decided in
   ADR 012 when the mini-runner build reports.
-- **Exact next action:** on a new branch `003-pdf-generation-c3` from the
-  updated `main`: record the ship result, then `/speckit-tasks` for US2
-  (release without upload) and US3 (upload as fallback) as Light with one C3
-  gate, then `/speckit-analyze`; integrate the self-built engine when the
-  mini-runner thread reports. Node 24.21.0: put `~/.local/node/bin` first on
-  `PATH`.
+- **C1 ship result (2026-12-01):** PR
+  <https://github.com/markusrt/kandidu/pull/9> merged after green CI
+  (rebase); `main` at `b1c7231`; Pages run
+  <https://github.com/markusrt/kandidu/actions/runs/46587034529> succeeded;
+  live <https://markusrt.github.io/kandidu/>. Live check (Playwright, desktop
+  Chromium): not isolated on first load, isolated after the one deliberate
+  reload, demo CV PDF in 20.2 s, zero foreign requests; engine files under
+  `/kandidu/office/lo/` answer 200, gzip transfer 45.2 MB (wasm 35.6 MB,
+  data 9.4 MB). This closes the "base path only code-read" nit.
+- Branch for US2/US3: **`003-pdf-generation-c3`** (local, from `origin/main`
+  `b1c7231`).
+- Parallel work: feature **004-template-download** in Amp thread
+  T-01a2302e-6074-716f-a318-b37a0878a81b (branch `004-template-download`)
+  owns `src/ui/setup/TemplatesStep.tsx` and the `templates` section of
+  `de.ts`; 003 does not touch them. Expected conflict only in STATUS.md.
+- US2/US3 planning (2026-12-01): owner answers to five questions, chat,
+  verbatim: "1. A, also die Freigabe wird formal in den Daten festgehalten
+  aber nicht im PDF, ggf. könntest du den SHA der Vorlage mit speichern und
+  eine Warnung ausgeben wenn die Vorlage nicht dem Freigabestand entspricht
+  2. A, siehe auch 1 3. Ja 4. Ja 5. Ja". Recorded in spec Clarifications
+  (session "US2/US3 planning"), FR-014–FR-021, SC-008–SC-011; plan "US2/US3
+  design"; data-model "US2/US3" (optional `Lead.releasedTemplates`,
+  `SCHEMA_VERSION` stays 2). **Delivery Mode: Light (C3)**. Tasks T015–T031
+  (GATE T031). The spike's package checkbox is replaced: an uploaded PDF
+  wins, otherwise the package generates from the own template.
+- Analyze (by hand, 2026-12-01): every new task cites FR/SC IDs; FR-014–FR-021
+  and SC-008–SC-011 covered; no constitution conflict; no boundary rule change
+  (UI gets `src/files/hash.ts`, backup keeps its own `sha256Hex`).
+- Git LFS (owner suggestion, 2026-12-01) for the later checked-in engine:
+  decide in ADR 012 when the mini-runner thread reports.
+- **Exact next action:** `/speckit-implement` from T015 (US2) on branch
+  `003-pdf-generation-c3`; commit US2, then US3, then polish and GATE T031.
+  Integrate the self-built engine when the mini-runner thread reports. Node
+  24.21.0: put `~/.local/node/bin` first on `PATH`.
 
 ## 002-visual-design (done and shipped 2026-11-27)
 
