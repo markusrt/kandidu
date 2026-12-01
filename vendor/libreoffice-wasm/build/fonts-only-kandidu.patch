@@ -1,0 +1,29 @@
+diff --git a/static/CustomTarget_emscripten_fs_image.mk b/static/CustomTarget_emscripten_fs_image.mk
+index 7e4057ec9..b60318271 100644
+--- a/static/CustomTarget_emscripten_fs_image.mk
++++ b/static/CustomTarget_emscripten_fs_image.mk
+@@ -1805,7 +1805,23 @@ $(emscripten_fs_image_WORKDIR)/soffice.data.concat_lists: $(gb_emscripten_fs_ima
+ 	    $(shell cat $(call gb_Package_get_target,$(list)) >> $@.tmp))
+ 	$(shell mv $@.tmp $@)
+ 
+-gb_emscripten_fs_image_all_files = $(gb_emscripten_fs_image_files) $(shell cat $(emscripten_fs_image_WORKDIR)/soffice.data.concat_lists)
++gb_emscripten_fs_image_unfiltered_files = $(gb_emscripten_fs_image_files) $(shell cat $(emscripten_fs_image_WORKDIR)/soffice.data.concat_lists)
++
++# Kandidu: only these font files from share/fonts/truetype go into the image.
++# Metric twins of Arial, Times New Roman, Courier New, Calibri and Cambria,
++# DejaVu Sans/Serif/Sans Mono as symbol fallback, and OpenSymbol.
++gb_emscripten_fs_image_font_dir := $(INSTROOT)/$(LIBO_SHARE_FOLDER)/fonts/truetype
++gb_emscripten_fs_image_keep_fonts := $(addprefix $(gb_emscripten_fs_image_font_dir)/, \
++    $(foreach family,LiberationSans LiberationSerif LiberationMono Carlito Caladea, \
++        $(family)-Regular.ttf $(family)-Bold.ttf $(family)-Italic.ttf $(family)-BoldItalic.ttf) \
++    DejaVuSans.ttf DejaVuSans-Bold.ttf DejaVuSans-Oblique.ttf DejaVuSans-BoldOblique.ttf \
++    DejaVuSerif.ttf DejaVuSerif-Bold.ttf DejaVuSerif-Italic.ttf DejaVuSerif-BoldItalic.ttf \
++    DejaVuSansMono.ttf DejaVuSansMono-Bold.ttf DejaVuSansMono-Oblique.ttf DejaVuSansMono-BoldOblique.ttf \
++    opens___.ttf)
++gb_emscripten_fs_image_dropped_fonts = $(filter-out $(gb_emscripten_fs_image_keep_fonts), \
++    $(filter $(gb_emscripten_fs_image_font_dir)/%.ttf $(gb_emscripten_fs_image_font_dir)/%.otf, \
++        $(gb_emscripten_fs_image_unfiltered_files)))
++gb_emscripten_fs_image_all_files = $(filter-out $(gb_emscripten_fs_image_dropped_fonts),$(gb_emscripten_fs_image_unfiltered_files))
+ 
+ .PHONY: $(emscripten_fs_image_WORKDIR)/soffice.data.filelist
+ $(emscripten_fs_image_WORKDIR)/soffice.data.filelist: \

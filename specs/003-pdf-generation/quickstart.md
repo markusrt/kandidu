@@ -1,11 +1,12 @@
 # Quickstart: validate PDF generation (spike US1, US2, US3)
 
 Prerequisites: Node 24.21.0, pnpm 10.34.7, `pnpm install --frozen-lockfile`,
-Playwright Chromium, network access to github.com for the one-time engine
-fetch (build time only).
+Playwright Chromium, `xz` (the engine is checked in under
+`vendor/libreoffice-wasm/`, ADR 012).
 
-1. `node scripts/fetch-office-engine.mjs` → `public/office/` holds the engine
-   files; every SHA-256 matches the pinned list (re-run prints "up to date").
+1. `node scripts/unpack-office-engine.mjs` → `public/office/lo/` holds the
+   engine files, LICENSE.txt and NOTICE.txt; every SHA-256 matches the pinned
+   list (a re-run keeps matching files).
 2. `pnpm build && pnpm preview --host 127.0.0.1 --port 4173`.
 3. In the app: set up profile and both templates (synthetic ones from
    `specs/003-pdf-generation/fixtures/`), create a project and a lead.
