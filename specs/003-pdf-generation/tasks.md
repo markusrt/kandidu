@@ -7,8 +7,8 @@
 **Tests**: MANDATORY (constitution VIII). Existing tests stay green (SC-006);
 new behavior gets unit tests and a real-engine Playwright journey.
 
-**Delivery Mode**: Spike (C1). US2 and US3 are added by `/speckit-tasks` after
-the owner's go/no-go.
+**Delivery Mode**: Spike (C1), go on 2026-12-01; then **Light (C3)** for US2
+and US3 (Phases 4–6 below, added by `/speckit-tasks` after the go).
 
 **Implementation notes (2026-11-30)**: the fail-fast check at T004 passed.
 Departures from the task text, recorded in plan.md and STATUS: the worker is
@@ -78,11 +78,66 @@ stop, skip to T014 and record **No-go** with the evidence.
 
 ---
 
+## Phase 4: User Story 2 - Freigabe ohne PDF-Upload (Priority: P2)
+
+**Goal**: A lead goes from review to ZIP without any PDF upload; every package carries the date of its creation day.
+
+**Independent Test**: With own CV and cover letter templates and no PDFs: release a lead, build the package on a later day (clock moved), check both PDFs and names carry that day; change a template and see the warning; "Zurück in den Review" clears the release hashes.
+
+### Tests for User Story 2
+
+- [ ] T015 [P] [US2] Extend src/domain/lifecycle.test.ts with the gate matrix: cover PDF only / template-ready only / both / neither × CV PDF / CV template / neither × confirmed; `confirmGate` stores `releasedTemplates` only for kinds without upload and with a given hash (`Sha256Hex` = 64 lowercase hex characters, else `LeadError("gate-incomplete")`); `backToReview` drops `coverLetterPdf` and `releasedTemplates` (FR-014, FR-015, FR-016)
+- [ ] T016 [P] [US2] Extend src/storage/schema.test.ts (and the backup round trip in src/storage/backup.test.ts): a lead with `releasedTemplates` validates and survives export/import; existing fixtures in src/storage/fixtures/ without it still load; `releasedTemplates` with a non-hex value or an unknown key is rejected (FR-021)
+
+### Implementation for User Story 2
+
+- [ ] T017 [US2] Domain: add `releasedTemplates?: { coverLetter?: string; cv?: string }` to `Lead` in src/domain/lead.ts; in src/domain/lifecycle.ts change `GateInput` to `{ coverTemplateReady, cvPresent, confirmed, templateHashes }`, `gateMissing` → `{ coverLetter, cv, confirmation }`, `confirmGate` stores the hashes per plan "US2/US3 design" 1, `backToReview` drops them; update callers and doc comments (FR-014–FR-016)
+- [ ] T018 [US2] Storage: add `releasedTemplates` (optional strict object, values `/^[0-9a-f]{64}$/`) to `leadSchema` in src/storage/schema.ts; keep `SCHEMA_VERSION` 2 (data-model "US2/US3") (FR-021)
+- [ ] T019 [P] [US2] Add src/files/hash.ts `sha256Hex(bytes: Uint8Array): Promise<string>` (Web Crypto, lowercase hex) with a unit test src/files/hash.test.ts against a known vector ("abc" → ba7816bf…) (FR-016)
+- [ ] T020 [US2] src/ui/lead/GateStep.tsx: compute `coverTemplateReady` (own cover letter template, `missingValues` of this lead empty, `pdfAvailability()` not `unsupported`) and `cvPresent` (CV PDF or own CV template); show per document where it comes from ("wird beim Paket aus deiner Vorlage erzeugt" / uploaded file, "Datum fest"); upload becomes optional with the hint that it wins; missing placeholders are listed as release blocker with a link to the cover letter step; on release hash the templates that will be generated (T019) and pass them to `confirmGate`; released view shows sources and the mismatch warning; all strings in src/ui/i18n/de.ts `gate` (FR-014–FR-018, FR-020)
+- [ ] T021 [US2] src/ui/lead/PackageStep.tsx: remove the spike checkbox; resolve each `cv`/`coverLetter` item as uploaded PDF → as is, else own template → generated with one `today`, else the existing CV warning; keep the missing-placeholder check and "Trotzdem ZIP herunterladen"; `needs-reload` → `PdfEnable`, `unsupported` → explain that a PDF upload is needed and disable the download; per-kind warning when the current template hash differs from `lead.releasedTemplates`; re-date names only when something was generated; strings in src/ui/i18n/de.ts `package` (FR-002, FR-017, FR-018, FR-020)
+- [ ] T022 [US2] src/ui/setup/CvStep.tsx: CV PDF upload is optional; copy says an uploaded CV PDF wins over the template and its date is fixed; without one, the package generates from the own template (do not touch src/ui/setup/TemplatesStep.tsx, owned by feature 004) (FR-015, FR-018)
+- [ ] T023 [US2] e2e/pdf-generation.spec.ts (desktop Chromium, real engine): journey with own CV and cover letter templates (synthetic fixtures), no PDF upload: release, then `page.clock.setFixedTime` one day later (fixed time keeps timers running for the engine), build the ZIP; both PDFs (`pdfText`) and the ZIP/inner names carry the later date; replace the cover letter template → warning appears, before that it does not; back to review clears the warning state; `unsupported` stub → release needs an upload and the package explains it; update the spike's checkbox test to the new behavior; adapt existing e2e selectors that changed in the gate copy (e2e/c1-lead-journey.spec.ts, e2e/flows.ts) without weakening their assertions (SC-008, SC-009, SC-010, FR-020)
+
+**Checkpoint**: run the smallest relevant checks, tick T015–T023, update docs/STATUS.md and spec status, commit US2 as one slice.
+
+---
+
+## Phase 5: User Story 3 - Manueller Upload als Ausweichweg (Priority: P3)
+
+**Goal**: An uploaded PDF always wins, shows that its date is fixed, and can be removed to return to the generated version.
+
+**Independent Test**: Upload a cover letter PDF for a lead with own template, build the package (uploaded bytes inside), remove it via "erzeugte Fassung verwenden", build again (generated, today's date).
+
+### Tests for User Story 3
+
+- [ ] T024 [P] [US3] Extend src/domain/lead.test.ts: `clearCoverLetterPdf` removes the PDF in review and throws `transition-not-allowed` outside review (FR-019)
+
+### Implementation for User Story 3
+
+- [ ] T025 [US3] Add `clearCoverLetterPdf(lead, now)` to src/domain/lead.ts (review only); in src/ui/lead/GateStep.tsx show "erzeugte Fassung verwenden" when an uploaded cover letter PDF and an own cover letter template exist, with a confirm step; storage removes the file via the existing `saveLeadFile`/`saveLeads` path in src/storage/indexeddb.ts (check that the replaced file is deleted, as for replacement today); strings in src/ui/i18n/de.ts (FR-019, FR-021)
+- [ ] T026 [US3] e2e/pdf-generation.spec.ts: upload a cover letter PDF for a lead with own template → package contains exactly the uploaded pages (text from the upload, date fixed note visible); "erzeugte Fassung verwenden" → package contains the generated letter with today's date; existing leads with uploads (old fixture data) keep working (SC-011, FR-018, FR-019, FR-021)
+
+**Checkpoint**: run the smallest relevant checks, tick T024–T026, update docs/STATUS.md, commit US3 as one slice.
+
+---
+
+## Phase 6: Polish & Acceptance (C3)
+
+- [ ] T027 [P] Accessibility pass on GateStep, PackageStep and CvStep: keyboard-only release and package journey, focus after release/remove, labels, status and error announcements (axe in the existing e2e a11y pattern)
+- [ ] T028 [P] [ROUTINE] Localization pass: no user-facing strings outside src/ui/i18n/, layouts tolerate the longer gate/package texts at 360 px
+- [ ] T029 Run specs/003-pdf-generation/quickstart.md validation (update it for US2/US3 first) and update README.md where it says the cover letter and CV PDF must be uploaded
+- [ ] T030 Document known limits and exact restart/resume steps in docs/STATUS.md and README.md (engine download size, desktop only, upload fallback, self-built engine pending)
+- [ ] T031 [GATE] C3 checkpoint (Light, US2–US3): run `pnpm verify`; start the preview (`pnpm build && pnpm preview --host 127.0.0.1 --port 4173`) and confirm the URL responds; update docs/STATUS.md (checkpoint, spec IDs, commands and outcomes, URL and who can reach it, questions, next action) and the spec in the same commit; write the human gate page specs/003-pdf-generation/review/C3.md from docs/templates/gate-review.md (≤3 review steps); commit; request explicit acceptance. **STOP**; never mark accepted without a recorded human decision.
+
 ## Dependencies
 
 - T001 → T004 → T006 → T009–T011; T003 before T004's smoke proof.
 - T002, T005, T007 can run in parallel with T004.
 - T008 before T009/T010. T012 needs T002 and the owner's Word PDFs (not blocking the gate page; pending is recorded).
+- US2: T015/T016/T019 [P] first; T017 → T018 → T020/T021/T022 → T023. Commit US2 before starting US3.
+- US3: T024 → T025 → T026 (needs US2's gate and package resolution).
+- Polish: T027–T030 after US3; T031 last.
 
 ## Owner input needed during the spike
 

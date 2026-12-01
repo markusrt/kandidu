@@ -8,8 +8,11 @@
 DOCX→PDF engine render the owner's own Word templates faithfully, fast enough,
 without foreign requests, under Kandidu's CSP and on GitHub Pages?) has an open
 outcome. The spike covers US1 only and ends at a C1 GATE with a go/no-go result.
-US2 (release without upload) and US3 (upload as fallback) are planned by
-`/speckit-tasks` after a go, most likely as Light.
+**After the go (2026-12-01): Light (C3)** for US2 (release without upload) and
+US3 (upload as fallback). Reason: the engine is proven and shipped; US2/US3
+change the existing gate and package flow along decided rules (spec
+Clarifications 2026-12-01) without a new open question, so one C3 gate
+suffices. See "US2/US3 design" below.
 
 ## Summary
 
@@ -123,6 +126,55 @@ Post-design re-check: unchanged.
    Arial two-page CV with header/footer). The owner exports them in Word; the
    spike renders both PDFs to PNG (pdf.js in Playwright) and puts side-by-side
    pages, page counts and break positions on the gate page.
+
+## US2/US3 design (Light, after the go)
+
+Rules from spec Clarifications 2026-12-01 and FR-014–FR-021; data in
+[data-model.md](data-model.md) "US2/US3".
+
+1. **Domain gate** (`src/domain/lifecycle.ts`) — `GateInput` becomes
+   `{ coverTemplateReady, cvPresent, confirmed, templateHashes }`:
+   `coverTemplateReady` = own cover letter template, no missing placeholder
+   for this lead, engine not `unsupported` (computed in the UI, FR-014/FR-020);
+   `cvPresent` = CV PDF **or** own CV template (FR-015). `gateMissing` reports
+   `coverLetter` (no PDF and not template-ready), `cv`, `confirmation`.
+   `confirmGate` stores `releasedTemplates` for each kind generated later
+   (no upload for it, hash given); `backToReview` drops it together with
+   `coverLetterPdf` (FR-016). New `clearCoverLetterPdf(lead, now)` in
+   `src/domain/lead.ts`, review only (FR-019). Pure; hashes come from the UI.
+2. **Hash** — new `src/files/hash.ts` with `sha256Hex(bytes)` (Web Crypto)
+   for the UI. The UI may not import `src/storage/backup.ts`
+   (`ui-uses-storage-port`), and storage may import only `zip`/`errors` from
+   files (`storage-uses-only-zip-from-files`), so backup keeps its own
+   five-line `sha256Hex` instead of loosening a boundary rule.
+3. **Package** (`src/ui/lead/PackageStep.tsx`) — the spike checkbox goes away.
+   Each package item `cv`/`coverLetter` resolves: uploaded PDF → used as is
+   (date fixed, FR-018); else own template → generated with one `today` for
+   the whole build (FR-017, FR-002); else blocked with the existing CV warning.
+   Missing-placeholder check and "Trotzdem ZIP herunterladen" stay. File names
+   are re-dated when anything was generated. When generation is needed and
+   `pdfAvailability()` is `needs-reload`, show `PdfEnable`; when
+   `unsupported`, explain that an upload is needed and disable the download
+   (FR-020). Template-hash mismatch against `lead.releasedTemplates` → a
+   warning per kind (FR-017).
+4. **Gate** (`src/ui/lead/GateStep.tsx`) — shows "Anschreiben wird beim Paket
+   aus deiner Vorlage erzeugt" when template-ready, the upload as optional
+   ("eigenes PDF hochladen – hat Vorrang, Datum fest"), "erzeugte Fassung
+   verwenden" when an upload and own template exist (FR-019), missing
+   placeholders as release blocker with a link to the cover letter step, CV
+   status from PDF or template. Released view repeats the source per document
+   and the mismatch warning.
+5. **CV setup** (`src/ui/setup/CvStep.tsx`) — the CV PDF becomes optional:
+   copy says it overrides the template; removing it says the package then
+   generates from the template. No change to `TemplatesStep.tsx` (owned by
+   feature 004 in a parallel thread).
+6. **Storage** — `leadSchema` gains optional `releasedTemplates`;
+   `SCHEMA_VERSION` stays 2; fixtures of old data and backups must still load
+   (FR-021).
+7. **Tests** — domain unit tests for the gate matrix and release hashes;
+   schema test for old and new records; e2e (desktop Chromium, real engine)
+   for SC-008–SC-011 using `page.clock` for the next-day package and
+   `pdfText` for the dates; the unsupported path by stubbing as in the spike.
 
 ## Project Structure
 

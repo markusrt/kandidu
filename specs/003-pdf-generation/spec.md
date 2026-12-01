@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Spike US1 accepted 2026-12-01 with Go (GATE T014); US2/US3 follow as Light
+**Status**: Spike US1 accepted 2026-12-01 with Go (GATE T014) and shipped; US2/US3 planned as Light (C3)
 
 **Spec Language**: de-DE
 
@@ -46,6 +46,14 @@ FR-026, Out of Scope) auf Wunsch des Owners vom 2026-11-30.
 - Q: Go oder No-go? → A: Go („Ja wir machen erstmal so weiter“), weiter als Light mit US2 und US3.
 - Q: Originaltreu genug? → A: Ja, mit der eigenen Lebenslauf-Vorlage des Owners: „Bis auf die Schrift scheint es zu passen aber es fällt kaum auf.“ Der Vergleich mit Word-PDFs der synthetischen Vorlagen entfällt.
 - Q: Herkunft der LibreOffice-Dateien? → A: Vorerst die vorhandenen Dateien; später wird LibreOffice selbst gebaut und die Binärdateien werden eingecheckt.
+
+### Session 2026-12-01 (US2/US3 planning)
+
+- Q: Was wird bei der Freigabe festgehalten? → A: Die Freigabe wird in den Daten festgehalten, aber kein PDF gespeichert; das PDF entsteht beim Paket mit dem Datum dieses Tages. Kandidu speichert bei der Freigabe den SHA-256 der verwendeten Vorlage(n) und warnt, wenn die Vorlage später nicht mehr dem Freigabestand entspricht.
+- Q: Welche Vorlage nutzt ein Paket nach einer Vorlagenänderung? → A: Immer die aktuelle Vorlage (mit der Warnung aus der vorigen Antwort).
+- Q: Wann darf ein Lead freigegeben werden? → A: Wenn es eine eigene Anschreiben-Vorlage ohne fehlende Platzhalter gibt oder ein hochgeladenes Anschreiben-PDF vorliegt.
+- Q: Was gilt, wenn Upload und Vorlage beide vorhanden sind? → A: Das hochgeladene PDF hat Vorrang; „erzeugte Fassung verwenden“ entfernt es. Gilt für das Anschreiben je Lead und für das globale Lebenslauf-PDF, das optional wird.
+- Q: Was passiert mit bestehenden Uploads? → A: Sie bleiben erhalten und gelten als bewusster Ausweichweg; das Datenformat bekommt nur optionale Felder, Backups bleiben kompatibel.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -196,6 +204,37 @@ erzeugten Fassung prüfen.
   Geräten, auf denen sie nicht starten kann (z. B. Smartphones mit zu wenig
   Speicher), MUST eine verständliche Meldung erscheinen, und der Upload-Weg
   MUST bleiben.
+- **FR-014** (US2, ersetzt 001 FR-028/FR-029 für das Anschreiben): Ein Lead
+  DARF den Review-Modus verlassen, wenn ein hochgeladenes Anschreiben-PDF
+  vorliegt **oder** eine eigene Anschreiben-Vorlage existiert, deren
+  Platzhalter für diesen Lead alle gefüllt sind und die Umwandlung im Browser
+  verfügbar ist; dazu bleibt die ausdrückliche Bestätigung Pflicht.
+- **FR-015** (US2): Der Lebenslauf gilt bei der Freigabe und im Paket als
+  vorhanden, wenn ein globales Lebenslauf-PDF **oder** eine eigene
+  Lebenslauf-Vorlage existiert; das globale Lebenslauf-PDF ist damit optional.
+- **FR-016** (US2): Bei der Freigabe MUST Kandidu für jede Vorlage, aus der
+  später erzeugt wird, den SHA-256 ihrer Bytes am Lead speichern; es speichert
+  kein erzeugtes PDF. „Zurück in den Review“ entfernt diese Werte.
+- **FR-017** (US2): Ein Paket MUST jedes Dokument ohne hochgeladenes PDF aus
+  der aktuellen eigenen Vorlage mit dem Datum des Erstellungstags erzeugen
+  (FR-002); vorher prüft es fehlende Platzhalter wie heute. Weicht der SHA-256
+  einer Vorlage vom Freigabestand ab, MUST Paket- und Freigabe-Schritt eine
+  Warnung zeigen; das Paket bleibt erstellbar.
+- **FR-018** (US2/US3): Liegt für ein Dokument ein hochgeladenes PDF vor, MUST
+  das Paket dieses verwenden (Vorrang vor der Vorlage), und die App MUST
+  anzeigen, dass dessen Datum fest ist.
+- **FR-019** (US3): Die Person MUST ein hochgeladenes Anschreiben-PDF im
+  Review entfernen können („erzeugte Fassung verwenden“), wenn eine eigene
+  Anschreiben-Vorlage existiert; das globale Lebenslauf-PDF entfernt sie wie
+  bisher im Einrichtungsschritt, mit dem Hinweis, dass dann aus der Vorlage
+  erzeugt wird.
+- **FR-020** (US2/US3): Kann die Umwandlung im Browser nicht laufen (FR-013),
+  MUST der Paket-Schritt für jedes zu erzeugende Dokument erklären, dass ein
+  PDF hochgeladen werden muss, und den Download sperren; die Freigabe verlangt
+  dann ein hochgeladenes Anschreiben-PDF.
+- **FR-021** (US2/US3): Gespeicherte Daten und Sicherungen ohne die neuen
+  Felder MUST unverändert gültig bleiben; bereits hochgeladene PDFs bleiben
+  erhalten und gelten als bewusster Ausweichweg.
 
 ### Key Entities
 
@@ -223,6 +262,16 @@ erzeugten Fassung prüfen.
 - **SC-006**: Alle bestehenden Unit- und E2E-Tests bleiben grün.
 - **SC-007**: Der Owner entscheidet am Spike-Gate Go oder No-go anhand der
   Vergleiche, Messwerte und eines eigenen Versuchs.
+- **SC-008**: Ein Lead kommt vom Review bis zum ZIP ohne einen einzigen
+  PDF-Upload, wenn beide eigenen Vorlagen vorhanden sind (US2).
+- **SC-009**: Ein Paket, das einen Tag nach der Freigabe erstellt wird, trägt
+  in Lebenslauf, Anschreiben und Dateinamen das Datum des Erstellungstags
+  (US2).
+- **SC-010**: Nach einer Vorlagenänderung seit der Freigabe erscheint die
+  Warnung; ohne Änderung erscheint sie nicht (US2).
+- **SC-011**: Ein hochgeladenes Anschreiben-PDF landet unverändert im Paket;
+  nach „erzeugte Fassung verwenden“ landet wieder die erzeugte Fassung im
+  Paket (US3).
 
 ## Assumptions
 
