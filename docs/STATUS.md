@@ -3,7 +3,8 @@
 ## 003-pdf-generation (active feature, started 2026-11-30)
 
 - Branch: **`003-pdf-generation`** (local, from local `main` = `origin/main`
-  `861fb47`). Not pushed. Spec language de-DE.
+  `861fb47`). Pushed and merged with the C1 spike (2026-12-01). Spec
+  language de-DE.
 - Owner brief (chat 2026-11-30, verbatim): "Kannst du mal recherchieren ob wir
   die PDF generierung verbessern können. D.h. das Kandidu selbsttändig die Word
   Dokumente als PDF aktualisiert ohne extra Upload. Das Datum sollte dann auch
@@ -115,11 +116,19 @@
   Amp thread on runner `mini-runner`. Word PDFs of fixtures A–C no longer
   needed: the owner's own template answered FR-012 and replaces the
   synthetic Word comparison for SC-001. GATE T014 ticked.
-- **Exact next action:** `/speckit-tasks` for US2 (release without upload)
-  and US3 (upload as fallback) as Light with one C3 gate, then
-  `/speckit-analyze`; integrate the self-built engine when the mini-runner
-  thread reports. Node 24.21.0: put
-  `~/.local/node/bin` first on `PATH`.
+- Ship (2026-12-01): owner, chat, verbatim: "Ja mach weiter mit US2 und 3.
+  Ich wollte heute morgen noch eine Testversion bereitstellen." The C1 spike
+  ships with the recorded ship mode `auto-merge` (`pnpm ship --mode
+  auto-merge`), so the PDF buttons and the regenerate option are live on
+  GitHub Pages with the upstream engine artifacts (ADR 012). Git LFS for the
+  later checked-in engine binaries: suggested by the owner, to be decided in
+  ADR 012 when the mini-runner build reports.
+- **Exact next action:** on a new branch `003-pdf-generation-c3` from the
+  updated `main`: record the ship result, then `/speckit-tasks` for US2
+  (release without upload) and US3 (upload as fallback) as Light with one C3
+  gate, then `/speckit-analyze`; integrate the self-built engine when the
+  mini-runner thread reports. Node 24.21.0: put `~/.local/node/bin` first on
+  `PATH`.
 
 ## 002-visual-design (done and shipped 2026-11-27)
 
