@@ -201,8 +201,8 @@
   reload, demo CV PDF in 20.2 s, zero foreign requests; engine files under
   `/kandidu/office/lo/` answer 200, gzip transfer 45.2 MB (wasm 35.6 MB,
   data 9.4 MB). This closes the "base path only code-read" nit.
-- Branch for US2/US3: **`003-pdf-generation-c3`** (local, from `origin/main`
-  `b1c7231`).
+- Branch for US2/US3: **`003-pdf-generation-c3`** (from `origin/main`
+  `b1c7231`), shipped with the C3 PR (auto-merge, 2026-12-01).
 - Parallel work: feature **004-template-download** in Amp thread
   T-01a2302e-6074-716f-a318-b37a0878a81b (branch `004-template-download`)
   owns `src/ui/setup/TemplatesStep.tsx` and the `templates` section of
@@ -297,10 +297,16 @@
   delegated `[ROUTINE]` tasks; review ran as an Amp subagent).
 - Gate page: `specs/003-pdf-generation/review/C3.md`. Questions: accept C3
   (ship mode `auto-merge`); keep the byte-level drift warning.
-- **Exact next action:** wait for the owner's C3 decision (GATE T031). On
-  acceptance: record it, tick T031, `pnpm ship --mode auto-merge` from
-  `003-pdf-generation-c3`. Branch is local, not pushed.
-  Integrate the self-built engine when the mini-runner thread reports. Node
+- **C3 decision (owner, chat 2026-12-01, verbatim):** "Ja passt liefere es
+  per auto-merge aus." → C3 accepted, ship mode `auto-merge`, GATE T031
+  ticked. The drift-warning question (byte-level SHA-256) was not answered
+  explicitly; behavior stays as built and the question stays open.
+- **Exact next action (state after the merge):** US2/US3 are live on
+  <https://markusrt.github.io/kandidu/>. Feature 003 is done except the
+  engine swap: when the mini-runner thread reports, integrate the
+  self-built LibreOffice WASM on a new branch from `main` (update
+  `scripts/fetch-office-engine.mjs` or check in the binaries, decide Git
+  LFS, update ADR 012), and record the ship result of this PR there. Node
   24.21.0: put `~/.local/node/bin` first on `PATH`.
 
 ## 002-visual-design (done and shipped 2026-11-27)
