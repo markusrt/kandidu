@@ -62,8 +62,12 @@
   `b1c7231`, not pushed. Ship mode for 004 not recorded yet (001–003:
   `auto-merge`); asked on the gate page. If 003 US2/US3 merges first, rebase
   (expected conflicts only in this file).
-- Next action: wait for the owner's C3 decision and ship mode; on acceptance
-  tick T005, then ship per mode.
+- **C3 decision (owner, chat 2026-12-01, verbatim):** "Ja das passt. Ship mit
+  auto-merge". No feedback file. GATE T005 ticked; 004 accepted. Ship mode
+  for 004: **`auto-merge`**.
+- Next action (state after the merge): 004 is live on `main` and GitHub
+  Pages; the feature is complete. The ship result goes into STATUS as the
+  first commit of the next branch.
 
 ## 003-pdf-generation (active feature, started 2026-11-30)
 

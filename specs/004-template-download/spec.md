@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: US1 implemented 2026-12-01; C3 gate (T005) awaiting the owner
+**Status**: Accepted at C3 on 2026-12-01 (GATE T005), ship mode auto-merge
 
 **Spec Language**: de-DE
 
