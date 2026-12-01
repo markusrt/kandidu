@@ -309,6 +309,16 @@
   (checked in the live bundle). Recorded on local branch
   `003-pdf-generation-engine` (from `origin/main` `e2156ad`), which also
   takes the engine swap.
+- Self-built engine (mini-runner thread T-01a23026-ee96-7390-ac14-1dc5e650f793,
+  2026-12-01, reported, not yet verified here): LibreOffice 26.8.3.1
+  (`861effc`), Emscripten 4.0.10, Writer-only, no patches; works with our
+  unchanged glue (ready 3.6 s, PDF 0.8 s); 205.5 MB raw (wasm 122.6 MB,
+  data 82.0 MB with LibreOffice's full font set), 41.7 MB xz in four parts
+  under 100 MB, LICENSE/NOTICE included. Recommendation given: plain Git
+  without LFS. Owner, chat, verbatim: "Es eilt nicht, lass uns die Schriften
+  jetzt entfernen. Ggf. geht der Build ja gecached auch schneller." → the
+  build thread trims soffice.data to Liberation, Carlito, Caladea, DejaVu
+  and OpenSymbol and reports back. LFS vs plain Git not yet decided.
 - **Exact next action (state after the merge):** US2/US3 are live on
   <https://markusrt.github.io/kandidu/>. Feature 003 is done except the
   engine swap: when the mini-runner thread reports, integrate the
