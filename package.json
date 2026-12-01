@@ -21,7 +21,7 @@
     "architecture": "depcruise src --config .dependency-cruiser.cjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "node scripts/fetch-office-engine.mjs && vite build",
+    "build": "node scripts/unpack-office-engine.mjs && vite build",
     "test:e2e": "playwright test",
     "ship": "node scripts/ship.mjs",
     "models:check": "node scripts/check-model-routing.mjs",

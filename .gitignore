@@ -152,5 +152,7 @@ vite.config.ts.timestamp-*
 playwright-report/
 test-results/
 
-# LibreOffice engine, fetched at build time (scripts/fetch-office-engine.mjs)
+# LibreOffice engine, unpacked at build time (scripts/unpack-office-engine.mjs)
 public/office/lo/
+# LibreOffice WASM build tree (vendor/libreoffice-wasm/build/build.sh)
+vendor/libreoffice-wasm/build/work/

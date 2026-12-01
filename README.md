@@ -23,12 +23,13 @@ applications. All data stays in the browser. See the
 - PDFs from own templates (feature 003): with an own CV and cover letter
   template, Kandidu converts them to PDF in the browser (LibreOffice
   WebAssembly) when a package is built, dated that day; no PDF upload is
-  needed. The engine (about 45 MB compressed) loads only on first use, after
+  needed. The engine (about 52 MB compressed) loads only on first use, after
   one deliberate page reload that enables cross-origin isolation. Desktop
   browsers only; on phones or browsers without the engine, upload the PDFs
   instead. An uploaded PDF always wins over the template and keeps its date.
-  The build fetches the engine files (`scripts/fetch-office-engine.mjs`,
-  needs `xz` and network access to github.com once).
+  The engine is a self-built LibreOffice (`vendor/libreoffice-wasm/`, ADR
+  012); `pnpm build` unpacks it with `scripts/unpack-office-engine.mjs`
+  (needs `xz`).
 - Known limits: automated tests cover Chromium only; Word/LibreOffice
   round trips and the 15-minute first-run goal (SC-001) are checked by a
   person; LLM research (original posting, address, sources) is not verified

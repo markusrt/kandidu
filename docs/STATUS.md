@@ -329,6 +329,30 @@
   DejaVu Sans, bullets via OpenSymbol (bullet glyphs not extractable as
   text, visible). Rebuild took 11 min on the existing tree. Waiting for the
   owner's LFS vs plain Git decision before integrating.
+- **Self-built engine integrated 2026-12-01** (owner, chat, verbatim:
+  "Normales Git, bau die Engine ein"). Files copied from the mini-runner
+  thread with `download_thread_file`; every part and unpacked file matched
+  SHA256SUMS / SHA256SUMS.raw. `vendor/libreoffice-wasm/parts/` (four xz
+  parts, 33.7 MB, plain Git, `.gitattributes` marks them binary),
+  `vendor/libreoffice-wasm/{LICENSE,NOTICE}`, build recipe in
+  `vendor/libreoffice-wasm/build/` (build.sh, Dockerfile, README,
+  fonts-only-kandidu.patch; header comment of build.sh corrected to name the
+  patch). `scripts/fetch-office-engine.mjs` → `scripts/unpack-office-engine.mjs`:
+  no network; checks each part and each unpacked file by SHA-256, keeps
+  matching files (closes the "trusts its stamp" nit), copies LICENSE.txt and
+  NOTICE.txt next to the binaries; about 2 s cold, 0.2 s warm. Negative
+  probes: a modified unpacked file is re-unpacked; a modified part fails with
+  its SHA-256. CI: `actions/cache` steps for the engine removed (nothing to
+  fetch). ADR 012 amended (accepted, self-built, plain Git). Transfer
+  estimate gzip -6: 52.2 MB (wasm 40.4, data 11.6) vs 45 MB before.
+- Checks: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 — unit 403, e2e 150
+  passed / 6 skipped (real engine). `scripts/compare-fidelity.mjs` on the
+  new build: fixtures A–C same page counts and same first words per page as
+  with the upstream engine (`review/fidelity.md` unchanged; the page images
+  in `review/img/*-kandidu.png` regenerated, the C1 ones were near-empty
+  1.4 KB files). Both portals: header-less reload then CV PDF in ~23 s,
+  zero foreign requests. Not done: the owner's own CV template (only his
+  PDFs exist here, not the DOCX).
 - **Exact next action (state after the merge):** US2/US3 are live on
   <https://markusrt.github.io/kandidu/>. Feature 003 is done except the
   engine swap: when the mini-runner thread reports, integrate the
