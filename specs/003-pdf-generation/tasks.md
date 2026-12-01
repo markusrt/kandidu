@@ -74,7 +74,7 @@ stop, skip to T014 and record **No-go** with the evidence.
 
 ### C1 GATE
 
-- [ ] T014 [GATE] C1 checkpoint (Spike, US1): run `pnpm verify`; start the preview (`pnpm build && pnpm preview --host 127.0.0.1 --port 4173`, plus `KANDIDU_NO_COI_HEADERS=1` variant) and confirm the URL responds; update docs/STATUS.md (checkpoint, spec IDs, commands and outcomes, measurements, URL and who can reach it, questions incl. ADR 012 license risk, next action) and the spec in the same commit; write the human gate page specs/003-pdf-generation/review/C1.md from docs/templates/gate-review.md (≤3 review steps: try own templates, compare with Word, decide go/no-go and ADR 012); record the go/no-go result and evidence; commit; then **STOP** and wait for an explicit human decision. Do not start later phases until docs/STATUS.md records approval.
+- [x] T014 [GATE] C1 checkpoint (Spike, US1): run `pnpm verify`; start the preview (`pnpm build && pnpm preview --host 127.0.0.1 --port 4173`, plus `KANDIDU_NO_COI_HEADERS=1` variant) and confirm the URL responds; update docs/STATUS.md (checkpoint, spec IDs, commands and outcomes, measurements, URL and who can reach it, questions incl. ADR 012 license risk, next action) and the spec in the same commit; write the human gate page specs/003-pdf-generation/review/C1.md from docs/templates/gate-review.md (≤3 review steps: try own templates, compare with Word, decide go/no-go and ADR 012); record the go/no-go result and evidence; commit; then **STOP** and wait for an explicit human decision. Do not start later phases until docs/STATUS.md records approval.
 
 ---
 
