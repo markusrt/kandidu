@@ -19,7 +19,51 @@
 - Analyze (by hand, 2026-12-01): FR-001–FR-006 and SC-001–SC-003 covered by
   T001–T005; no gaps; no constitution conflict; no new dependency, schema or
   backup change.
-- Next action: implement T001–T003, then T004 and the C3 gate T005.
+- Environment: the orb ships Node 26; Node 24.21.0 installed to
+  `~/.local/node` (SHA-256 checked against SHASUMS256.txt) and put first on
+  `PATH`; pnpm 10.34.7 via corepack; Playwright Chromium installed.
+- Model routing: Amp session, no Claude Code transcripts; `pnpm
+  models:check` does not apply. No task was tagged `[ROUTINE]`; everything
+  ran in the main session; the review ran as an Amp subagent with the
+  instructions of `.claude/agents/speckit-reviewer.md`.
+- **US1 (T001–T004) implemented and verified 2026-12-01; GATE T005 (C3)
+  awaiting the owner.** Files: `src/ui/setup/TemplatesStep.tsx` (button shown
+  only with an own template; `store.readFile` → `downloadBytes` with the stored
+  file name and DOCX MIME type; errors via `useTask().run`/`fail`),
+  `src/ui/i18n/de.ts` (`templates.downloadOwn`),
+  `e2e/004-template-download.spec.ts`. No change to domain, storage, files,
+  schema or backup.
+- Checks (Node 24.21.0, pnpm 10.34.7): `KANDIDU_E2E_PORT=4191 pnpm verify`
+  exit 0: lint (warnings pre-existing only), typecheck, architecture, unit
+  31 files / 392 tests, build, e2e 143 passed / 5 skipped. The new spec runs
+  on chromium and mobile: 4 passed. It covers no button with demos only; own
+  CV after a reload, where only the CV card offers it; a rejected new upload
+  that leaves it active; a keyboard download whose name and bytes equal the
+  upload; the unchanged demo download; axe; removal; no foreign requests;
+  and a cleared `files` store that shows "Eine benötigte Datei fehlt im
+  Speicher." and starts no download. Negative probe: dropping one byte in the
+  handler fails the byte comparison.
+- Screenshots: `specs/004-template-download/review/img/card-{desktop,360}.png`
+  (1280 px and 360 px @2x). Both buttons are aligned on desktop and stack
+  cleanly at 360 px.
+- Local review (speckit-reviewer instructions, Amp subagent, fresh context):
+  0 blocker, 0 should-fix, 2 nits. Fixed: the e2e covers a rejected upload
+  before the download. Open: acceptance 3 (download after a backup restore)
+  has no e2e of its own, because backup restore of template files is covered
+  in `src/storage/backup.test.ts`; the "no download" check runs right after
+  the alert, which is sound because the read rejects before any download.
+- Preview: Amp orb service `kandidu-004-preview` (vite preview of the current
+  build, port 32717) answered 200 locally; portal
+  <https://t-03hc3mgpu6mvpnhgemlnvucyj-p27128.onamp.dev/> (Amp sign-in; only
+  while this orb runs). Restart locally: `pnpm build && pnpm preview --host
+  127.0.0.1 --port 4173`.
+- Gate page: `specs/004-template-download/review/C3.md`.
+- Worktree: branch `004-template-download`, 3 commits on `origin/main`
+  `b1c7231`, not pushed. Ship mode for 004 not recorded yet (001–003:
+  `auto-merge`); asked on the gate page. If 003 US2/US3 merges first, rebase
+  (expected conflicts only in this file).
+- Next action: wait for the owner's C3 decision and ship mode; on acceptance
+  tick T005, then ship per mode.
 
 ## 003-pdf-generation (active feature, started 2026-11-30)
 
