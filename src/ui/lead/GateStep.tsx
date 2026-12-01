@@ -71,6 +71,9 @@ export function GateStep({ lead }: { lead: Lead }) {
   const coverTemplateReady =
     Boolean(ownCover) && coverGaps.length === 0 && canConvert;
   const cvFromTemplate = !cv && Boolean(ownCv) && canConvert;
+  // Template copy and "Erzeugte Fassung verwenden" only where this browser
+  // can actually generate; otherwise the upload is required (FR-020).
+  const coverGenerates = Boolean(ownCover) && canConvert;
   const cvPresent = Boolean(cv) || cvFromTemplate;
   const toCoverLetter = {
     name: "lead" as const,
@@ -137,7 +140,7 @@ export function GateStep({ lead }: { lead: Lead }) {
     const gaps = gateMissing(lead, input);
     const labels = [
       gaps.coverLetter &&
-        (ownCover ? m.gate.missingCoverOrTemplate : m.gate.missingCover),
+        (coverGenerates ? m.gate.missingCoverOrTemplate : m.gate.missingCover),
       gaps.cv && m.gate.missingCv,
       gaps.confirmation && m.gate.missingConfirmation,
     ].filter((label): label is string => Boolean(label));
@@ -204,8 +207,10 @@ export function GateStep({ lead }: { lead: Lead }) {
               )}{" "}
               {m.gate.uploadFixedDate}
             </p>
-          ) : (
+          ) : ownCover ? (
             <p>{m.gate.coverFromTemplate}</p>
+          ) : (
+            <p className="warning">{m.gate.releasedCoverGone}</p>
           )}
           {cv ? (
             <p>
@@ -276,7 +281,7 @@ export function GateStep({ lead }: { lead: Lead }) {
       <h1 ref={heading} tabIndex={-1}>
         {m.gate.heading}
       </h1>
-      <p>{ownCover ? m.gate.introTemplate : m.gate.intro}</p>
+      <p>{coverGenerates ? m.gate.introTemplate : m.gate.intro}</p>
       <section className="card">
         <div ref={coverInfo} tabIndex={-1}>
           {lead.coverLetterPdf ? (
@@ -354,7 +359,7 @@ export function GateStep({ lead }: { lead: Lead }) {
         <FileField
           label={m.gate.coverUpload}
           hint={
-            ownCover
+            coverGenerates
               ? `${m.gate.uploadOptional} ${m.fileLimits.pdf}`
               : m.fileLimits.pdf
           }
@@ -365,7 +370,7 @@ export function GateStep({ lead }: { lead: Lead }) {
         {cv ? (
           <p>
             {m.gate.cvPresent(cv.fileName, m.format.pages(cv.pageCount))}
-            {ownCv && <> {m.gate.uploadWins}</>}
+            {ownCv && canConvert && <> {m.gate.uploadWins}</>}
           </p>
         ) : cvFromTemplate ? (
           <p>{m.gate.cvFromTemplate}</p>

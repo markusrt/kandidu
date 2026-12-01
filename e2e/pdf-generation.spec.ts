@@ -13,11 +13,13 @@ import {
   zipEntries,
 } from "./fixtures";
 import {
+  activate,
   createProjectWithLeads,
   fillProfile,
   gotoLeadStep,
   openLead,
   setupReleasedLead,
+  tabTo,
 } from "./flows";
 
 // 003 spike (US1): Kandidu generates cover letter and CV PDFs in the browser
@@ -347,6 +349,94 @@ test.describe("with the engine", () => {
   });
 });
 
+test("a template deleted after release is reported as missing, not as changed (FR-017)", async ({
+  page,
+}) => {
+  await fillProfile(page, PROFILE);
+  await uploadTemplates(page, { cv: CV_TEMPLATE, coverLetter: COVER_COMPLETE });
+  await createProjectWithLeads(page, "valid-plain");
+  await openLead(page, "Beispiel GmbH");
+  const leadUrl = page.url();
+  await gotoLeadStep(page, "Freigabe");
+  await page.getByLabel(CONFIRM).check();
+  await page.getByRole("button", { name: "Lead freigeben" }).click();
+  await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
+
+  await page.goto("/#/einrichtung/vorlagen");
+  const card = page.getByRole("region", { name: "Anschreiben", exact: true });
+  await card.getByRole("button", { name: "Eigene Vorlage entfernen" }).click();
+  await card.getByRole("button", { name: "Bestätigen" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Eigene Vorlage entfernt.",
+  );
+
+  await page.goto(leadUrl);
+  await gotoLeadStep(page, "Freigabe");
+  await expect(
+    page.getByText(/^Anschreiben: Es gibt weder ein hochgeladenes PDF/),
+  ).toBeVisible();
+  await expect(page.getByText(/Seit der Freigabe/)).toHaveCount(0);
+  await gotoLeadStep(page, "Paket");
+  await expect(page.getByText(/^Das Anschreiben fehlt/)).toBeVisible();
+  await expect(page.getByText(/Seit der Freigabe/)).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "ZIP herunterladen" }),
+  ).toBeDisabled();
+});
+
+test("keyboard only: release without upload and switch back from an upload (T027, FR-047)", async ({
+  page,
+}) => {
+  await fillProfile(page, PROFILE);
+  await uploadTemplates(page, { cv: CV_TEMPLATE, coverLetter: COVER_COMPLETE });
+  await createProjectWithLeads(page, "valid-plain");
+  await openLead(page, "Beispiel GmbH");
+  await gotoLeadStep(page, "Freigabe");
+  await page
+    .getByLabel("Anschreiben-PDF hochladen")
+    .setInputFiles(await pdfFile("Mein_Anschreiben.pdf", 1));
+  await expect(page.getByRole("status")).toContainText(
+    "Anschreiben-PDF gespeichert.",
+  );
+  await page.locator("h1").focus();
+
+  // Remove the upload with the keyboard; cancel first returns focus.
+  const clear = page.getByRole("button", {
+    name: "Erzeugte Fassung verwenden …",
+  });
+  await activate(page, clear);
+  await expect(page.getByRole("button", { name: "Abbrechen" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(clear).toBeFocused();
+  await page.keyboard.press("Enter");
+  await activate(
+    page,
+    page.getByRole("button", { name: "Ja, erzeugte Fassung verwenden" }),
+  );
+  await expect(page.getByRole("status")).toContainText(
+    "Anschreiben-PDF entfernt.",
+  );
+  await expect(page.locator(":focus")).toContainText(
+    "Anschreiben: wird beim Paket",
+  );
+  await expectNoSeriousViolations(page, "gate after switching back");
+
+  // Release with the keyboard; focus moves to the new view's heading.
+  await activate(page, page.getByLabel(CONFIRM), "Space");
+  await activate(page, page.getByRole("button", { name: "Lead freigeben" }));
+  await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expectNoSeriousViolations(page, "released gate from templates");
+
+  await activate(page, page.getByRole("link", { name: "Weiter zum Paket" }));
+  await expect(
+    page.getByText(
+      "Aus deiner Vorlage erzeugt, mit heutigem Datum: Anschreiben, Lebenslauf.",
+    ),
+  ).toBeVisible();
+  await tabTo(page, page.getByRole("button", { name: "ZIP herunterladen" }));
+});
+
 test("a browser that cannot convert needs uploads for release and package (FR-020)", async ({
   page,
 }) => {
@@ -388,7 +478,8 @@ test("a browser that cannot convert needs uploads for release and package (FR-02
   await page.getByLabel(CONFIRM).check();
   await page.getByRole("button", { name: "Lead freigeben" }).click();
   await expect(
-    page.getByRole("listitem").filter({ hasText: /^ein Anschreiben-PDF oder/ }),
+    // Without the engine only an upload helps; no template hint.
+    page.getByRole("listitem").filter({ hasText: /^das Anschreiben-PDF$/ }),
   ).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: /^das Lebenslauf-PDF$/ }),

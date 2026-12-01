@@ -21,8 +21,10 @@ export async function ownTemplateHashes(
 }
 
 /**
- * Template kinds whose own template no longer matches the state at release:
- * replaced or deleted since (003 FR-017). Empty while checking.
+ * Template kinds the package still generates (own template present, no
+ * uploaded PDF) whose template no longer matches the state at release (003
+ * FR-017). A deleted template or a winning upload is no drift; the package
+ * step reports those itself.
  */
 export function useTemplateDrift(lead: Lead): readonly TemplateKind[] {
   const snapshot = useSnapshot();
@@ -30,11 +32,15 @@ export function useTemplateDrift(lead: Lead): readonly TemplateKind[] {
   const [changed, setChanged] = useState<readonly TemplateKind[]>([]);
   const released = lead.releasedTemplates;
   const { cv, coverLetter } = snapshot.templates;
+  const uploaded = {
+    coverLetter: Boolean(lead.coverLetterPdf),
+    cv: snapshot.documents.some((d) => d.role === "cv"),
+  };
   // biome-ignore lint/correctness/useExhaustiveDependencies: recompute when the templates or the release change
   useEffect(() => {
     let cancelled = false;
     const kinds = (["coverLetter", "cv"] as const).filter(
-      (kind) => released?.[kind],
+      (kind) => released?.[kind] && snapshot.templates[kind] && !uploaded[kind],
     );
     if (kinds.length === 0) {
       setChanged([]);
@@ -47,10 +53,12 @@ export function useTemplateDrift(lead: Lead): readonly TemplateKind[] {
         }
       })
       // An unreadable template cannot be compared; the package reports it.
-      .catch(() => undefined);
+      .catch(() => {
+        if (!cancelled) setChanged([]);
+      });
     return () => {
       cancelled = true;
     };
-  }, [released, cv, coverLetter, store]);
+  }, [released, cv, coverLetter, uploaded.coverLetter, uploaded.cv, store]);
   return changed;
 }

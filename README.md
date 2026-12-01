@@ -20,11 +20,22 @@ applications. All data stays in the browser. See the
   "Daten".
 - Stored data and backups from older versions are upgraded automatically on
   first open; there is no downgrade.
+- PDFs from own templates (feature 003): with an own CV and cover letter
+  template, Kandidu converts them to PDF in the browser (LibreOffice
+  WebAssembly) when a package is built, dated that day; no PDF upload is
+  needed. The engine (about 45 MB compressed) loads only on first use, after
+  one deliberate page reload that enables cross-origin isolation. Desktop
+  browsers only; on phones or browsers without the engine, upload the PDFs
+  instead. An uploaded PDF always wins over the template and keeps its date.
+  The build fetches the engine files (`scripts/fetch-office-engine.mjs`,
+  needs `xz` and network access to github.com once).
 - Known limits: automated tests cover Chromium only; Word/LibreOffice
   round trips and the 15-minute first-run goal (SC-001) are checked by a
   person; LLM research (original posting, address, sources) is not verified
-  by the app; dates inside uploaded PDFs are fixed. Details and the current
-  list: [docs/STATUS.md](docs/STATUS.md) "Limits and known gaps".
+  by the app; dates inside uploaded PDFs are fixed; generated PDFs use
+  substitute fonts when a template font is not bundled (e.g. Arial →
+  Liberation Sans). Details and the current list:
+  [docs/STATUS.md](docs/STATUS.md) "Limits and known gaps".
 
 ## Make an independent project
 

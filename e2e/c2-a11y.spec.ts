@@ -12,44 +12,18 @@ import {
   zipEntries,
 } from "./fixtures";
 import {
+  activate,
   createProjectWithLeads,
   openLead,
   PORTAL_LINK,
   profileLabel,
   releaseLead,
   setupReleasedLead,
+  tabTo,
 } from "./flows";
 
 // C2 keyboard and accessibility proof (User Story 4, SC-009): the US1 path
 // without a mouse, and axe scans of the main views.
-
-/**
- * Presses Tab until `target` has focus, which proves it is reachable by
- * keyboard, and checks that the focus is visible.
- */
-async function tabTo(page: Page, target: Locator, max = 200): Promise<void> {
-  await expect(target).toBeVisible();
-  for (let i = 0; i < max; i++) {
-    if (await target.evaluate((el) => el === document.activeElement)) {
-      const visible = await target.evaluate((el) => {
-        const style = getComputedStyle(el);
-        return (
-          style.outlineStyle !== "none" &&
-          Number.parseFloat(style.outlineWidth) > 0
-        );
-      });
-      expect(visible, `visible focus on ${target}`).toBe(true);
-      return;
-    }
-    await page.keyboard.press("Tab");
-  }
-  throw new Error(`not reachable with Tab: ${target}`);
-}
-
-async function activate(page: Page, target: Locator, key = "Enter") {
-  await tabTo(page, target);
-  await page.keyboard.press(key);
-}
 
 /** Opens the file chooser of a focused file input with Space. */
 async function chooseFile(page: Page, input: Locator, file: UploadFile) {
