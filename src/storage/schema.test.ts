@@ -132,6 +132,19 @@ describe("persisted schemas", () => {
     expect(interview("https://meet.example.org/a")).toBe(true);
     expect(interview("javascript:alert(1)")).toBe(false);
   });
+
+  it("accept release template hashes and reject malformed ones (003 FR-016, FR-021)", () => {
+    const lead = (releasedTemplates: object) =>
+      leadSchema.safeParse({ ...sampleLead(), releasedTemplates }).success;
+    const hash = "0123456789abcdef".repeat(4);
+    expect(lead({ coverLetter: hash, cv: hash })).toBe(true);
+    expect(lead({ cv: hash })).toBe(true);
+    expect(lead({})).toBe(true);
+    expect(lead({ coverLetter: hash.toUpperCase() })).toBe(false);
+    expect(lead({ coverLetter: hash.slice(1) })).toBe(false);
+    expect(lead({ coverLetter: `${hash}0` })).toBe(false);
+    expect(lead({ evidence: hash })).toBe(false);
+  });
 });
 
 function comment(id: string) {

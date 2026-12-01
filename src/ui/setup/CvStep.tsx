@@ -31,6 +31,8 @@ export function CvStep() {
   const deleteFocus = useReturnFocus(askDelete);
   const uploadInput = useRef<HTMLInputElement>(null);
   const cv = findCvDocument(snapshot.documents);
+  // Own CV template: the PDF becomes optional and wins when present (003 FR-015, FR-018).
+  const ownCv = snapshot.templates.cv;
   const { profile } = snapshot;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: recompute when the template or profile changes
@@ -134,7 +136,7 @@ export function CvStep() {
   return (
     <>
       <h1>{m.cv.heading}</h1>
-      <p>{m.cv.intro}</p>
+      <p>{ownCv ? m.cv.introOwnTemplate : m.cv.intro}</p>
       <section className="card">
         {required.length > 0 && (
           <div className="warning">
@@ -189,12 +191,18 @@ export function CvStep() {
                 m.format.bytes(cv.size),
                 m.format.timestamp(cv.uploadedAt),
               )
-            : m.cv.none}
+            : ownCv
+              ? m.cv.noneOwnTemplate
+              : m.cv.none}
         </p>
         {cv &&
           (askDelete ? (
             <div className="confirm" role="alert">
-              <p>{m.cv.deletePrompt(released)}</p>
+              <p>
+                {ownCv
+                  ? m.cv.deletePromptOwnTemplate
+                  : m.cv.deletePrompt(released)}
+              </p>
               <div className="actions">
                 <button
                   type="button"

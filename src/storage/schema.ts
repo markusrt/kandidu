@@ -28,6 +28,7 @@ const url = z.string().max(LINK_MAX);
 // link fields without this check, so refining them could turn existing data
 // into a recovery case.
 const httpUrl = url.refine(isHttpUrl);
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
 
 export const metaSchema = z.strictObject({
   schemaVersion: z.number().int().positive(),
@@ -192,6 +193,10 @@ export const leadSchema = z.strictObject({
   salutationOverride: z.string().max(LEAD_LIMITS.salutation).optional(),
   letterPosition: position.optional(),
   coverLetterPdf: fileRef.optional(),
+  // 003 FR-016: optional, so records and backups without it stay valid.
+  releasedTemplates: z
+    .strictObject({ coverLetter: sha256.optional(), cv: sha256.optional() })
+    .optional(),
   status,
   history: z.array(statusEntry).min(1).refine(uniqueIds),
   comments: z.array(comment).refine(uniqueIds),

@@ -153,8 +153,33 @@
   (UI gets `src/files/hash.ts`, backup keeps its own `sha256Hex`).
 - Git LFS (owner suggestion, 2026-12-01) for the later checked-in engine:
   decide in ADR 012 when the mini-runner thread reports.
-- **Exact next action:** `/speckit-implement` from T015 (US2) on branch
-  `003-pdf-generation-c3`; commit US2, then US3, then polish and GATE T031.
+- Owner, chat 2026-12-01, verbatim: "Kannst du US2 und 3 auch schon vor dem
+  mini-runner build machen?" → yes; US2/US3 use only `convertDocxToPdf`, the
+  engine files are swapped later behind it.
+- **US2 implemented and verified 2026-12-01** (T015–T023 ticked).
+  Domain: `GateInput { coverTemplateReady, cvPresent, confirmed,
+  templateHashes }`, `confirmGate` stores `Lead.releasedTemplates` (only for
+  kinds without upload; malformed hash → `gate-incomplete`), `backToReview`
+  drops it. Schema: optional strict `releasedTemplates`, `SCHEMA_VERSION` 2.
+  `src/files/hash.ts` for the UI. New `src/ui/lead/letterSources.ts`
+  (`ownTemplateHashes`, `useTemplateDrift`) shared by GateStep and
+  PackageStep. GateStep: source per document, missing placeholders as
+  blocker with link, optional upload "hat Vorrang, Datum fest", drift
+  warning when released. PackageStep: spike checkbox removed; upload wins,
+  else own template with one `today`, else blocked; `needs-reload` →
+  `PdfEnable`, `unsupported` → explanation and disabled download. CvStep copy
+  for own template. Departure from T023: no selector change in
+  `e2e/c1-lead-journey.spec.ts`/`e2e/flows.ts` was needed (their texts apply
+  only without own templates).
+- Checks: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 — unit 32 files / 402
+  tests, e2e 141 passed / 5 skipped. New e2e: no-upload journey (gap blocks
+  release, release, package one day later via `page.clock.setFixedTime` with
+  that date in both PDFs and names, drift warning + missing-value check after
+  a template change, back to review), uploads win (FR-018), unsupported
+  browser (FR-020, also on the mobile project). Rendered gate (gap, ready)
+  and package (drift) inspected by screenshot.
+- **Exact next action:** `/speckit-implement` from T024 (US3) on branch
+  `003-pdf-generation-c3`; commit US3, then polish and GATE T031.
   Integrate the self-built engine when the mini-runner thread reports. Node
   24.21.0: put `~/.local/node/bin` first on `PATH`.
 

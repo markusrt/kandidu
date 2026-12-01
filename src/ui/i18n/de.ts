@@ -445,6 +445,8 @@ export const de = {
     heading: "Lebenslauf-PDF",
     intro:
       "Kandidu verwendet für alle Bewerbungen dasselbe Lebenslauf-PDF. So geht es: ausgefüllten Lebenslauf herunterladen, in Word oder LibreOffice prüfen, als PDF speichern und hier hochladen.",
+    introOwnTemplate:
+      "Kandidu erzeugt den Lebenslauf beim Paket aus deiner Vorlage, mit dem Datum des Erstellungstags. Ein hochgeladenes Lebenslauf-PDF ist optional: Es hat Vorrang vor der Vorlage, sein Datum bleibt fest.",
     downloadFilled: "Ausgefüllten Lebenslauf (DOCX) herunterladen",
     missingHeading: "Diese Platzhalter für Pflichtangaben bleiben leer:",
     missingHint:
@@ -460,6 +462,10 @@ export const de = {
     current: (name: string, pages: string, size: string, date: string) =>
       `Aktuell: ${name} (${pages}, ${size}, hochgeladen am ${date})`,
     none: "Noch kein Lebenslauf-PDF hochgeladen.",
+    noneOwnTemplate:
+      "Kein Lebenslauf-PDF hochgeladen – Pakete erzeugen den Lebenslauf aus deiner Vorlage.",
+    deletePromptOwnTemplate:
+      "Lebenslauf-PDF wirklich löschen? Pakete erzeugen den Lebenslauf danach aus deiner Vorlage, mit dem Datum des Erstellungstags.",
     replaceWarning:
       "Das neue PDF gilt für alle künftig erzeugten Pakete, auch für bereits versendete Bewerbungen.",
     uploaded: "Lebenslauf-PDF gespeichert.",
@@ -869,10 +875,29 @@ export const de = {
     heading: "Freigabe",
     intro:
       "Lade das geprüfte Anschreiben als PDF hoch und gib den Lead bewusst frei. Danach ist er nicht mehr im Review.",
+    introTemplate:
+      "Prüfe, woher Anschreiben und Lebenslauf kommen, und gib den Lead bewusst frei. Danach ist er nicht mehr im Review. Aus deinen Vorlagen erzeugt Kandidu die PDFs erst beim Paket, jeweils mit dem Datum dieses Tages.",
     coverUpload: "Anschreiben-PDF hochladen",
     coverCurrent: (name: string, pages: string, size: string) =>
       `Anschreiben-PDF: ${name} (${pages}, ${size})`,
     coverMissing: "Noch kein Anschreiben-PDF hochgeladen.",
+    coverFromTemplate:
+      "Anschreiben: wird beim Paket aus deiner Vorlage erzeugt, mit dem Datum des Erstellungstags.",
+    coverTemplateGaps:
+      "Deiner Anschreiben-Vorlage fehlen für diesen Lead noch Angaben. Ergänze sie oder lade ein Anschreiben-PDF hoch:",
+    coverNoEngine:
+      "Dieser Browser kann keine PDFs erzeugen. Lade das Anschreiben als PDF hoch.",
+    toCoverLetter: "Zum Anschreiben",
+    uploadOptional:
+      "Optional: Ein hochgeladenes PDF hat Vorrang vor deiner Vorlage, sein Datum bleibt fest.",
+    uploadWins: "Hat Vorrang vor deiner Vorlage, das Datum bleibt fest.",
+    uploadFixedDate: "Das Datum im PDF bleibt fest.",
+    cvFromTemplate:
+      "Lebenslauf: wird beim Paket aus deiner Vorlage erzeugt, mit dem Datum des Erstellungstags.",
+    cvNoEngine:
+      "Dieser Browser kann keine PDFs erzeugen. Lade den Lebenslauf als PDF hoch.",
+    templateChanged: (kinds: readonly string[]) =>
+      `Seit der Freigabe wurde die Vorlage geändert: ${kinds.join(", ")}. Das Paket verwendet die aktuelle Fassung.`,
     coverSaved: "Anschreiben-PDF gespeichert.",
     cvPresent: (name: string, pages: string) =>
       `Lebenslauf-PDF: ${name} (${pages})`,
@@ -884,6 +909,8 @@ export const de = {
     released: "Lead freigegeben – Status „Bereit zum Versenden“.",
     incomplete: "Für die Freigabe fehlt noch:",
     missingCover: "das Anschreiben-PDF",
+    missingCoverOrTemplate:
+      "ein Anschreiben-PDF oder eine Anschreiben-Vorlage ohne fehlende Angaben",
     missingCv: "das Lebenslauf-PDF",
     missingConfirmation: "deine Bestätigung (Häkchen oben)",
     defaultFileName: "Anschreiben.pdf",
@@ -891,6 +918,8 @@ export const de = {
     backToReview: "Zurück in den Review …",
     backPrompt:
       "Zurück in den Review? Das hochgeladene Anschreiben-PDF wird dabei entfernt, damit du ein korrigiertes hochlädst.",
+    backPromptGenerated:
+      "Zurück in den Review? Du prüfst den Lead dann erneut und gibst ihn wieder frei.",
     backConfirm: "Ja, zurück in den Review",
     backDone: "Der Lead ist wieder im Review.",
     toPackage: "Weiter zum Paket",
@@ -946,10 +975,15 @@ export const de = {
     built: (name: string, pages: string) => `${name} erstellt (${pages}).`,
     cvMissing: "Das Lebenslauf-PDF fehlt. Lade es zuerst hoch.",
     toCv: "Lebenslauf-PDF hochladen",
-    regenerate:
-      "Anschreiben und Lebenslauf neu aus den Vorlagen erzeugen (mit heutigem Datum)",
-    regenerateOnly: (kind: string) =>
-      `${kind} neu aus der eigenen Vorlage erzeugen (mit heutigem Datum)`,
+    coverMissing:
+      "Das Anschreiben fehlt: Es gibt weder ein hochgeladenes PDF noch eine eigene Anschreiben-Vorlage.",
+    toTemplates: "Vorlage hochladen",
+    generated: (kinds: readonly string[]) =>
+      `Aus deiner Vorlage erzeugt, mit heutigem Datum: ${kinds.join(", ")}.`,
+    fixedDate: (kinds: readonly string[]) =>
+      `Hochgeladenes PDF, Datum bleibt fest: ${kinds.join(", ")}.`,
+    noEngine: (kinds: readonly string[]) =>
+      `Dieser Browser kann keine PDFs erzeugen (${kinds.join(", ")}). Lade die Dokumente als PDF hoch – den Lebenslauf in der Einrichtung, das Anschreiben nach „Zurück in den Review“ in der Freigabe.`,
     missingHint:
       "Ergänze die Angaben im Lead oder in deinen persönlichen Daten – oder erstelle das Paket trotzdem.",
     downloadAnyway: "Trotzdem ZIP herunterladen",

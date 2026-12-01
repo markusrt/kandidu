@@ -1,15 +1,18 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { findCvDocument } from "../../domain/documents";
+import { findCvDocument, type TemplateKind } from "../../domain/documents";
 import { type Lead, setCoverLetterPdf } from "../../domain/lead";
+import { buildCoverLetterData, missingValues } from "../../domain/letterData";
 import { backToReview, confirmGate, gateMissing } from "../../domain/lifecycle";
 import { MAX_PDF_BYTES } from "../../files/errors";
 import { FileField } from "../FileField";
 import { loadPdf, readPicked } from "../files";
 import { focusOnMount, useReturnFocus } from "../focus";
-import { errorMessage, useMessages } from "../i18n";
+import { errorMessage, letterFormatter, useMessages } from "../i18n";
+import { pdfAvailability } from "../isolation";
 import { Link } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
-import { newId, nowIso } from "../time";
+import { newId, nowIso, todayIso } from "../time";
+import { ownTemplateHashes, useTemplateDrift } from "./letterSources";
 
 function replaceLead(leads: readonly Lead[], next: Lead) {
   return leads.map((lead) => (lead.id === next.id ? next : lead));
@@ -18,7 +21,7 @@ function replaceLead(leads: readonly Lead[], next: Lead) {
 export function GateStep({ lead }: { lead: Lead }) {
   const m = useMessages();
   const snapshot = useSnapshot();
-  const { commit, busy } = useApp();
+  const { commit, busy, store } = useApp();
   const { running, run } = useTask();
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
@@ -38,6 +41,36 @@ export function GateStep({ lead }: { lead: Lead }) {
   }, [lead.status]);
   const checkId = useId();
   const cv = findCvDocument(snapshot.documents);
+  const [availability] = useState(pdfAvailability);
+  const canConvert = availability !== "unsupported";
+  const drift = useTemplateDrift(lead);
+  // Own templates generate the documents an upload does not cover (003
+  // FR-014, FR-015); the demo templates never do.
+  const ownCover = snapshot.templates.coverLetter;
+  const ownCv = snapshot.templates.cv;
+  const project = snapshot.projects.find((p) => p.id === lead.projectId);
+  const coverGaps = ownCover
+    ? missingValues(
+        ownCover.tags,
+        buildCoverLetterData(
+          snapshot.profile,
+          project,
+          lead,
+          todayIso(),
+          letterFormatter(m),
+        ),
+      )
+    : [];
+  const coverTemplateReady =
+    Boolean(ownCover) && coverGaps.length === 0 && canConvert;
+  const cvFromTemplate = !cv && Boolean(ownCv) && canConvert;
+  const cvPresent = Boolean(cv) || cvFromTemplate;
+  const toCoverLetter = {
+    name: "lead" as const,
+    projectId: lead.projectId,
+    leadId: lead.id,
+    step: "anschreiben" as const,
+  };
   const toPackage = {
     name: "lead" as const,
     projectId: lead.projectId,
@@ -72,10 +105,17 @@ export function GateStep({ lead }: { lead: Lead }) {
 
   async function release() {
     setError("");
-    const gaps = gateMissing(lead, { cvPresent: Boolean(cv), confirmed });
+    const input = {
+      coverTemplateReady,
+      cvPresent,
+      confirmed,
+      templateHashes: {},
+    };
+    const gaps = gateMissing(lead, input);
     const labels = [
-      gaps.coverLetterPdf && m.gate.missingCover,
-      gaps.cvPdf && m.gate.missingCv,
+      gaps.coverLetter &&
+        (ownCover ? m.gate.missingCoverOrTemplate : m.gate.missingCover),
+      gaps.cv && m.gate.missingCv,
       gaps.confirmation && m.gate.missingConfirmation,
     ].filter((label): label is string => Boolean(label));
     setMissing(labels);
@@ -83,14 +123,17 @@ export function GateStep({ lead }: { lead: Lead }) {
       setError(m.gate.incomplete);
       return;
     }
+    // Record the templates the package will generate from (003 FR-016).
+    const generated: TemplateKind[] = [];
+    if (!lead.coverLetterPdf) generated.push("coverLetter");
+    if (cvFromTemplate) generated.push("cv");
+    const templateHashes = await run(() =>
+      ownTemplateHashes(generated, snapshot, store),
+    );
+    if (!templateHashes) return;
     let next: Lead;
     try {
-      next = confirmGate(
-        lead,
-        { cvPresent: Boolean(cv), confirmed },
-        newId(),
-        nowIso(),
-      );
+      next = confirmGate(lead, { ...input, templateHashes }, newId(), nowIso());
     } catch (cause) {
       setError(errorMessage(cause, m));
       return;
@@ -129,13 +172,29 @@ export function GateStep({ lead }: { lead: Lead }) {
         </h1>
         <section className="card">
           <p>{m.gate.releasedNotice}</p>
-          {lead.coverLetterPdf && (
+          {lead.coverLetterPdf ? (
             <p>
               {m.gate.coverCurrent(
                 lead.coverLetterPdf.fileName,
                 m.format.pages(lead.coverLetterPdf.pageCount),
                 m.format.bytes(lead.coverLetterPdf.size),
-              )}
+              )}{" "}
+              {m.gate.uploadFixedDate}
+            </p>
+          ) : (
+            <p>{m.gate.coverFromTemplate}</p>
+          )}
+          {cv ? (
+            <p>
+              {m.gate.cvPresent(cv.fileName, m.format.pages(cv.pageCount))}{" "}
+              {m.gate.uploadFixedDate}
+            </p>
+          ) : (
+            ownCv && <p>{m.gate.cvFromTemplate}</p>
+          )}
+          {drift.length > 0 && (
+            <p className="warning">
+              {m.gate.templateChanged(drift.map((k) => m.templates.kinds[k]))}
             </p>
           )}
           <p>
@@ -146,7 +205,11 @@ export function GateStep({ lead }: { lead: Lead }) {
           {lead.status === "ready" &&
             (askBack ? (
               <div className="confirm" role="alert">
-                <p>{m.gate.backPrompt}</p>
+                <p>
+                  {lead.coverLetterPdf
+                    ? m.gate.backPrompt
+                    : m.gate.backPromptGenerated}
+                </p>
                 <div className="actions">
                   <button
                     type="button"
@@ -190,29 +253,59 @@ export function GateStep({ lead }: { lead: Lead }) {
       <h1 ref={heading} tabIndex={-1}>
         {m.gate.heading}
       </h1>
-      <p>{m.gate.intro}</p>
+      <p>{ownCover ? m.gate.introTemplate : m.gate.intro}</p>
       <section className="card">
-        <p>
-          {lead.coverLetterPdf
-            ? m.gate.coverCurrent(
-                lead.coverLetterPdf.fileName,
-                m.format.pages(lead.coverLetterPdf.pageCount),
-                m.format.bytes(lead.coverLetterPdf.size),
-              )
-            : m.gate.coverMissing}
-        </p>
+        {lead.coverLetterPdf ? (
+          <p>
+            {m.gate.coverCurrent(
+              lead.coverLetterPdf.fileName,
+              m.format.pages(lead.coverLetterPdf.pageCount),
+              m.format.bytes(lead.coverLetterPdf.size),
+            )}
+            {ownCover && <> {m.gate.uploadWins}</>}
+          </p>
+        ) : coverTemplateReady ? (
+          <p>{m.gate.coverFromTemplate}</p>
+        ) : !ownCover ? (
+          <p>{m.gate.coverMissing}</p>
+        ) : !canConvert ? (
+          <p className="warning">{m.gate.coverNoEngine}</p>
+        ) : (
+          <div className="warning">
+            <p>{m.gate.coverTemplateGaps}</p>
+            <ul className="tag-list">
+              {coverGaps.map((name) => (
+                <li key={name}>
+                  <code>{`{${name}}`}</code>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <Link to={toCoverLetter}>{m.gate.toCoverLetter}</Link>
+            </p>
+          </div>
+        )}
         <FileField
           label={m.gate.coverUpload}
-          hint={m.fileLimits.pdf}
+          hint={
+            ownCover
+              ? `${m.gate.uploadOptional} ${m.fileLimits.pdf}`
+              : m.fileLimits.pdf
+          }
           accept=".pdf,application/pdf"
           disabled={busy || running}
           onFile={(file) => void upload(file)}
         />
         {cv ? (
-          <p>{m.gate.cvPresent(cv.fileName, m.format.pages(cv.pageCount))}</p>
+          <p>
+            {m.gate.cvPresent(cv.fileName, m.format.pages(cv.pageCount))}
+            {ownCv && <> {m.gate.uploadWins}</>}
+          </p>
+        ) : cvFromTemplate ? (
+          <p>{m.gate.cvFromTemplate}</p>
         ) : (
           <p className="warning">
-            {m.gate.cvMissing}{" "}
+            {ownCv ? m.gate.cvNoEngine : m.gate.cvMissing}{" "}
             <Link to={{ name: "setup", step: "lebenslauf" }}>
               {m.gate.toCv}
             </Link>

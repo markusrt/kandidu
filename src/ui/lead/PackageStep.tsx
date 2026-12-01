@@ -33,6 +33,7 @@ import { Link } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
 import { newId, nowIso, todayIso } from "../time";
 import { useUnsavedGuard } from "../unsaved";
+import { useTemplateDrift } from "./letterSources";
 import { PackageEditor } from "./PackageEditor";
 
 type LetterKind = "coverLetter" | "cv";
@@ -67,13 +68,10 @@ export function PackageStep({ lead }: { lead: Lead }) {
   const [definitions, setDefinitions] = useState(initial);
   const addHeading = useRef<HTMLHeadingElement>(null);
   const [preset, setPreset] = useState<PackagePreset>("coverLetterAndCv");
-  const regenerateId = useId();
   const [availability] = useState(pdfAvailability);
-  const [regenerate, setRegenerate] = useState(false);
-  // Only the person's own templates replace uploaded PDFs, never the demo.
-  const regenerable = LETTER_KINDS.filter((kind) => snapshot.templates[kind]);
   const [missing, setMissing] = useState<readonly string[]>();
   const convert = useConvertStatus();
+  const drift = useTemplateDrift(lead);
   // Added, removed or renamed packages only persist on save or download.
   const dirty =
     lead.status !== "review" &&
@@ -81,6 +79,15 @@ export function PackageStep({ lead }: { lead: Lead }) {
       JSON.stringify(lead.packages.length > 0 ? lead.packages : initial);
   useUnsavedGuard(dirty, m.common.unsavedConfirm);
   const cv = findCvDocument(snapshot.documents);
+  const uploaded: Record<LetterKind, boolean> = {
+    coverLetter: Boolean(lead.coverLetterPdf),
+    cv: Boolean(cv),
+  };
+  // An uploaded PDF wins; otherwise the person's own template (never the
+  // demo) generates the document for this package (003 FR-017, FR-018).
+  const fromTemplate = LETTER_KINDS.filter(
+    (kind) => !uploaded[kind] && snapshot.templates[kind],
+  );
   const evidenceIds = snapshot.documents
     .filter((d) => d.role === "evidence")
     .sort((a, b) => a.name.localeCompare(b.name, "de"))
@@ -201,9 +208,7 @@ export function PackageStep({ lead }: { lead: Lead }) {
     const used = new Set(
       saved.packages.flatMap((def) => def.items.map((item) => item.kind)),
     );
-    const kinds = regenerate
-      ? regenerable.filter((kind) => used.has(kind))
-      : [];
+    const kinds = fromTemplate.filter((kind) => used.has(kind));
     if (kinds.length > 0 && missing === undefined) {
       const found = await run(() => emptyPlaceholders(kinds));
       if (!found) return;
@@ -214,7 +219,7 @@ export function PackageStep({ lead }: { lead: Lead }) {
       }
     }
     announce(m.package.building);
-    if (regenerate) convert.start();
+    if (kinds.length > 0) convert.start();
     const result = await run(async () => {
       const [{ mergePdfs }, { zipFiles }] = await Promise.all([
         loadPdf(),
@@ -301,8 +306,18 @@ export function PackageStep({ lead }: { lead: Lead }) {
   const update = (next: PackageDef) =>
     setDefinitions(definitions.map((d) => (d.id === next.id ? next : d)));
   const items = definitions.flatMap((def) => def.items);
-  const needsCv = items.some((item) => item.kind === "cv");
-  const cvGenerated = regenerate && regenerable.includes("cv");
+  const usedKinds = LETTER_KINDS.filter((kind) =>
+    items.some((item) => item.kind === kind),
+  );
+  const toGenerate = fromTemplate.filter((kind) => usedKinds.includes(kind));
+  const fixed = usedKinds.filter((kind) => uploaded[kind]);
+  // Neither an upload nor an own template, e.g. the template was deleted.
+  const unavailable = usedKinds.filter(
+    (kind) => !uploaded[kind] && !snapshot.templates[kind],
+  );
+  const engineBlocked = toGenerate.length > 0 && availability !== "ready";
+  const kindNames = (kinds: readonly LetterKind[]) =>
+    kinds.map((kind) => m.templates.kinds[kind]);
   const documentMissing = items.some(
     (item) =>
       item.kind === "document" &&
@@ -314,13 +329,28 @@ export function PackageStep({ lead }: { lead: Lead }) {
     <>
       <h1>{m.package.heading}</h1>
       <p>{m.package.intro}</p>
-      {needsCv && !cv && !cvGenerated && (
+      {unavailable.includes("cv") && (
         <p className="warning">
           {m.package.cvMissing}{" "}
           <Link to={{ name: "setup", step: "lebenslauf" }}>
             {m.package.toCv}
           </Link>
         </p>
+      )}
+      {unavailable.includes("coverLetter") && (
+        <p className="warning">
+          {m.package.coverMissing}{" "}
+          <Link to={{ name: "setup", step: "vorlagen" }}>
+            {m.package.toTemplates}
+          </Link>
+        </p>
+      )}
+      {toGenerate.length > 0 && (
+        <p>{m.package.generated(kindNames(toGenerate))}</p>
+      )}
+      {fixed.length > 0 && <p>{m.package.fixedDate(kindNames(fixed))}</p>}
+      {drift.length > 0 && (
+        <p className="warning">{m.gate.templateChanged(kindNames(drift))}</p>
       )}
       {definitions.map((def, index) => (
         <section
@@ -384,44 +414,24 @@ export function PackageStep({ lead }: { lead: Lead }) {
         </div>
         {!presetAvailable && <p className="hint">{m.package.noEvidence}</p>}
       </section>
-      {availability === "ready" && regenerable.length > 0 && (
-        <>
-          <div className="check-field">
-            <input
-              id={regenerateId}
-              type="checkbox"
-              checked={regenerate}
-              disabled={busy || running}
-              onChange={(event) => {
-                setRegenerate(event.target.checked);
-                setMissing(undefined);
-              }}
-            />
-            <label htmlFor={regenerateId}>
-              {regenerable.length === 2
-                ? m.package.regenerate
-                : m.package.regenerateOnly(
-                    m.templates.kinds[regenerable[0] ?? "cv"],
-                  )}
-            </label>
-          </div>
-          {regenerate && missing && missing.length > 0 && (
-            <div className="warning">
-              <p>{m.coverLetter.missingHeading}</p>
-              <ul className="tag-list">
-                {missing.map((name) => (
-                  <li key={name}>
-                    <code>{`{${name}}`}</code>
-                  </li>
-                ))}
-              </ul>
-              <p className="hint">{m.package.missingHint}</p>
-            </div>
-          )}
-        </>
+      {missing && missing.length > 0 && (
+        <div className="warning">
+          <p>{m.coverLetter.missingHeading}</p>
+          <ul className="tag-list">
+            {missing.map((name) => (
+              <li key={name}>
+                <code>{`{${name}}`}</code>
+              </li>
+            ))}
+          </ul>
+          <p className="hint">{m.package.missingHint}</p>
+        </div>
       )}
-      {availability === "needs-reload" && regenerable.length > 0 && (
+      {toGenerate.length > 0 && availability === "needs-reload" && (
         <PdfEnable disabled={busy || running} />
+      )}
+      {toGenerate.length > 0 && availability === "unsupported" && (
+        <p className="warning">{m.package.noEngine(kindNames(toGenerate))}</p>
       )}
       <div className="actions">
         <button
@@ -429,7 +439,8 @@ export function PackageStep({ lead }: { lead: Lead }) {
           disabled={
             busy ||
             running ||
-            (needsCv && !cv && !cvGenerated) ||
+            unavailable.length > 0 ||
+            engineBlocked ||
             documentMissing
           }
           onClick={() => void build()}

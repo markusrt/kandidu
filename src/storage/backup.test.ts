@@ -329,9 +329,12 @@ describe("backup versions", () => {
           { title: "Impressum", url: "https://example.org/impressum" },
           { url: "https://example.org/karriere" },
         ],
+        // 003 FR-016: travels inside the lead record.
+        releasedTemplates: { coverLetter: "a".repeat(64), cv: "b".repeat(64) },
       }),
     ]);
     const before = await source.load();
+    expect(before.leads[0]?.releasedTemplates?.cv).toBe("b".repeat(64));
     const zip = await source.exportBackup(README);
     expect(manifestOf(zip).schemaVersion).toBe(2);
 
