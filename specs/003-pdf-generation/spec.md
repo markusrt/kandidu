@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Spike US1 accepted 2026-12-01 with Go (GATE T014) and shipped; US2/US3 planned as Light (C3)
+**Status**: Spike US1 shipped 2026-12-01; US2/US3 implemented, C3 gate pending (T031)
 
 **Spec Language**: de-DE
 

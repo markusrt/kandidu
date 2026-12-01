@@ -191,8 +191,46 @@
 - Checks: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 — unit 32 files / 403
   tests, e2e 142 passed / 6 skipped (the new real-engine test is skipped on
   mobile). Confirm box and state after removal inspected by screenshot.
-- **Exact next action:** polish T027–T030 on branch
-  `003-pdf-generation-c3`, then GATE T031 (C3).
+- **Polish done 2026-12-01** (T027–T030 ticked; owner: "Mach weiter mit dem
+  Abschluss und dem C3-Gate"). T027: keyboard-only e2e (remove upload,
+  cancel returns focus, release, focus on heading, tab to package download,
+  axe) in `e2e/pdf-generation.spec.ts`; `tabTo`/`activate` moved from
+  `e2e/c2-a11y.spec.ts` to `e2e/flows.ts` unchanged. T028: no new
+  user-facing string outside `de.ts`; gate and CV step at 360 px without
+  horizontal overflow (screenshots inspected). T029/T030: quickstart for
+  US2/US3, README paragraph on generated PDFs, limits below.
+- **C3 local review** (Amp subagent with `.claude/agents/speckit-reviewer.md`
+  instructions): 0 blocker, 3 should-fix, nits. Fixed: (1) a template
+  deleted after release showed "changed" and "wird erzeugt" →
+  `useTemplateDrift` only reports kinds still generated (own template, no
+  upload), the released gate shows `releasedCoverGone`, the package hint
+  names "Zurück in den Review"; new e2e for this case. (2) Unsupported
+  engine: template copy, optional-upload hint and "Erzeugte Fassung
+  verwenden" only when the browser can convert; CvStep uses the old copy
+  then; the missing list says "das Anschreiben-PDF". (3) Records: T024
+  text corrected to `not-in-review`; STATUS updated here. Nit fixed: a
+  failed drift check clears the warning. Open nits: keyboard e2e stops at
+  the download button; after release, a conversion error does not point to
+  "Zurück in den Review"; back-to-review prompt with upload + template
+  keeps the old text; T015 covers representative gate cases, not the full
+  matrix.
+- Checks (after the fixes): `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 —
+  lint, typecheck, architecture, unit 32 files / 403 tests, build, e2e 146
+  passed / 6 skipped. Portal smoke (header-less portal, Playwright): one
+  reload enables isolation, CV PDF in 21.1 s, zero foreign requests (the
+  console CSP message comes from Amp's injected review widget).
+- Preview: orb services `kandidu-preview` (4182) and `kandidu-pages` (4183,
+  `KANDIDU_NO_COI_HEADERS=1`) restarted on the current build; portals
+  <https://t-03hc02x78hg4k9i7qivw0wn4v-p27689.onamp.dev/> and
+  <https://t-03hc02x78hg4k9i7qivw0wn4v-p22676.onamp.dev/>, reachable via Amp
+  only while this orb runs.
+- Model routing: Amp session; `pnpm models:check` not applicable (no
+  delegated `[ROUTINE]` tasks; review ran as an Amp subagent).
+- Gate page: `specs/003-pdf-generation/review/C3.md`. Questions: accept C3
+  (ship mode `auto-merge`); keep the byte-level drift warning.
+- **Exact next action:** wait for the owner's C3 decision (GATE T031). On
+  acceptance: record it, tick T031, `pnpm ship --mode auto-merge` from
+  `003-pdf-generation-c3`. Branch is local, not pushed.
   Integrate the self-built engine when the mini-runner thread reports. Node
   24.21.0: put `~/.local/node/bin` first on `PATH`.
 
@@ -1222,8 +1260,20 @@ Remaining (accepted for C1, noted for C2):
   access; the links block asks the person to check them (FR-050–FR-052).
   The prompt asks for them but a model without web access will leave them
   empty.
-- Dates in the cover letter and CV PDFs are fixed when the person creates
-  the PDF (R6, backlog spike); `{Datum}` is only current in the DOCX.
+- Dates: with own templates (003 US2) the package generates cover letter
+  and CV with the package day's date. Uploaded PDFs keep the date they were
+  created with (fallback, FR-018); demo templates never generate.
+- In-browser PDF engine (003): desktop browsers only; first use downloads
+  about 45 MB (gzip) after one deliberate reload for cross-origin isolation;
+  phones and browsers without `SharedArrayBuffer` need uploaded PDFs.
+  Template fonts that are not bundled are substituted (Arial → Liberation
+  Sans, Segoe UI Symbol → DejaVu Sans). The engine artifacts come from an
+  upstream build without a license file (ADR 012); a self-built LibreOffice
+  WASM is pending (mini-runner thread). The build needs `xz` and one-time
+  network access to github.com. Real-engine e2e runs in desktop Chromium
+  only.
+- Template drift (003 FR-017) is detected by SHA-256 of the whole DOCX: any
+  re-upload with different bytes warns, even when only metadata changed.
 - Data migration: stored data and backups of version 1 are upgraded
   automatically (FR-053, FR-054); a C2 tab that stays open during the
   upgrade can no longer save and shows its reload banner. There is no

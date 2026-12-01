@@ -111,7 +111,7 @@ stop, skip to T014 and record **No-go** with the evidence.
 
 ### Tests for User Story 3
 
-- [x] T024 [P] [US3] Extend src/domain/lead.test.ts: `clearCoverLetterPdf` removes the PDF in review and throws `transition-not-allowed` outside review (FR-019)
+- [x] T024 [P] [US3] Extend src/domain/lead.test.ts: `clearCoverLetterPdf` removes the PDF in review and throws `not-in-review` outside review (as `setCoverLetterPdf`) (FR-019)
 
 ### Implementation for User Story 3
 
@@ -124,10 +124,10 @@ stop, skip to T014 and record **No-go** with the evidence.
 
 ## Phase 6: Polish & Acceptance (C3)
 
-- [ ] T027 [P] Accessibility pass on GateStep, PackageStep and CvStep: keyboard-only release and package journey, focus after release/remove, labels, status and error announcements (axe in the existing e2e a11y pattern)
-- [ ] T028 [P] [ROUTINE] Localization pass: no user-facing strings outside src/ui/i18n/, layouts tolerate the longer gate/package texts at 360 px
-- [ ] T029 Run specs/003-pdf-generation/quickstart.md validation (update it for US2/US3 first) and update README.md where it says the cover letter and CV PDF must be uploaded
-- [ ] T030 Document known limits and exact restart/resume steps in docs/STATUS.md and README.md (engine download size, desktop only, upload fallback, self-built engine pending)
+- [x] T027 [P] Accessibility pass on GateStep, PackageStep and CvStep: keyboard-only release and package journey, focus after release/remove, labels, status and error announcements (axe in the existing e2e a11y pattern)
+- [x] T028 [P] [ROUTINE] Localization pass: no user-facing strings outside src/ui/i18n/, layouts tolerate the longer gate/package texts at 360 px
+- [x] T029 Run specs/003-pdf-generation/quickstart.md validation (update it for US2/US3 first) and update README.md where it says the cover letter and CV PDF must be uploaded
+- [x] T030 Document known limits and exact restart/resume steps in docs/STATUS.md and README.md (engine download size, desktop only, upload fallback, self-built engine pending)
 - [ ] T031 [GATE] C3 checkpoint (Light, US2–US3): run `pnpm verify`; start the preview (`pnpm build && pnpm preview --host 127.0.0.1 --port 4173`) and confirm the URL responds; update docs/STATUS.md (checkpoint, spec IDs, commands and outcomes, URL and who can reach it, questions, next action) and the spec in the same commit; write the human gate page specs/003-pdf-generation/review/C3.md from docs/templates/gate-review.md (≤3 review steps); commit; request explicit acceptance. **STOP**; never mark accepted without a recorded human decision.
 
 ## Dependencies

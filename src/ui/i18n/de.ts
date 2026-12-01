@@ -892,6 +892,8 @@ export const de = {
       "Optional: Ein hochgeladenes PDF hat Vorrang vor deiner Vorlage, sein Datum bleibt fest.",
     uploadWins: "Hat Vorrang vor deiner Vorlage, das Datum bleibt fest.",
     uploadFixedDate: "Das Datum im PDF bleibt fest.",
+    releasedCoverGone:
+      "Anschreiben: Es gibt weder ein hochgeladenes PDF noch eine eigene Vorlage. Lade eine Vorlage hoch oder lade nach „Zurück in den Review“ ein Anschreiben-PDF hoch.",
     clearStart: "Erzeugte Fassung verwenden …",
     clearPrompt:
       "Das hochgeladene Anschreiben-PDF entfernen? Das Paket erzeugt das Anschreiben dann aus deiner Vorlage, mit dem Datum des Erstellungstags.",
@@ -982,7 +984,7 @@ export const de = {
     cvMissing: "Das Lebenslauf-PDF fehlt. Lade es zuerst hoch.",
     toCv: "Lebenslauf-PDF hochladen",
     coverMissing:
-      "Das Anschreiben fehlt: Es gibt weder ein hochgeladenes PDF noch eine eigene Anschreiben-Vorlage.",
+      "Das Anschreiben fehlt: Es gibt weder ein hochgeladenes PDF noch eine eigene Anschreiben-Vorlage. Lade eine Vorlage hoch oder nach „Zurück in den Review“ ein Anschreiben-PDF.",
     toTemplates: "Vorlage hochladen",
     generated: (kinds: readonly string[]) =>
       `Aus deiner Vorlage erzeugt, mit heutigem Datum: ${kinds.join(", ")}.`,

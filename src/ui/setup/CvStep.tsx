@@ -16,6 +16,7 @@ import {
 } from "../files";
 import { focusOnMount, useReturnFocus } from "../focus";
 import { letterFormatter, useMessages } from "../i18n";
+import { pdfAvailability } from "../isolation";
 import { PdfButton } from "../PdfButton";
 import { Link } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
@@ -32,7 +33,7 @@ export function CvStep() {
   const uploadInput = useRef<HTMLInputElement>(null);
   const cv = findCvDocument(snapshot.documents);
   // Own CV template: the PDF becomes optional and wins when present (003 FR-015, FR-018).
-  const ownCv = snapshot.templates.cv;
+  const ownCv = snapshot.templates.cv && pdfAvailability() !== "unsupported";
   const { profile } = snapshot;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: recompute when the template or profile changes

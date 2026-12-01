@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import {
   expect,
   PROFILE,
@@ -160,4 +160,36 @@ export async function releaseLead(
     .check();
   await page.getByRole("button", { name: "Lead freigeben" }).click();
   await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
+}
+
+/**
+ * Presses Tab until `target` has focus, which proves it is reachable by
+ * keyboard, and checks that the focus is visible.
+ */
+export async function tabTo(
+  page: Page,
+  target: Locator,
+  max = 200,
+): Promise<void> {
+  await expect(target).toBeVisible();
+  for (let i = 0; i < max; i++) {
+    if (await target.evaluate((el) => el === document.activeElement)) {
+      const visible = await target.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return (
+          style.outlineStyle !== "none" &&
+          Number.parseFloat(style.outlineWidth) > 0
+        );
+      });
+      expect(visible, `visible focus on ${target}`).toBe(true);
+      return;
+    }
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`not reachable with Tab: ${target}`);
+}
+
+export async function activate(page: Page, target: Locator, key = "Enter") {
+  await tabTo(page, target);
+  await page.keyboard.press(key);
 }
