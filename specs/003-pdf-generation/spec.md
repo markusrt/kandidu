@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Spike US1 implemented and verified 2026-11-30; C1 GATE T014 awaiting the owner's go/no-go
+**Status**: Spike US1 accepted 2026-12-01 with Go (GATE T014); US2/US3 follow as Light
 
 **Spec Language**: de-DE
 
@@ -40,6 +40,12 @@ FR-026, Out of Scope) auf Wunsch des Owners vom 2026-11-30.
 - Q: Bleibt der manuelle Upload neben der erzeugten PDF bestehen? → A: Ja, als Ausweichweg (US3), falls eine Vorlage oder ein Gerät die Umwandlung nicht schafft.
 - Q: Woran wird „originalgetreu genug“ gemessen? → A: Der Owner entscheidet am Gate mit seinen eigenen Vorlagen in der laufenden App; dazu kommen automatische Vergleiche mit synthetischen Vorlagen, bei denen Seitenzahl und Umbrüche gleich sein müssen.
 - Q: Welche Geräte müssen umwandeln können? → A: Desktop-Browser. Auf dem Smartphone erscheint eine verständliche Meldung, der Upload-Weg bleibt.
+
+### Session 2026-12-01 (C1 gate)
+
+- Q: Go oder No-go? → A: Go („Ja wir machen erstmal so weiter“), weiter als Light mit US2 und US3.
+- Q: Originaltreu genug? → A: Ja, mit der eigenen Lebenslauf-Vorlage des Owners: „Bis auf die Schrift scheint es zu passen aber es fällt kaum auf.“ Der Vergleich mit Word-PDFs der synthetischen Vorlagen entfällt.
+- Q: Herkunft der LibreOffice-Dateien? → A: Vorerst die vorhandenen Dateien; später wird LibreOffice selbst gebaut und die Binärdateien werden eingecheckt.
 
 ## User Scenarios & Testing *(mandatory)*
 

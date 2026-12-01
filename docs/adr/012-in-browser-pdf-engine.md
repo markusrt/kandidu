@@ -1,7 +1,11 @@
 # ADR 012: In-browser DOCX→PDF engine
 
-Status: proposed for 003-pdf-generation on 2026-11-30 (spike); the owner
-decides at the C1 gate. Revises 001 FR-026 ("no DOCX→PDF") at the owner's
+Status: accepted for now by the owner at the 003 C1 gate on 2026-12-01
+("Ja wir machen erstmal so weiter"); the upstream artifacts are to be
+replaced by a self-built LibreOffice WASM checked into the repository.
+Besides `soffice.wasm` and `soffice.data`, `soffice.js` (Emscripten loader)
+also comes from the upstream build; only the glue in `public/office/` is
+our own. Revises 001 FR-026 ("no DOCX→PDF") at the owner's
 request of 2026-11-30.
 
 ## Context

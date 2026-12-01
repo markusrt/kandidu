@@ -104,9 +104,21 @@
   character (FirstChar = LastChar = 32), so no visible text uses it. Small
   spacing differences in tab gaps and skill dots. FR-012 evidence: owner's own
   template passes; synthetic Word comparison (SC-001) still without Word PDFs.
-- **Exact next action:** wait for the owner's C1 decision and the Word PDFs
-  of fixtures A–C; then rerun `node scripts/compare-fidelity.mjs`, record
-  go/no-go, and on go plan US2/US3 with `/speckit-tasks`. Node 24.21.0: put
+- **C1 decision (owner, chat 2026-12-01, verbatim):** "Ja wir machen erstmal
+  so weiter. Ich würde dann später das Libreoffice selbst bauen und wieder
+  Binär einchecken. Könntest du das parallel in einem Thread auf meinem
+  "mini-runner" anstoßen?" (answer to the proposal "Go with the existing
+  files for US2/US3, own build as a later task"). Go/no-go result: **Go**,
+  continue as **Light** (US2, US3). ADR 012 accepted for now with the
+  upstream artifacts; to be replaced by a self-built LibreOffice WASM whose
+  binaries are checked into the repository. The build runs in a separate
+  Amp thread on runner `mini-runner`. Word PDFs of fixtures A–C no longer
+  needed: the owner's own template answered FR-012 and replaces the
+  synthetic Word comparison for SC-001. GATE T014 ticked.
+- **Exact next action:** `/speckit-tasks` for US2 (release without upload)
+  and US3 (upload as fallback) as Light with one C3 gate, then
+  `/speckit-analyze`; integrate the self-built engine when the mini-runner
+  thread reports. Node 24.21.0: put
   `~/.local/node/bin` first on `PATH`.
 
 ## 002-visual-design (done and shipped 2026-11-27)
