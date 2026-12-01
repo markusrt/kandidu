@@ -1,5 +1,26 @@
 # Current handoff
 
+## 004-template-download (parallel feature, started 2026-12-01)
+
+- Owner brief (chat 2026-12-01, verbatim): "Könntest du parallel einen
+  Entwicklung starten für ein kleines Feature um eigene Vorlagen unter
+  #/einrichtung/vorlagen wieder herunterzuladen? Koordiniere das bitte mit dem
+  anderen Thread. Es sollte keine großen Überschneidungen geben."
+- Branch: **`004-template-download`** (local, from `origin/main` `b1c7231`,
+  after the 003 C1 merge). Amp thread T-01a2302e-6074-716f-a318-b37a0878a81b.
+  `.specify/feature.json` is untracked and per worktree; it points to 004 here.
+- Coordination with the 003 thread (T-01a22dd8-9fbe-727a-8615-3db6f5252d1f):
+  004 touches only `src/ui/setup/TemplatesStep.tsx`, the `templates` section
+  of `src/ui/i18n/de.ts`, `e2e/004-template-download.spec.ts`,
+  `specs/004-template-download/` and this STATUS section. 003 US2/US3 confirmed
+  they stay out of `TemplatesStep.tsx` and the `templates` catalog section.
+- **Delivery Mode: Light** (one C3 gate). Reason: one read-only action on the
+  proven 001 templates workflow; all risks testable inside the slice.
+- Analyze (by hand, 2026-12-01): FR-001–FR-006 and SC-001–SC-003 covered by
+  T001–T005; no gaps; no constitution conflict; no new dependency, schema or
+  backup change.
+- Next action: implement T001–T003, then T004 and the C3 gate T005.
+
 ## 003-pdf-generation (active feature, started 2026-11-30)
 
 - Branch: **`003-pdf-generation`** (local, from local `main` = `origin/main`
