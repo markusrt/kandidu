@@ -319,6 +319,16 @@
   jetzt entfernen. Ggf. geht der Build ja gecached auch schneller." → the
   build thread trims soffice.data to Liberation, Carlito, Caladea, DejaVu
   and OpenSymbol and reports back. LFS vs plain Git not yet decided.
+- Font trim reported by the mini-runner thread (2026-12-01, not yet verified
+  here): patch `fonts-only-kandidu.patch` filters the Emscripten file list
+  in `static/CustomTarget_emscripten_fs_image.mk` (data only, no code);
+  soffice.data 82.0 → 41.4 MB raw, 15.5 → 7.5 MB xz; wasm/js unchanged;
+  total 164.9 MB raw, 33.7 MB xz (largest part 26 MB). 34 font files
+  (Liberation, Carlito, Caladea, DejaVu, OpenSymbol). Proof with unchanged
+  glue: ready 2.8 s, one-page A4 PDF, all five Word fonts mapped, ⬤ via
+  DejaVu Sans, bullets via OpenSymbol (bullet glyphs not extractable as
+  text, visible). Rebuild took 11 min on the existing tree. Waiting for the
+  owner's LFS vs plain Git decision before integrating.
 - **Exact next action (state after the merge):** US2/US3 are live on
   <https://markusrt.github.io/kandidu/>. Feature 003 is done except the
   engine swap: when the mini-runner thread reports, integrate the
