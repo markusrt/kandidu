@@ -93,6 +93,17 @@
   through the portal; reachable via Amp only while this orb runs.
 - Gate page: `specs/003-pdf-generation/review/C1.md`. Questions: go/no-go;
   accept ADR 012 artifact provenance (no license file upstream) or self-build.
+- Owner test with his own CV template (chat 2026-12-01, verbatim): "Ich habe
+  zwei PDFs mit meiner Vorlage erzeugt. Bis auf die Schrift scheint es zu
+  passen aber es fällt kaum auf." Agent comparison of the two PDFs (files
+  kept in /tmp only, real personal data, not committed): both 1 page A4,
+  same first and last text, same line wraps and section positions. Fonts
+  per text run: Arial → Liberation Sans (metric-compatible; all labels,
+  values and the heading), Segoe UI Symbol → DejaVu Sans (the 14 skill dots
+  ⬤). Century Gothic is embedded in the Word PDF only for the space
+  character (FirstChar = LastChar = 32), so no visible text uses it. Small
+  spacing differences in tab gaps and skill dots. FR-012 evidence: owner's own
+  template passes; synthetic Word comparison (SC-001) still without Word PDFs.
 - **Exact next action:** wait for the owner's C1 decision and the Word PDFs
   of fixtures A–C; then rerun `node scripts/compare-fidelity.mjs`, record
   go/no-go, and on go plan US2/US3 with `/speckit-tasks`. Node 24.21.0: put
