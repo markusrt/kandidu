@@ -301,6 +301,14 @@
   per auto-merge aus." → C3 accepted, ship mode `auto-merge`, GATE T031
   ticked. The drift-warning question (byte-level SHA-256) was not answered
   explicitly; behavior stays as built and the question stays open.
+- **C3 ship result (2026-12-01):** PR
+  <https://github.com/markusrt/kandidu/pull/11> merged after green CI
+  (rebase); `main` at `e2156ad`; Pages run
+  <https://github.com/markusrt/kandidu/actions/runs/46631417326> succeeded;
+  live <https://markusrt.github.io/kandidu/> serves the US2/US3 strings
+  (checked in the live bundle). Recorded on local branch
+  `003-pdf-generation-engine` (from `origin/main` `e2156ad`), which also
+  takes the engine swap.
 - **Exact next action (state after the merge):** US2/US3 are live on
   <https://markusrt.github.io/kandidu/>. Feature 003 is done except the
   engine swap: when the mini-runner thread reports, integrate the
