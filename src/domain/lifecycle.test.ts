@@ -33,7 +33,14 @@ const pdf = {
   uploadedAt: NOW,
 };
 const withPdf = () => sampleLead({ coverLetterPdf: pdf });
-const ok = { cvPresent: true, confirmed: true };
+const ok = {
+  coverTemplateReady: false,
+  cvPresent: true,
+  confirmed: true,
+  templateHashes: {},
+};
+const HASH_A = "a".repeat(64);
+const HASH_B = "0123456789abcdef".repeat(4);
 
 function code(run: () => unknown) {
   try {
@@ -56,9 +63,28 @@ describe("confirmGate (FR-029)", () => {
   });
 
   it.each([
-    ["no cover letter PDF", sampleLead(), ok],
-    ["no CV PDF", withPdf(), { cvPresent: false, confirmed: true }],
-    ["no confirmation", withPdf(), { cvPresent: true, confirmed: false }],
+    ["no cover letter PDF and no ready template", sampleLead(), ok],
+    ["no CV source", withPdf(), { ...ok, cvPresent: false }],
+    ["no confirmation", withPdf(), { ...ok, confirmed: false }],
+    [
+      "a ready template but no hash for it",
+      sampleLead(),
+      { ...ok, coverTemplateReady: true },
+    ],
+    [
+      "a malformed template hash",
+      sampleLead(),
+      {
+        ...ok,
+        coverTemplateReady: true,
+        templateHashes: { coverLetter: HASH_A.toUpperCase() },
+      },
+    ],
+    [
+      "a malformed CV hash",
+      withPdf(),
+      { ...ok, templateHashes: { cv: "abc" } },
+    ],
   ])("stays in review with %s", (_label, lead, input) => {
     expect(code(() => confirmGate(lead, input, "h", NOW))).toBe(
       "gate-incomplete",
@@ -66,9 +92,58 @@ describe("confirmGate (FR-029)", () => {
   });
 
   it("names what is missing", () => {
+    expect(gateMissing(sampleLead(), { ...ok, cvPresent: false })).toEqual({
+      coverLetter: true,
+      cv: true,
+      confirmation: false,
+    });
     expect(
-      gateMissing(sampleLead(), { cvPresent: false, confirmed: true }),
-    ).toEqual({ coverLetterPdf: true, cvPdf: true, confirmation: false });
+      gateMissing(sampleLead(), { ...ok, coverTemplateReady: true }),
+    ).toEqual({ coverLetter: false, cv: false, confirmation: false });
+  });
+
+  it("releases without any upload and records the template hashes (003 FR-014, FR-016)", () => {
+    const ready = confirmGate(
+      sampleLead(),
+      {
+        ...ok,
+        coverTemplateReady: true,
+        templateHashes: { coverLetter: HASH_A, cv: HASH_B },
+      },
+      "h2",
+      NOW,
+    );
+    expect(ready.status).toBe("ready");
+    expect(ready.coverLetterPdf).toBeUndefined();
+    expect(ready.releasedTemplates).toEqual({
+      coverLetter: HASH_A,
+      cv: HASH_B,
+    });
+  });
+
+  it("does not record the cover letter template when an uploaded PDF wins (003 FR-018)", () => {
+    const ready = confirmGate(
+      withPdf(),
+      {
+        ...ok,
+        coverTemplateReady: true,
+        templateHashes: { coverLetter: HASH_A },
+      },
+      "h2",
+      NOW,
+    );
+    expect(ready.releasedTemplates).toBeUndefined();
+    expect(ready.coverLetterPdf).toEqual(pdf);
+  });
+
+  it("records only the CV hash next to an uploaded cover letter", () => {
+    const ready = confirmGate(
+      withPdf(),
+      { ...ok, templateHashes: { coverLetter: HASH_A, cv: HASH_B } },
+      "h2",
+      NOW,
+    );
+    expect(ready.releasedTemplates).toEqual({ cv: HASH_B });
   });
 
   it("only applies in review", () => {
@@ -87,6 +162,22 @@ describe("backToReview", () => {
     expect(back.coverLetterPdf).toBeUndefined();
     expect(back.history.at(-1)?.undoneAt).toBe(NOW);
     expect(code(() => backToReview(back, NOW))).toBe("transition-not-allowed");
+  });
+
+  it("drops the release's template hashes (003 FR-016)", () => {
+    const ready = confirmGate(
+      sampleLead(),
+      {
+        ...ok,
+        coverTemplateReady: true,
+        templateHashes: { coverLetter: HASH_A },
+      },
+      "h2",
+      NOW,
+    );
+    const back = backToReview(ready, NOW);
+    expect(back.releasedTemplates).toBeUndefined();
+    expect("releasedTemplates" in back).toBe(false);
   });
 });
 

@@ -5,6 +5,7 @@ import {
   type Lead,
   LeadError,
   type LeadStatus,
+  type ReleasedTemplates,
   type StatusEntry,
 } from "./lead";
 import { isHttpUrl, isIsoDate } from "./profile";
@@ -147,21 +148,35 @@ export function nextInterview(
 }
 
 export interface GateInput {
-  /** The global CV PDF exists (FR-028). */
+  /**
+   * An own cover letter template exists, all its placeholders are filled for
+   * this lead, and the browser can convert it (003 FR-014).
+   */
+  readonly coverTemplateReady: boolean;
+  /** The global CV PDF or an own CV template exists (003 FR-015). */
   readonly cvPresent: boolean;
   /** The user explicitly confirmed leaving review (FR-029). */
   readonly confirmed: boolean;
+  /** SHA-256 of each own template the package will generate from (003 FR-016). */
+  readonly templateHashes: ReleasedTemplates;
 }
+
+const SHA256_HEX = /^[0-9a-f]{64}$/;
 
 export function gateMissing(lead: Lead, input: GateInput) {
   return {
-    coverLetterPdf: !lead.coverLetterPdf,
-    cvPdf: !input.cvPresent,
+    coverLetter: !lead.coverLetterPdf && !input.coverTemplateReady,
+    cv: !input.cvPresent,
     confirmation: !input.confirmed,
   };
 }
 
-/** Leaves review only with both PDFs and an explicit confirmation. */
+/**
+ * Leaves review with a cover letter (uploaded PDF or ready template), a CV
+ * source and an explicit confirmation. Stores the hashes of the templates
+ * the package will generate from; an uploaded cover letter PDF wins, so its
+ * template is not recorded (003 FR-016, FR-018).
+ */
 export function confirmGate(
   lead: Lead,
   input: GateInput,
@@ -170,17 +185,36 @@ export function confirmGate(
 ): Lead {
   if (lead.status !== "review") throw new LeadError("transition-not-allowed");
   const missing = gateMissing(lead, input);
-  if (missing.coverLetterPdf || missing.cvPdf || missing.confirmation) {
+  if (missing.coverLetter || missing.cv || missing.confirmation) {
+    throw new LeadError("gate-incomplete");
+  }
+  const { coverLetter, cv } = input.templateHashes;
+  const released: { coverLetter?: string; cv?: string } = {};
+  if (!lead.coverLetterPdf) {
+    if (!coverLetter) throw new LeadError("gate-incomplete");
+    released.coverLetter = coverLetter;
+  }
+  if (cv) released.cv = cv;
+  if (Object.values(released).some((hash) => !SHA256_HEX.test(hash))) {
     throw new LeadError("gate-incomplete");
   }
   const entry: StatusEntry = { id: entryId, status: "ready", at: now };
   const history = [...lead.history, entry];
-  return { ...lead, history, status: currentStatus(history), updatedAt: now };
+  const { releasedTemplates: _old, ...rest } = lead;
+  return {
+    ...rest,
+    ...(Object.keys(released).length > 0
+      ? { releasedTemplates: released }
+      : {}),
+    history,
+    status: currentStatus(history),
+    updatedAt: now,
+  };
 }
 
 /**
  * "Zurück in den Review": undoes the ready entry and drops the cover letter
- * PDF so a corrected letter must be uploaded again.
+ * PDF and the release's template hashes, so the lead is checked again.
  */
 export function backToReview(lead: Lead, now: string): Lead {
   if (lead.status !== "ready") throw new LeadError("transition-not-allowed");
@@ -196,6 +230,6 @@ export function backToReview(lead: Lead, now: string): Lead {
     })
     .reverse();
   if (!undone) throw new LeadError("nothing-to-undo");
-  const { coverLetterPdf: _dropped, ...rest } = lead;
+  const { coverLetterPdf: _pdf, releasedTemplates: _hashes, ...rest } = lead;
   return { ...rest, history, status: currentStatus(history), updatedAt: now };
 }

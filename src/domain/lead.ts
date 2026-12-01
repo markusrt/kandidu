@@ -124,6 +124,12 @@ export type PackageItem =
   | { readonly kind: "cv" }
   | { readonly kind: "document"; readonly documentId: string };
 
+/** SHA-256 (64 lowercase hex characters) of each template kind's bytes. */
+export interface ReleasedTemplates {
+  readonly coverLetter?: string;
+  readonly cv?: string;
+}
+
 export interface PackageDef {
   readonly id: string;
   readonly fileName: string;
@@ -139,6 +145,8 @@ export interface Lead extends LeadDraft {
   /** Overrides the project's "Stelle" for `{Stelle}` (FR-049). */
   readonly letterPosition?: string;
   readonly coverLetterPdf?: FileRef;
+  /** Hashes of the templates the package generates from, set at release (003 FR-016). */
+  readonly releasedTemplates?: ReleasedTemplates;
   readonly status: LeadStatus;
   readonly history: readonly StatusEntry[];
   readonly comments: readonly Comment[];

@@ -23,16 +23,38 @@ import {
 // with LibreOffice WebAssembly (ADR 012). Uses the real engine from
 // public/office/lo/ (fetched by `pnpm build`), so it runs in Chromium only.
 
+const CONFIRM =
+  "Ich habe Anschreiben und Lebenslauf geprüft und gebe diesen Lead frei.";
+type Paragraphs = readonly (readonly string[])[];
+const CV_TEMPLATE: Paragraphs = [["{Name}"], ["{Ort}, {Datum}"]];
+/** {Website} stays empty for the fixture lead. */
+const COVER_WITH_GAP: Paragraphs = [
+  ["{Firma}"],
+  ["{Ort}, {Datum}"],
+  ["{Website}"],
+  ["{Briefanrede}"],
+];
+const COVER_COMPLETE: Paragraphs = [
+  ["{Firma}"],
+  ["{Ort}, {Datum}"],
+  ["{Briefanrede}"],
+];
+
 /** Own synthetic templates; both use {Datum}. */
-async function uploadTemplates(page: Page): Promise<void> {
+async function uploadTemplates(
+  page: Page,
+  templates: {
+    readonly cv?: Paragraphs;
+    readonly coverLetter?: Paragraphs;
+  } = { cv: CV_TEMPLATE, coverLetter: COVER_WITH_GAP },
+): Promise<void> {
   await page.goto("/#/einrichtung/vorlagen");
-  for (const [kind, paragraphs] of [
-    ["Lebenslauf", [["{Name}"], ["{Ort}, {Datum}"]]],
-    [
-      "Anschreiben",
-      [["{Firma}"], ["{Ort}, {Datum}"], ["{Website}"], ["{Briefanrede}"]],
-    ],
-  ] as const) {
+  const kinds: [string, Paragraphs | undefined][] = [
+    ["Lebenslauf", templates.cv],
+    ["Anschreiben", templates.coverLetter],
+  ];
+  for (const [kind, paragraphs] of kinds) {
+    if (!paragraphs) continue;
     await page
       .getByRole("region", { name: kind, exact: true })
       .getByLabel(`Eigene Vorlage für ${kind} hochladen (.docx)`)
@@ -110,7 +132,102 @@ test.describe("with the engine", () => {
     expect(warmMs).toBeLessThan(5_000);
   });
 
-  test("package regenerates cover letter and CV with today's date (FR-002)", async ({
+  test("a lead goes from review to ZIP without any PDF upload, dated on the package day (US2, SC-008–SC-010)", async ({
+    page,
+  }) => {
+    await fillProfile(page, PROFILE);
+    await uploadTemplates(page, {
+      cv: CV_TEMPLATE,
+      coverLetter: COVER_WITH_GAP,
+    });
+    await createProjectWithLeads(page, "valid-plain");
+    await openLead(page, "Beispiel GmbH");
+    const leadUrl = page.url();
+
+    // A template with an empty placeholder blocks the release (FR-014).
+    await gotoLeadStep(page, "Freigabe");
+    await expect(page.getByText("{Website}")).toBeVisible();
+    await page.getByLabel(CONFIRM).check();
+    await page.getByRole("button", { name: "Lead freigeben" }).click();
+    await expect(
+      page.getByText(
+        "ein Anschreiben-PDF oder eine Anschreiben-Vorlage ohne fehlende Angaben",
+      ),
+    ).toBeVisible();
+
+    await uploadTemplates(page, { coverLetter: COVER_COMPLETE });
+    await page.goto(leadUrl);
+    await gotoLeadStep(page, "Freigabe");
+    await expect(page.getByText(/^Anschreiben: wird beim Paket/)).toBeVisible();
+    await expect(page.getByText(/^Lebenslauf: wird beim Paket/)).toBeVisible();
+    await expectNoSeriousViolations(page, "gate without uploads");
+    await page.getByLabel(CONFIRM).check();
+    await page.getByRole("button", { name: "Lead freigeben" }).click();
+    await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
+    await expect(page.getByText(/Seit der Freigabe/)).toHaveCount(0);
+
+    // The package is built one day later and carries that day (SC-009).
+    const tomorrow = await page.evaluate(() => Date.now() + 86_400_000);
+    await page.clock.setFixedTime(tomorrow);
+    await page.goto(leadUrl);
+    await gotoLeadStep(page, "Paket");
+    await expect(
+      page.getByText(
+        "Aus deiner Vorlage erzeugt, mit heutigem Datum: Anschreiben, Lebenslauf.",
+      ),
+    ).toBeVisible();
+    await expect(page.getByText(/Seit der Freigabe/)).toHaveCount(0);
+    await expectNoSeriousViolations(page, "package step generating both");
+    const day = await longDate(page);
+    const iso = await isoDate(page);
+    const zip = await captureDownload(page, () =>
+      page.getByRole("button", { name: "ZIP herunterladen" }).click(),
+    );
+    expect(zip.name.startsWith(`${iso}_`)).toBe(true);
+    const [[innerName, entry]] = [...zipEntries(zip.bytes).entries()];
+    expect(innerName?.startsWith(`${iso}_`)).toBe(true);
+    if (!entry) throw new Error("empty ZIP");
+    expect((await pdfPageWidths(entry)).every((w) => w === 595)).toBe(true);
+    const pages = await pdfText(entry);
+    expect(pages[0]).toContain("Beispiel GmbH");
+    expect(pages.join(" ")).toContain("Erika Musterfrau");
+    expect(pages.filter((text) => text.includes(day))).toHaveLength(
+      pages.length,
+    );
+
+    // A changed template warns, and its new gap is checked again (FR-017).
+    await uploadTemplates(page, { coverLetter: COVER_WITH_GAP });
+    await page.goto(leadUrl);
+    await gotoLeadStep(page, "Paket");
+    await expect(
+      page.getByText(
+        "Seit der Freigabe wurde die Vorlage geändert: Anschreiben. Das Paket verwendet die aktuelle Fassung.",
+      ),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "ZIP herunterladen" }).click();
+    await expect(page.getByText("{Website}")).toBeVisible();
+    await captureDownload(page, () =>
+      page.getByRole("button", { name: "Trotzdem ZIP herunterladen" }).click(),
+    );
+
+    // Back to review drops the release state; the gate checks again.
+    await gotoLeadStep(page, "Freigabe");
+    await expect(page.getByText(/Seit der Freigabe/)).toBeVisible();
+    await page.getByRole("button", { name: "Zurück in den Review …" }).click();
+    await expect(
+      page.getByText(/Du prüfst den Lead dann erneut/),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Ja, zurück in den Review" })
+      .click();
+    await expect(page.getByRole("status")).toContainText(
+      "Der Lead ist wieder im Review.",
+    );
+    await expect(page.getByText(/Seit der Freigabe/)).toHaveCount(0);
+    await expect(page.getByText("{Website}")).toBeVisible();
+  });
+
+  test("uploaded PDFs win over own templates and keep their date (FR-018)", async ({
     page,
   }) => {
     // Uploaded PDFs: cover letter 500 pt wide, CV 600 pt; generated ones are A4.
@@ -119,50 +236,12 @@ test.describe("with the engine", () => {
     await uploadTemplates(page);
     await page.goto(leadUrl);
     await gotoLeadStep(page, "Paket");
-    await expectNoSeriousViolations(
-      page,
-      "package step with regenerate option",
-    );
-    const today = await longDate(page);
-    const iso = await isoDate(page);
-
-    await page
-      .getByLabel(
-        "Anschreiben und Lebenslauf neu aus den Vorlagen erzeugen (mit heutigem Datum)",
-      )
-      .check();
-    // {Website} stays empty in the cover letter: warn first (001 FR-025).
-    await page.getByRole("button", { name: "ZIP herunterladen" }).click();
-    await expect(page.getByText("{Website}")).toBeVisible();
-    const zip = await captureDownload(page, () =>
-      page.getByRole("button", { name: "Trotzdem ZIP herunterladen" }).click(),
-    );
-    expect(zip.name.startsWith(`${iso}_`)).toBe(true);
-    const [[innerName, entry]] = [...zipEntries(zip.bytes).entries()];
-    expect(innerName?.startsWith(`${iso}_`)).toBe(true);
-    if (!entry) throw new Error("empty ZIP");
-    const widths = await pdfPageWidths(entry);
-    expect(widths).not.toContain(500);
-    expect(widths).not.toContain(600);
-    expect(widths.every((width) => width === 595)).toBe(true);
-    const pages = await pdfText(entry);
-    expect(pages[0]).toContain("Beispiel GmbH");
-    expect(pages.join(" ")).toContain("Erika Musterfrau");
-    expect(
-      pages.filter((text) => text.includes(today)).length,
-    ).toBeGreaterThanOrEqual(2);
-    await expect(page.getByRole("status")).toContainText("erstellt");
-  });
-
-  test("without the option the package keeps the uploaded PDFs (FR-011)", async ({
-    page,
-  }) => {
-    await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
-    await gotoLeadStep(page, "Paket");
-    // Without own templates the demo templates never replace uploaded PDFs.
-    await expect(page.getByRole("checkbox", { name: /neu aus/ })).toHaveCount(
-      0,
-    );
+    await expect(
+      page.getByText(
+        "Hochgeladenes PDF, Datum bleibt fest: Anschreiben, Lebenslauf.",
+      ),
+    ).toBeVisible();
+    await expect(page.getByText(/Aus deiner Vorlage erzeugt/)).toHaveCount(0);
     const zip = await captureDownload(page, () =>
       page.getByRole("button", { name: "ZIP herunterladen" }).click(),
     );
@@ -170,6 +249,54 @@ test.describe("with the engine", () => {
     if (!entry) throw new Error("empty ZIP");
     expect(await pdfPageWidths(entry)).toEqual([500, 600]);
   });
+});
+
+test("a browser that cannot convert needs uploads for release and package (FR-020)", async ({
+  page,
+}) => {
+  await fillProfile(page, PROFILE);
+  await uploadTemplates(page, { cv: CV_TEMPLATE, coverLetter: COVER_COMPLETE });
+  await createProjectWithLeads(page, "valid-plain");
+  await openLead(page, "Beispiel GmbH");
+  const leadUrl = page.url();
+  await gotoLeadStep(page, "Freigabe");
+  await page.getByLabel(CONFIRM).check();
+  await page.getByRole("button", { name: "Lead freigeben" }).click();
+  await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
+
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "crossOriginIsolated", { value: false });
+    Object.defineProperty(navigator, "serviceWorker", { value: undefined });
+  });
+  // A hash change is no navigation; reload so the init script applies.
+  await page.goto(leadUrl);
+  await page.reload();
+  await gotoLeadStep(page, "Paket");
+  await expect(
+    page.getByText(
+      /^Dieser Browser kann keine PDFs erzeugen \(Anschreiben, Lebenslauf\)/,
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "ZIP herunterladen" }),
+  ).toBeDisabled();
+
+  await gotoLeadStep(page, "Freigabe");
+  await page.getByRole("button", { name: "Zurück in den Review …" }).click();
+  await page.getByRole("button", { name: "Ja, zurück in den Review" }).click();
+  await expect(
+    page.getByText(
+      "Dieser Browser kann keine PDFs erzeugen. Lade das Anschreiben als PDF hoch.",
+    ),
+  ).toBeVisible();
+  await page.getByLabel(CONFIRM).check();
+  await page.getByRole("button", { name: "Lead freigeben" }).click();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: /^ein Anschreiben-PDF oder/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: /^das Lebenslauf-PDF$/ }),
+  ).toBeVisible();
 });
 
 test("without isolation headers the page enables the engine with one reload (FR-004, R3)", async ({
