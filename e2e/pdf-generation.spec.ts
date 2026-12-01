@@ -5,6 +5,7 @@ import {
   expect,
   expectNoSeriousViolations,
   PROFILE,
+  pdfFile,
   pdfPageCount,
   pdfPageWidths,
   pdfText,
@@ -248,6 +249,101 @@ test.describe("with the engine", () => {
     const [entry] = [...zipEntries(zip.bytes).values()];
     if (!entry) throw new Error("empty ZIP");
     expect(await pdfPageWidths(entry)).toEqual([500, 600]);
+  });
+
+  test("an uploaded cover letter can be removed to use the generated one again (US3, SC-011)", async ({
+    page,
+  }) => {
+    await fillProfile(page, PROFILE);
+    await uploadTemplates(page, {
+      cv: CV_TEMPLATE,
+      coverLetter: COVER_COMPLETE,
+    });
+    await createProjectWithLeads(page, "valid-plain");
+    await openLead(page, "Beispiel GmbH");
+    const leadUrl = page.url();
+    const upload = async () => {
+      await page
+        .getByLabel("Anschreiben-PDF hochladen")
+        .setInputFiles(
+          await pdfFile("Mein_Anschreiben.pdf", 1, { width: 500 }),
+        );
+      await expect(page.getByRole("status")).toContainText(
+        "Anschreiben-PDF gespeichert.",
+      );
+    };
+
+    // Upload, then go back to the generated version before release (FR-019).
+    await gotoLeadStep(page, "Freigabe");
+    await upload();
+    await expect(
+      page.getByText(/Hat Vorrang vor deiner Vorlage, das Datum bleibt fest/),
+    ).toBeVisible();
+    const clear = page.getByRole("button", {
+      name: "Erzeugte Fassung verwenden …",
+    });
+    await clear.click();
+    await page.getByRole("button", { name: "Abbrechen" }).click();
+    await expect(clear).toBeFocused();
+    await clear.click();
+    await expectNoSeriousViolations(page, "gate clear confirmation");
+    await page
+      .getByRole("button", { name: "Ja, erzeugte Fassung verwenden" })
+      .click();
+    await expect(page.getByRole("status")).toContainText(
+      "Anschreiben-PDF entfernt.",
+    );
+    await expect(page.getByText(/^Anschreiben: wird beim Paket/)).toBeVisible();
+    await expect(clear).toHaveCount(0);
+    // The opener is gone; focus lands on the cover letter source (FR-047).
+    await expect(page.locator(":focus")).toContainText(
+      "Anschreiben: wird beim Paket",
+    );
+
+    // Upload again and release: the package takes the upload as is (FR-018).
+    await upload();
+    await page.getByLabel(CONFIRM).check();
+    await page.getByRole("button", { name: "Lead freigeben" }).click();
+    await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
+    await page.goto(leadUrl);
+    await gotoLeadStep(page, "Paket");
+    await expect(
+      page.getByText("Hochgeladenes PDF, Datum bleibt fest: Anschreiben."),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        "Aus deiner Vorlage erzeugt, mit heutigem Datum: Lebenslauf.",
+      ),
+    ).toBeVisible();
+    let zip = await captureDownload(page, () =>
+      page.getByRole("button", { name: "ZIP herunterladen" }).click(),
+    );
+    let [entry] = [...zipEntries(zip.bytes).values()];
+    if (!entry) throw new Error("empty ZIP");
+    expect(await pdfPageWidths(entry)).toEqual([500, 595]);
+
+    // Back to review drops the upload; the next package is generated.
+    await gotoLeadStep(page, "Freigabe");
+    await page.getByRole("button", { name: "Zurück in den Review …" }).click();
+    await page
+      .getByRole("button", { name: "Ja, zurück in den Review" })
+      .click();
+    await expect(page.getByText(/^Anschreiben: wird beim Paket/)).toBeVisible();
+    await page.getByLabel(CONFIRM).check();
+    await page.getByRole("button", { name: "Lead freigeben" }).click();
+    await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
+    await page.goto(leadUrl);
+    await gotoLeadStep(page, "Paket");
+    const today = await longDate(page);
+    zip = await captureDownload(page, () =>
+      page.getByRole("button", { name: "ZIP herunterladen" }).click(),
+    );
+    [entry] = [...zipEntries(zip.bytes).values()];
+    if (!entry) throw new Error("empty ZIP");
+    expect(await pdfPageWidths(entry)).toEqual([595, 595]);
+    const pages = await pdfText(entry);
+    expect(pages[0]).toContain("Beispiel GmbH");
+    expect(pages[0]).toContain(today);
   });
 });
 

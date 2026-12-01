@@ -892,6 +892,12 @@ export const de = {
       "Optional: Ein hochgeladenes PDF hat Vorrang vor deiner Vorlage, sein Datum bleibt fest.",
     uploadWins: "Hat Vorrang vor deiner Vorlage, das Datum bleibt fest.",
     uploadFixedDate: "Das Datum im PDF bleibt fest.",
+    clearStart: "Erzeugte Fassung verwenden …",
+    clearPrompt:
+      "Das hochgeladene Anschreiben-PDF entfernen? Das Paket erzeugt das Anschreiben dann aus deiner Vorlage, mit dem Datum des Erstellungstags.",
+    clearConfirm: "Ja, erzeugte Fassung verwenden",
+    clearDone:
+      "Anschreiben-PDF entfernt. Das Anschreiben wird aus deiner Vorlage erzeugt.",
     cvFromTemplate:
       "Lebenslauf: wird beim Paket aus deiner Vorlage erzeugt, mit dem Datum des Erstellungstags.",
     cvNoEngine:

@@ -413,6 +413,16 @@ export function setCoverLetterPdf(lead: Lead, pdf: FileRef, now: string): Lead {
   return { ...lead, coverLetterPdf: pdf, updatedAt: now };
 }
 
+/**
+ * \"Erzeugte Fassung verwenden\": removes the uploaded cover letter PDF so the
+ * package generates the letter from the template again (003 FR-019).
+ */
+export function clearCoverLetterPdf(lead: Lead, now: string): Lead {
+  assertReview(lead);
+  const { coverLetterPdf: _pdf, ...rest } = lead;
+  return { ...rest, updatedAt: now };
+}
+
 export const COMMENT_MAX = 2000;
 
 export interface CommentInput {

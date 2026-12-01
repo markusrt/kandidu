@@ -111,12 +111,12 @@ stop, skip to T014 and record **No-go** with the evidence.
 
 ### Tests for User Story 3
 
-- [ ] T024 [P] [US3] Extend src/domain/lead.test.ts: `clearCoverLetterPdf` removes the PDF in review and throws `transition-not-allowed` outside review (FR-019)
+- [x] T024 [P] [US3] Extend src/domain/lead.test.ts: `clearCoverLetterPdf` removes the PDF in review and throws `transition-not-allowed` outside review (FR-019)
 
 ### Implementation for User Story 3
 
-- [ ] T025 [US3] Add `clearCoverLetterPdf(lead, now)` to src/domain/lead.ts (review only); in src/ui/lead/GateStep.tsx show "erzeugte Fassung verwenden" when an uploaded cover letter PDF and an own cover letter template exist, with a confirm step; storage removes the file via the existing `saveLeadFile`/`saveLeads` path in src/storage/indexeddb.ts (check that the replaced file is deleted, as for replacement today); strings in src/ui/i18n/de.ts (FR-019, FR-021)
-- [ ] T026 [US3] e2e/pdf-generation.spec.ts: upload a cover letter PDF for a lead with own template → package contains exactly the uploaded pages (text from the upload, date fixed note visible); "erzeugte Fassung verwenden" → package contains the generated letter with today's date; existing leads with uploads (old fixture data) keep working (SC-011, FR-018, FR-019, FR-021)
+- [x] T025 [US3] Add `clearCoverLetterPdf(lead, now)` to src/domain/lead.ts (review only); in src/ui/lead/GateStep.tsx show "erzeugte Fassung verwenden" when an uploaded cover letter PDF and an own cover letter template exist, with a confirm step; storage removes the file via the existing `saveLeadFile`/`saveLeads` path in src/storage/indexeddb.ts (check that the replaced file is deleted, as for replacement today); strings in src/ui/i18n/de.ts (FR-019, FR-021)
+- [x] T026 [US3] e2e/pdf-generation.spec.ts: upload a cover letter PDF for a lead with own template → package contains exactly the uploaded pages (text from the upload, date fixed note visible); "erzeugte Fassung verwenden" → package contains the generated letter with today's date; existing leads with uploads (old fixture data) keep working (SC-011, FR-018, FR-019, FR-021)
 
 **Checkpoint**: run the smallest relevant checks, tick T024–T026, update docs/STATUS.md, commit US3 as one slice.
 
