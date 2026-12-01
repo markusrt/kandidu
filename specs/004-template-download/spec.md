@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft
+**Status**: US1 implemented 2026-12-01; C3 gate (T005) awaiting the owner
 
 **Spec Language**: de-DE
 
