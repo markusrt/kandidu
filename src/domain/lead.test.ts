@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addComment,
   assertNotImported,
+  clearCoverLetterPdf,
   createLeadsFromDrafts,
   currentStatus,
   deleteComment,
@@ -328,6 +329,23 @@ describe("reviseLead", () => {
     expect(code(() => setCoverLetterPdf(ready, pdf, NOW))).toBe(
       "not-in-review",
     );
+    expect(
+      code(() =>
+        clearCoverLetterPdf(
+          sampleLead({ status: "ready", coverLetterPdf: pdf }),
+          NOW,
+        ),
+      ),
+    ).toBe("not-in-review");
+  });
+
+  it("removes the uploaded cover letter PDF in review (003 FR-019)", () => {
+    const cleared = clearCoverLetterPdf(
+      sampleLead({ coverLetterPdf: pdf }),
+      NOW,
+    );
+    expect("coverLetterPdf" in cleared).toBe(false);
+    expect(cleared.updatedAt).toBe(NOW);
   });
 
   it("rejects too long fields", () => {

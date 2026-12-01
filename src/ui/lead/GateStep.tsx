@@ -1,6 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { findCvDocument, type TemplateKind } from "../../domain/documents";
-import { type Lead, setCoverLetterPdf } from "../../domain/lead";
+import {
+  clearCoverLetterPdf,
+  type Lead,
+  setCoverLetterPdf,
+} from "../../domain/lead";
 import { buildCoverLetterData, missingValues } from "../../domain/letterData";
 import { backToReview, confirmGate, gateMissing } from "../../domain/lifecycle";
 import { MAX_PDF_BYTES } from "../../files/errors";
@@ -29,6 +33,9 @@ export function GateStep({ lead }: { lead: Lead }) {
   const errorId = useId();
   const [askBack, setAskBack] = useState(false);
   const backFocus = useReturnFocus(askBack);
+  const [askClear, setAskClear] = useState(false);
+  const clearFocus = useReturnFocus(askClear);
+  const coverInfo = useRef<HTMLDivElement>(null);
   // Releasing or going back swaps the whole view; the clicked button is
   // gone, so focus moves to the heading of the new view (FR-047).
   const heading = useRef<HTMLHeadingElement>(null);
@@ -101,6 +108,22 @@ export function GateStep({ lead }: { lead: Lead }) {
       (s) => ({ ...s, leads: replaceLead(s.leads, next) }),
       m.gate.coverSaved,
     );
+  }
+
+  /** Back to the generated letter; storage deletes the uploaded file (003 FR-019). */
+  async function switchToGenerated() {
+    const next = clearCoverLetterPdf(lead, nowIso());
+    const ok = await commit(
+      (store) => store.saveLeads([next]),
+      (s) => ({ ...s, leads: replaceLead(s.leads, next) }),
+      m.gate.clearDone,
+    );
+    // The opening button is gone; focus the cover letter line that now says
+    // where the letter comes from (FR-047).
+    if (ok) {
+      setAskClear(false);
+      coverInfo.current?.focus();
+    }
   }
 
   async function release() {
@@ -255,36 +278,79 @@ export function GateStep({ lead }: { lead: Lead }) {
       </h1>
       <p>{ownCover ? m.gate.introTemplate : m.gate.intro}</p>
       <section className="card">
-        {lead.coverLetterPdf ? (
-          <p>
-            {m.gate.coverCurrent(
-              lead.coverLetterPdf.fileName,
-              m.format.pages(lead.coverLetterPdf.pageCount),
-              m.format.bytes(lead.coverLetterPdf.size),
-            )}
-            {ownCover && <> {m.gate.uploadWins}</>}
-          </p>
-        ) : coverTemplateReady ? (
-          <p>{m.gate.coverFromTemplate}</p>
-        ) : !ownCover ? (
-          <p>{m.gate.coverMissing}</p>
-        ) : !canConvert ? (
-          <p className="warning">{m.gate.coverNoEngine}</p>
-        ) : (
-          <div className="warning">
-            <p>{m.gate.coverTemplateGaps}</p>
-            <ul className="tag-list">
-              {coverGaps.map((name) => (
-                <li key={name}>
-                  <code>{`{${name}}`}</code>
-                </li>
-              ))}
-            </ul>
-            <p>
-              <Link to={toCoverLetter}>{m.gate.toCoverLetter}</Link>
-            </p>
-          </div>
-        )}
+        <div ref={coverInfo} tabIndex={-1}>
+          {lead.coverLetterPdf ? (
+            <>
+              <p>
+                {m.gate.coverCurrent(
+                  lead.coverLetterPdf.fileName,
+                  m.format.pages(lead.coverLetterPdf.pageCount),
+                  m.format.bytes(lead.coverLetterPdf.size),
+                )}
+                {ownCover && <> {m.gate.uploadWins}</>}
+              </p>
+              {ownCover &&
+                (askClear ? (
+                  <div className="confirm" role="alert">
+                    <p>{m.gate.clearPrompt}</p>
+                    <div className="actions">
+                      <button
+                        type="button"
+                        className="danger"
+                        disabled={busy}
+                        onClick={() => void switchToGenerated()}
+                      >
+                        {m.gate.clearConfirm}
+                      </button>
+                      <button
+                        type="button"
+                        className="secondary"
+                        ref={focusOnMount}
+                        onClick={() => {
+                          clearFocus.returnFocus();
+                          setAskClear(false);
+                        }}
+                      >
+                        {m.common.cancel}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={busy || running}
+                      ref={clearFocus.opener}
+                      onClick={() => setAskClear(true)}
+                    >
+                      {m.gate.clearStart}
+                    </button>
+                  </div>
+                ))}
+            </>
+          ) : coverTemplateReady ? (
+            <p>{m.gate.coverFromTemplate}</p>
+          ) : !ownCover ? (
+            <p>{m.gate.coverMissing}</p>
+          ) : !canConvert ? (
+            <p className="warning">{m.gate.coverNoEngine}</p>
+          ) : (
+            <div className="warning">
+              <p>{m.gate.coverTemplateGaps}</p>
+              <ul className="tag-list">
+                {coverGaps.map((name) => (
+                  <li key={name}>
+                    <code>{`{${name}}`}</code>
+                  </li>
+                ))}
+              </ul>
+              <p>
+                <Link to={toCoverLetter}>{m.gate.toCoverLetter}</Link>
+              </p>
+            </div>
+          )}
+        </div>
         <FileField
           label={m.gate.coverUpload}
           hint={

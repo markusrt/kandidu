@@ -247,8 +247,21 @@
   a template change, back to review), uploads win (FR-018), unsupported
   browser (FR-020, also on the mobile project). Rendered gate (gap, ready)
   and package (drift) inspected by screenshot.
-- **Exact next action:** `/speckit-implement` from T024 (US3) on branch
-  `003-pdf-generation-c3`; commit US3, then polish and GATE T031.
+- **US3 implemented and verified 2026-12-01** (T024–T026 ticked; owner:
+  "Mach weiter mit US3"). `clearCoverLetterPdf` in `src/domain/lead.ts`
+  (review only); GateStep shows "Erzeugte Fassung verwenden …" with a
+  confirm step when an uploaded cover letter and an own template exist;
+  after removal focus moves to the cover letter source line (the opener is
+  gone). Storage needed no change: `putLeads` already deletes the old file
+  when `coverLetterPdf` goes away (existing indexeddb test). e2e: upload →
+  cancel returns focus → remove → generated; upload again → package has the
+  upload (500 pt) plus generated CV; back to review → package fully
+  generated with today's date.
+- Checks: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 — unit 32 files / 403
+  tests, e2e 142 passed / 6 skipped (the new real-engine test is skipped on
+  mobile). Confirm box and state after removal inspected by screenshot.
+- **Exact next action:** polish T027–T030 on branch
+  `003-pdf-generation-c3`, then GATE T031 (C3).
   Integrate the self-built engine when the mini-runner thread reports. Node
   24.21.0: put `~/.local/node/bin` first on `PATH`.
 
