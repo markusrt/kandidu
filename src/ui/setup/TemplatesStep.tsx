@@ -41,7 +41,7 @@ export function TemplatesStep() {
 function TemplateCard({ kind }: { kind: TemplateKind }) {
   const m = useMessages();
   const snapshot = useSnapshot();
-  const { commit, busy, announce } = useApp();
+  const { commit, busy, announce, store } = useApp();
   const { running, run } = useTask();
   const [issues, setIssues] = useState<readonly TemplateIssue[]>([]);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -64,6 +64,12 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
         kind === "cv" ? m.demo.cv : m.demo.coverLetter,
       );
       downloadBytes(bytes, m.templates.demoFileName(kindLabel), DOCX_MIME);
+    });
+  }
+
+  async function downloadOwn(fileId: string, fileName: string) {
+    await run(async () => {
+      downloadBytes(await store.readFile(fileId), fileName, DOCX_MIME);
     });
   }
 
@@ -134,6 +140,16 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
         >
           {m.templates.downloadDemo}
         </button>
+        {record && (
+          <button
+            type="button"
+            className="secondary"
+            disabled={running}
+            onClick={() => void downloadOwn(record.fileId, record.fileName)}
+          >
+            {m.templates.downloadOwn}
+          </button>
+        )}
       </div>
       <FileField
         label={m.templates.uploadLabel(kindLabel)}

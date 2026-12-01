@@ -265,6 +265,7 @@ export const de = {
     activeOwn: (fileName: string, date: string) =>
       `Aktiv: ${fileName} (hochgeladen am ${date})`,
     downloadDemo: "Demo-Vorlage herunterladen",
+    downloadOwn: "Eigene Vorlage herunterladen",
     uploadLabel: (kind: string) =>
       `Eigene Vorlage für ${kind} hochladen (.docx)`,
     checking: "Vorlage wird geprüft …",
