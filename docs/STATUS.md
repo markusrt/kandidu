@@ -11,8 +11,15 @@
   entsprechende Features". Added mid-session: "Lebenslauf-PDF" stays "offen"
   without saying what to do; should the setup card leave the home page when
   done.
-- Branch: **`ux-review-2026-12`** (local, from `origin/main` `97145d4`), docs
-  only, not pushed. Amp thread T-01a23578-c538-731b-9580-20ee32e62c08.
+- Branch: **`ux-review-2026-12`** (from `origin/main` `97145d4`), docs only.
+  Amp thread T-01a23578-c538-731b-9580-20ee32e62c08. Shipped with
+  `pnpm ship --mode auto-merge` on the owner's word (chat 2026-12-02, asked
+  "Soll der Review-Branch (Review-Dokument, Screenshots, Spec 006) per
+  auto-merge nach `main`?", answered "2. Ja"). It carries the review
+  document, its screenshots, this section and `specs/006-lead-ablauf`. The
+  specs 005, 007 and 008 were written on this branch (`5514695`) and removed
+  again before shipping: each ships with its feature branch, which holds the
+  current copy with plan, tasks and gate page.
 - Review: `docs/ux-review/2026-12-02.md` (German, addressed to the owner; 22
   findings U01–U22 with severity and screenshots in `docs/ux-review/img/`).
   Basis: build of `97145d4` under `pnpm preview`, synthetic data seeded through
@@ -74,10 +81,10 @@
   - Each feature thread works on its own branch from `origin/main` and takes
     only its own `specs/NNN-*` directory from this thread's changes
     (`amp.download_thread_changes`); that directory then ships with the
-    feature. Nothing of this branch is pushed.
-  - This branch keeps `docs/ux-review/`, this section and
-    `specs/006-lead-ablauf/`. Before it ships, drop the spec directories that
-    already reached `main` through a feature branch.
+    feature.
+  - `main` holds `docs/ux-review/`, this section and
+    `specs/006-lead-ablauf/` from this branch. A feature branch that ships
+    after it rebases onto `main` and keeps its own section of this file.
   - 007, 005 and 008 run in parallel: 007 owns the lead list
     (`LeadList.tsx`, `.lead-table` styles); 005 owns the review step
     (`ReviewStep.tsx`, `LeadLinks.tsx`, `leadForm.ts`, the prompt sentence
@@ -201,9 +208,16 @@
   `pnpm install --frozen-lockfile` and `pnpm build` ran on Node 24.21.0 for the
   preview. Model routing: Amp session, `pnpm models:check` does not apply.
   Context size not measured.
-- Next action: UX-review the previews the feature threads send; start the
-  006 thread once 005 and 008 US5 are on `main`; ask the owner whether this
-  branch (review document) ships to `main`.
+- Pending owner decisions (gates of the feature threads, none answered here):
+  007 C3, 008 C1, 005 C3. Open question from this thread: whether the narrow
+  content column of the lead list becomes a feature of its own (review nit N4
+  of 007; the owner asked for a closer explanation).
+- Next action (state after this branch merged): the review document and
+  spec 006 are on `main`. Record the ship result on a new local branch
+  `ux-review-2026-12-b` from the updated `main`; it reaches `main` with the
+  next PR. UX-review the previews the feature threads send. Start the 006
+  thread once 005 and 008 US5 are on `main`; it takes `specs/006-lead-ablauf`
+  from `main`.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
