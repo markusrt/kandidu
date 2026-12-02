@@ -1,7 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { createProjectWithLeads } from "./flows";
+import {
+  createProject,
+  createProjectWithLeads,
+  gotoProjectStep,
+} from "./flows";
 
 // 007: the lead list picks table, table without "Letzte Aktivität" or cards
 // by the room it has, not by the window width (US1, US2).
@@ -157,8 +161,9 @@ test.describe("007 lead list widths", () => {
     [
       "valid-long-titles",
       "Stadtwerke Musterstadt Verkehrs- und Versorgungsgesellschaft mbH",
-      // Its table needs more than the 752 px content column (review N2).
-      ["cards"],
+      // Beside the step column it stayed cards (007 review N2); with the
+      // full width of 009 it reaches both tables (009 SC-002).
+      ["cards", "compact", "table"],
     ],
   ] as const) {
     test(`no word split, no side scroll and readable selects from 320 to 1600 px (${fixture})`, async ({
@@ -191,6 +196,20 @@ test.describe("007 lead list widths", () => {
       const all = [...seen.values()].flat();
       expect([...new Set(all)].sort()).toEqual(layouts);
       const order = ["table", "compact", "cards"];
+      // A wider window never gets a narrower layout (009 SC-001: no cards
+      // again beyond a table), on the way up and on the way down.
+      const ascending = [...seen].sort(([a], [b]) => a - b);
+      for (const pass of [0, 1]) {
+        let best = order.length;
+        for (const [width, l] of ascending) {
+          const rank = order.indexOf(l[pass] ?? l[0] ?? "");
+          expect(
+            rank,
+            `${width} px narrower than a smaller width`,
+          ).toBeLessThanOrEqual(best);
+          best = rank;
+        }
+      }
       const differ = [...seen].filter(([, l]) => new Set(l).size > 1);
       for (const [width, [up, down]] of differ) {
         expect(
@@ -218,7 +237,7 @@ test.describe("007 lead list widths", () => {
     });
   }
 
-  test("beside the step column at 800 and 900 px the list is no wrapping table (U13)", async ({
+  test("at 800 and 900 px the list is no wrapping table (U13)", async ({
     page,
   }) => {
     await createProjectWithLeads(page, "valid-three-leads");
@@ -239,7 +258,8 @@ test.describe("007 lead list widths", () => {
     page,
   }) => {
     await createProjectWithLeads(page, "valid-three-leads");
-    await setWidth(page, 800);
+    // 009: from 720 px on the full-width list is a table (SC-001).
+    await setWidth(page, 480);
     await expectLayout(page, "cards");
     const table = page.getByRole("table");
     await expect(table.getByRole("columnheader")).toHaveText(COLUMNS);
@@ -339,5 +359,152 @@ test.describe("007 lead list widths", () => {
         `${width} px`,
       ).toEqual([]);
     }
+  });
+});
+
+// 009: on "Leads" the project step bar stays on top at every width, so the
+// list gets the whole content width; the 007 rules above are unchanged.
+test.describe("009 lead list full width", () => {
+  test.skip(
+    ({ isMobile }) => isMobile,
+    "window widths are checked on desktop Chromium",
+  );
+
+  const steps = (page: Page) =>
+    page.getByRole("navigation", { name: "Schritte des Projekts" });
+
+  async function reloadAt(page: Page, width: number) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.reload();
+    await expect(page.locator(".lead-list")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await setWidth(page, width);
+  }
+
+  test("the bar stands above the heading and the list spans the content (US1 AS1, AS5)", async ({
+    page,
+  }) => {
+    await createProjectWithLeads(page, "valid-three-leads");
+    await setWidth(page, 1280);
+    const heading = page.getByRole("heading", { level: 1 });
+    const [bar, title, list, main] = await Promise.all(
+      [
+        steps(page),
+        heading,
+        page.locator(".lead-list"),
+        page.locator("main"),
+      ].map((l) => l.evaluate((el) => el.getBoundingClientRect().toJSON())),
+    );
+    expect(bar.bottom).toBeLessThanOrEqual(title.top);
+    // main's content box: its width minus the gutters on both sides.
+    const padding = await page
+      .locator("main")
+      .evaluate((el) => Number.parseFloat(getComputedStyle(el).paddingLeft));
+    expect(list.left).toBeCloseTo(main.left + padding, 0);
+    expect(list.width).toBeCloseTo(main.width - 2 * padding, 0);
+
+    // A project without leads: the bar is on top there too.
+    await createProject(page, "Projekt ohne Leads");
+    await gotoProjectStep(page, "Leads");
+    await expect(heading).toHaveText("Leads");
+    const [emptyBar, emptyTitle] = await Promise.all(
+      [steps(page), heading].map((l) =>
+        l.evaluate((el) => el.getBoundingClientRect().toJSON()),
+      ),
+    );
+    expect(emptyBar.bottom).toBeLessThanOrEqual(emptyTitle.top);
+  });
+
+  for (const [fixture, company, expected] of [
+    [
+      "valid-three-leads",
+      "Muster AG",
+      // SC-001: a table from 720 px on, all columns from 820 px.
+      [
+        [700, "cards"],
+        [720, "compact"],
+        [800, "compact"],
+        [820, "table"],
+        [1600, "table"],
+      ],
+    ],
+    [
+      "valid-long-titles",
+      "Stadtwerke Musterstadt Verkehrs- und Versorgungsgesellschaft mbH",
+      // SC-002: a table from 900 px on; all columns measured from 1000 px
+      // (the spec's sketch said 980, one 20 px step earlier).
+      [
+        [880, "cards"],
+        [900, "compact"],
+        [980, "compact"],
+        [1000, "table"],
+        [1600, "table"],
+      ],
+    ],
+  ] as const) {
+    test(`layout after reload follows the full width (${fixture})`, async ({
+      page,
+    }) => {
+      await createProjectWithLeads(page, fixture);
+      await addInterview(page, company);
+      for (const [width, name] of expected) {
+        await reloadAt(page, width);
+        await expectLayout(page, name);
+      }
+    });
+  }
+
+  test("at 900 px three usual leads take at most 300 px (SC-003)", async ({
+    page,
+  }) => {
+    await createProjectWithLeads(page, "valid-three-leads");
+    await addInterview(page, "Muster AG");
+    await reloadAt(page, 900);
+    const height = await page
+      .locator(".lead-table")
+      .evaluate((el) => el.getBoundingClientRect().height);
+    expect(height).toBeLessThanOrEqual(300);
+  });
+
+  test("the bar keeps its steps, mark and keyboard order; other steps keep the column (US2)", async ({
+    page,
+  }) => {
+    await createProjectWithLeads(page, "valid-three-leads");
+    await setWidth(page, 1280);
+    await expect(steps(page).getByRole("link")).toHaveText([
+      /Links/,
+      /Prompt/,
+      /Antwort/,
+      /Leads/,
+    ]);
+    await expect(steps(page)).toContainText("Schritt 4 von 4");
+    await expect(
+      steps(page).getByRole("link", { name: "Leads", exact: false }),
+    ).toHaveAttribute("aria-current", "step");
+
+    // Tab order: the step links come before filter and list (US2 AS3).
+    const order: string[] = [];
+    // Start in the header; the page focuses its heading on load.
+    await page.locator(".app-header .brand").focus();
+    for (let i = 0; i < 40 && !order.includes("filter"); i++) {
+      await page.keyboard.press("Tab");
+      order.push(
+        await page.evaluate(() => {
+          const el = document.activeElement;
+          if (el?.closest(".stepper")) return "step";
+          if (el?.closest(".filter-bar")) return "filter";
+          return "other";
+        }),
+      );
+    }
+    expect(order.indexOf("step")).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf("step")).toBeLessThan(order.indexOf("filter"));
+    expect(order.lastIndexOf("step")).toBeLessThan(order.indexOf("filter"));
+
+    // "Antwort" keeps the column on the left (FR-005, US2 AS2).
+    await gotoProjectStep(page, "Antwort");
+    await expect(page.locator(".stepper")).toHaveCSS("float", "left");
+    await gotoProjectStep(page, "Leads");
+    await expect(page.locator(".stepper")).toHaveCSS("float", "none");
   });
 });

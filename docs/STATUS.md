@@ -8,8 +8,8 @@
 - Branch: **`009-lead-liste-volle-breite`** (local, from `origin/main`
   `b2c189a`, which contains 007). Parallel: 008 and 005; 009 touches only
   `Stepper.tsx`, `ProjectView.tsx`, the stepper rules in `style.css`,
-  `e2e/009-lead-list-full-width.spec.ts`, `e2e/007-lead-list-widths.spec.ts`
-  and this section.
+  `e2e/007-lead-list-widths.spec.ts` (new block \"009 lead list full width\";
+  `e2e/flows.ts` and `de.ts` stay untouched) and this section.
 - **Delivery Mode: Light** (one C3 gate). Reason: presentation-only change
   to the step bar of one proven page; all risks are measurable in Playwright.
 - Analyze (by hand, 2026-12-02): FR-001–FR-006 and SC-001–SC-006 covered by
@@ -20,7 +20,28 @@
 - Model routing: Amp session; `pnpm models:check` does not apply; no
   `[ROUTINE]` tasks.
 - Ship mode for 009: not decided yet (ask at the gate).
-- Next action: implement US1 (T001–T003).
+- **US1 and US2 (T001–T004) implemented 2026-12-02, one commit**: US2 adds
+  only tests for the bar that US1 moves (no own code), so it is no separate
+  working slice; deviation from "one commit per story" recorded here.
+  - `Stepper.tsx`: option `top` → class `stepper-top`; `ProjectView.tsx`
+    sets it for the step "leads" only (also without leads).
+  - `style.css`: the wide-screen column rules (float, content margin, table
+    width, column list, connector lines) apply to
+    `.stepper:not(.stepper-top)`; `.stepper-top a` gets the narrow link rules
+    at every width; `main` keeps `--content-width-wide`.
+  - 007 expectations moved (reasons in plan.md): long titles now reach all
+    three layouts in the sweep; the cards/delete test uses 480 px instead of
+    800 px; the 800/900 px test lost "beside the step column" in its name.
+  - Measurement (built app, Chromium, 700–1600 px in 20 px steps, reload at
+    each width, one interview): three usual leads: cards 700, compact
+    720–800, table from 820 (= SC-001). Long titles: cards to 880, compact
+    900–980, table from **1000** (SC-002 sketch: 980; one step later).
+    900 px, usual leads: list 247 px high (SC-003 ≤ 300). No side scroll.
+  - Negative probe: with `top={false}` all five 009 tests and the 007
+    long-title sweep fail.
+  - `pnpm exec playwright test e2e/007-lead-list-widths.spec.ts
+    e2e/design.spec.ts`: 33 passed, 11 skipped (mobile skips).
+- Next action: T005 (verify, screenshots, UX review by the coordinator).
 
 ## 008-einstieg-einrichtung (parallel feature, started 2026-12-02)
 

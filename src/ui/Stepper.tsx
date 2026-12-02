@@ -7,20 +7,23 @@ export interface Step {
   readonly to: Route;
 }
 
-/** Accessible step navigation: an ordered list with the current step marked. */
+/** Accessible step navigation: an ordered list with the current step marked.
+ * `top` keeps it above the content on wide screens too (009). */
 export function Stepper({
   label,
   steps,
   current,
+  top = false,
 }: {
   label: string;
   steps: readonly Step[];
   current: string;
+  top?: boolean;
 }) {
   const m = useMessages();
   const index = steps.findIndex((step) => step.key === current);
   return (
-    <nav aria-label={label} className="stepper">
+    <nav aria-label={label} className={top ? "stepper stepper-top" : "stepper"}>
       <p className="stepper-progress">
         {m.common.stepOf(index + 1, steps.length)}
       </p>

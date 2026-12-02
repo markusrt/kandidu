@@ -50,6 +50,8 @@ export function ProjectView({
       <Stepper
         label={m.project.stepsLabel}
         current={step}
+        // The lead list gets the whole content width (009 FR-001).
+        top={step === "leads"}
         steps={[
           { key: "links", label: m.project.steps.links, to: to("links") },
           { key: "prompt", label: m.project.steps.prompt, to: to("prompt") },
