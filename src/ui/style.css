@@ -755,6 +755,12 @@ td {
 .lead-list:not([data-layout="cards"]) .lead-table td {
   overflow-wrap: break-word;
 }
+/* Appointment and activity dates are one piece each (FR-005). */
+.lead-list:not([data-layout="cards"])
+  .lead-table
+  td:is(:nth-child(4), :nth-child(5)) {
+  white-space: nowrap;
+}
 .lead-list[data-layout="compact"] .lead-table :is(th, td):nth-child(5) {
   display: none;
 }
@@ -939,12 +945,12 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
   padding: var(--space-1) 0;
   overflow-wrap: anywhere;
 }
-/* Very narrow cards (320 px, 200 % zoom) put each label above its value,
+/* Narrow cards (below 25rem, about 400 px) put each label above its value,
    so a value such as "Industriekaufmann" keeps the card's width (FR-002). */
 .lead-list {
   container-type: inline-size;
 }
-@container (width < 20rem) {
+@container (width < 25rem) {
   .lead-list[data-layout="cards"] .lead-table td {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -966,6 +972,9 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
 /* A card has no room to spare (200 % zoom, WCAG 1.4.12): the chip may wrap. */
 .lead-list[data-layout="cards"] .status-chip {
   white-space: normal;
+  /* A wrapped chip stays a rounded box, not a blob; one line still reads
+     as a pill (UX review N3). */
+  border-radius: var(--radius);
 }
 .lead-list[data-layout="cards"] .lead-table td:first-child::before,
 .lead-list[data-layout="cards"] .lead-table td:last-child::before {

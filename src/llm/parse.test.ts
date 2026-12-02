@@ -44,6 +44,7 @@ describe("LLM response corpus (SC-004)", () => {
     ["valid-two-blocks", 1],
     ["valid-warnings", 1],
     ["valid-three-leads", 3],
+    ["valid-long-titles", 3],
     ["valid-original-sources", 1],
     ["valid-sources-messy", 2],
   ])("%s yields %i lead(s)", (name, count) => {

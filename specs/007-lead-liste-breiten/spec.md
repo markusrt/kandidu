@@ -106,7 +106,10 @@ funktioniert weiter.
 - **FR-004** (US1): Die Tabellen-Semantik (Tabelle, Spaltenköpfe, Zellen) MUST
   in beiden Darstellungen erhalten bleiben (002 FR-011).
 - **FR-005** (US2): Die letzte Aktivität MUST in der Tabelle als Datum in einer
-  Zeile stehen.
+  Zeile stehen. Der nächste Termin MUST in der Tabelle in der Kurzform
+  „14.01.2027, 10:30“ in einer Zeile stehen; die Karten behalten die lange
+  Form „14. Januar 2027 um 10:30“ (UX-Review C3, S1; Entscheidung des Owners
+  am Gate).
 - **FR-006** (US2): Bei knappem Platz MUST die Spalte „Letzte Aktivität“
   entfallen, bevor die Liste zu Karten wird; in den Karten MUST die Angabe
   stehen.
@@ -115,7 +118,7 @@ funktioniert weiter.
 - **FR-008** (US2): Der gewählte Wert der Auswahlen „Status anzeigen“ und
   „Sortieren nach“ MUST bei jeder Breite vollständig lesbar sein.
 - **FR-009**: Reihenfolge, Texte, Verknüpfungen und Aktionen der Liste MUST
-  unverändert bleiben.
+  unverändert bleiben, außer der Schreibweise der Daten nach FR-005.
 
 ## Success Criteria *(mandatory)*
 

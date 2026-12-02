@@ -24,6 +24,14 @@ const timestampFormat = new Intl.DateTimeFormat("de-DE", {
 const activityDateFormat = new Intl.DateTimeFormat("de-DE", {
   dateStyle: "medium",
 });
+const shortDateTimeFormat = new Intl.DateTimeFormat("de-DE", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+});
 const dateTimeFormat = new Intl.DateTimeFormat("de-DE", {
   day: "numeric",
   month: "long",
@@ -725,6 +733,9 @@ export const de = {
     none: "–",
     /** Local date of the last activity, without time (007 FR-005). */
     activityDate: (iso: string) => activityDateFormat.format(new Date(iso)),
+    /** Next appointment in the table: "14.01.2027, 10:30" (007 FR-005). */
+    nextShort: (local: string) =>
+      shortDateTimeFormat.format(new Date(`${local}:00Z`)),
     filterLabel: "Status anzeigen",
     filterAll: "Alle",
     sortLabel: "Sortieren nach",

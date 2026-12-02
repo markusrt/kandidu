@@ -40,7 +40,7 @@ browser, so Playwright proves it; no domain code changes, so no unit test.
 
 ## Phase 3: Polish & Acceptance (C3)
 
-- [ ] T007 Run `pnpm verify` (SC-004, FR-009: existing lead list, filter, sort and delete tests in e2e/design.spec.ts and c3-*.spec.ts unchanged) and capture the list at 360, 480, 600, 800, 900 and 1280 px; send them with branch and preview URL to the coordinator thread and fold in its blocker and should-fix findings
+- [x] T007 Run `pnpm verify` (SC-004, FR-009: existing lead list, filter, sort and delete tests in e2e/design.spec.ts and c3-*.spec.ts unchanged) and capture the list at 360, 480, 600, 800, 900 and 1280 px; send them with branch and preview URL to the coordinator thread and fold in its blocker and should-fix findings
 - [ ] T008 [GATE] C3 checkpoint: run `pnpm verify`; local review (speckit-reviewer instructions); start the preview and confirm the URL responds; update docs/STATUS.md and the spec in the same commit; write specs/007-lead-liste-breiten/review/C3.md from docs/templates/gate-review.md (≤3 steps); commit; request explicit acceptance. **STOP**; never mark accepted without a recorded human decision.
 
 ---

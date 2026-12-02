@@ -54,8 +54,38 @@
   a stale cache, fixed by the next resize). Not reproduced: the scrollbar
   flip-flop (headless Chromium hides scrollbars); the margin prevents it by
   construction.
-- Next action: run `pnpm verify`, then send the screenshots to the
-  coordinator (T007).
+- Coordinator UX review (thread T-01a23578-c538-731b-9580-20ee32e62c08,
+  2026-12-02): 0 blocker, 2 should-fix, 4 nits. Folded in:
+  - S1 (appointment wraps over 3–4 lines): tables show `leads.nextShort`
+    ("14.01.2027, 10:30", `nowrap`, counted as one piece by the measurement);
+    cards keep `format.dateTime`. FR-005 extended and FR-009 excepted in the
+    spec; the owner decides at the gate.
+  - S2 (long words split inside in cards up to 380 px): cards stack label over
+    value below 25rem list width (was 20rem). New fixture
+    `src/llm/fixtures/valid-long-titles.txt` (Stadtwerke … mbH,
+    Verwaltungsfachangestellte Kommunalverwaltung, Sozialversicherungs-
+    fachangestellte) runs the same sweep. Deviation: `hyphens: auto` as a
+    fallback was tried and dropped, because Chromium then hyphenated words
+    that fit (the sweep counted them as split); without it no word splits.
+  - N1: the return margin is now the page scrollbar width (0 with overlay
+    scrollbars) instead of 24 px; the sweep also reloads at every width that
+    differs by direction and expects the narrower layout. On the gate page.
+  - N2: with `valid-long-titles` the list is cards at every width up to
+    1600 px: the compact table needs 889 px, the content column has 752 px
+    (one 34-letter title alone needs 240 px). With `valid-three-leads` plus
+    an interview: cards to 700, compact 720–760, cards 780–960 beside the
+    step column, compact 980–1040, whole table from 1060 px. On the gate
+    page as a limit.
+  - N3: a chip in cards has `--radius` instead of the pill radius.
+  - N4: out of scope, taken to the coordinator's backlog.
+- Checks after the review fixes (Node 24.21.0): `KANDIDU_E2E_PORT=4191 pnpm
+  verify`: lint (pre-existing warnings only), typecheck, architecture, unit
+  404/404, build, e2e 155 passed / 12 skipped / 1 failed. The failure was
+  `pdf-generation.spec.ts` "review to ZIP" timing out at 90 s (LibreOffice
+  WASM under the parallel load); rerun alone it passed in 10 s. It does not
+  touch the lead list. 007 spec alone: 6/6 passed.
+- Next action: report to the coordinator, then GATE T008 to the owner
+  (gate page `specs/007-lead-liste-breiten/review/C3.md`).
 
 ## UX review 2026-12-02 and features 005–008 (specified; coordination)
 
