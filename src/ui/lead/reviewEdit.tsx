@@ -116,6 +116,8 @@ export interface EditIssue {
 
 export interface Editor<T> {
   readonly open: boolean;
+  /** Open with values that differ from the stored ones. */
+  readonly dirty: boolean;
   readonly values: T;
   readonly issue: EditIssue | undefined;
   /** Error ids for aria-describedby of the fields. */
@@ -174,11 +176,15 @@ export function useEditor<T>({
 
   return {
     open,
+    dirty,
     values: values ?? initial(),
     issue,
     issueId: `${key}-issue`,
-    set: (patch) =>
-      setValues((current) => ({ ...(current ?? initial()), ...patch })),
+    set: (patch) => {
+      // A confirmation applies to the values it was asked about only.
+      setIssue((current) => (current?.confirm ? undefined : current));
+      setValues((current) => ({ ...(current ?? initial()), ...patch }));
+    },
     start: () => {
       setIssue(undefined);
       setValues(initial());
@@ -232,28 +238,26 @@ export function EditorForm<T>({
       noValidate
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
-        void editor.submit();
+        // While a confirmation is asked, the primary button confirms.
+        void editor.submit(Boolean(issue?.confirm));
+      }}
+      onKeyDown={(event) => {
+        // Escape closes an unchanged editor, like "Verwerfen".
+        if (event.key === "Escape" && !editor.dirty && !busy) {
+          event.preventDefault();
+          editor.cancel();
+        }
       }}
     >
       {children}
       {issue && (
-        <div id={editor.issueId} role="alert" className="field-error">
-          <p>{issue.message || m.review.sectionInvalid}</p>
-          {issue.confirm && (
-            <button
-              type="button"
-              className="secondary"
-              disabled={busy}
-              onClick={() => void editor.submit(true)}
-            >
-              {issue.confirm}
-            </button>
-          )}
-        </div>
+        <p id={editor.issueId} role="alert" className="field-error">
+          {issue.message || m.review.sectionInvalid}
+        </p>
       )}
       <div className="actions">
         <button type="submit" disabled={busy}>
-          {m.review.saveSection}
+          {issue?.confirm ?? m.review.saveSection}
         </button>
         <button
           type="button"

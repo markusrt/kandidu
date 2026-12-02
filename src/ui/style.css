@@ -1082,37 +1082,98 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
 .facts .line {
   display: block;
 }
+/* Links: one line per link. The label column is as wide as the longest
+   label; when the section has no room for about 20 characters of address
+   beside it, the label sits above the link (a container query, so the
+   stepper column and text zoom count, not the window width). */
+.links-section {
+  container: links / inline-size;
+}
 .link-list {
   list-style: none;
   padding: 0;
   margin: var(--space-2) 0 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+}
+.link-list.sources {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .link-row {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr) auto;
-  grid-template-areas: "label value action";
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--space-1) var(--space-4);
   padding: var(--space-1) 0;
 }
-.link-row.source {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "value action";
-}
 .link-label {
-  grid-area: label;
   color: var(--muted);
 }
 .link-value {
-  grid-area: value;
-  overflow-wrap: anywhere;
+  /* Contains its visually hidden "(neuer Tab)", which would otherwise sit
+     after the unclipped address and widen the page. */
+  position: relative;
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .link-row > button {
-  grid-area: action;
+  grid-column: -2;
 }
 .link-row.editing {
   display: block;
   padding-block: var(--space-2);
+}
+.link-row .confirm {
+  margin-top: var(--space-3);
+}
+@container links (max-width: 38rem) {
+  .link-list {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .link-row:not(.source) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label action" "value value";
+    row-gap: 0;
+  }
+  .link-row:not(.source) > .link-label {
+    grid-area: label;
+  }
+  .link-row:not(.source) > .link-value {
+    grid-area: value;
+  }
+  .link-row:not(.source) > button {
+    grid-column: auto;
+    grid-area: action;
+  }
+}
+/* A quiet button for the many per-row actions; sections keep the frame. */
+button.text-button {
+  background: none;
+  border-color: transparent;
+  color: var(--accent);
+  min-height: var(--target-small);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+}
+@media (hover: hover) {
+  button.text-button:not(:disabled):hover {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent-hover);
+  }
+}
+.postal-remove {
+  margin-top: var(--space-3);
+}
+.facts .missing {
+  color: var(--error);
+  font-weight: var(--weight-bold);
 }
 .section-editor {
   margin-top: var(--space-2);
@@ -1126,8 +1187,8 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
 .review-section .markdown {
   padding-block: var(--space-2);
 }
-.review-section .markdown :is(h1, h2, h3, h4) {
-  font-size: var(--text-lg);
+.review-section .markdown :is(h3, h4, h5, h6) {
+  font-size: var(--text-base);
   margin: var(--space-3) 0 var(--space-1);
 }
 .review-section .markdown > :first-child {
@@ -1157,9 +1218,5 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
   }
   .facts dd {
     margin-bottom: var(--space-2);
-  }
-  .link-row:not(.source) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "label action" "value value";
   }
 }

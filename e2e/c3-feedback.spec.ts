@@ -238,6 +238,7 @@ test("C3 feedback: links can be edited, extended and removed, and survive a relo
 
   const second = await editReviewSection(page, "Quelle 2");
   await second.getByRole("button", { name: "Entfernen: Quelle 2" }).click();
+  await second.getByRole("button", { name: "Ja, entfernen" }).click();
   await expect(second).toHaveCount(0);
   await expect(add).toBeFocused();
   await expect(page.getByText("Ungespeicherte Änderungen")).toHaveCount(0);

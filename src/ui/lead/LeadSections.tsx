@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 import {
   type Address,
   APPLICATION_CHANNELS,
@@ -431,7 +431,19 @@ const APPLICATION_KEYS = [
 type ApplicationValues = Pick<LeadForm, (typeof APPLICATION_KEYS)[number]> & {
   /** The postal fields are shown (FR-007); not stored. */
   readonly showPostal: boolean;
+  /**
+   * A stored postal address equal to the company's is kept when the added
+   * fields stay empty (FR-008: nothing is deleted without "entfernen").
+   */
+  readonly keepHidden: boolean;
 };
+
+const POSTAL_EMPTY = {
+  postalStreet: "",
+  postalPostalCode: "",
+  postalCity: "",
+  postalCountry: "",
+} as const;
 
 function postalOf(
   values: Pick<LeadForm, "postalStreet" | "postalPostalCode" | "postalCity">,
@@ -449,9 +461,29 @@ export function ApplicationSection({ lead }: { lead: Lead }) {
   const idBase = useId();
   const profile = useSnapshot().profile;
   const differs = hasDifferingPostalAddress(lead);
+  const postalGroup = useRef<HTMLFieldSetElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const focusAfter = useRef<"fields" | "add" | undefined>(undefined);
   const editor = useEditor<ApplicationValues>({
-    initial: () => ({ ...pick(lead, APPLICATION_KEYS), showPostal: differs }),
-    toPatch: ({ showPostal: _shown, ...values }) => values,
+    initial: () => ({
+      ...pick(lead, APPLICATION_KEYS),
+      showPostal: differs,
+      keepHidden: !differs,
+    }),
+    toPatch: ({ showPostal: _shown, keepHidden, ...values }) => {
+      const empty = !Object.keys(POSTAL_EMPTY).some((key) =>
+        values[key as keyof typeof POSTAL_EMPTY].trim(),
+      );
+      if (!(keepHidden && empty)) return values;
+      const {
+        postalStreet: _s,
+        postalPostalCode: _p,
+        postalCity: _c,
+        postalCountry: _l,
+        ...rest
+      } = values;
+      return rest;
+    },
     validate: (values) => {
       const postal = postalOf(values);
       const filled = Object.values(postal).some((part) => part?.trim());
@@ -468,8 +500,17 @@ export function ApplicationSection({ lead }: { lead: Lead }) {
     },
   });
   const app = lead.application;
-  const recipient = [lead.company.name, ...addressLines(letterAddress(lead))];
+  const recipientAddress = addressLines(letterAddress(lead));
   const v = editor.values;
+  // FR-016: adding or removing the postal address keeps the keyboard focus.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the postal fields appear or disappear
+  useEffect(() => {
+    const target = focusAfter.current;
+    focusAfter.current = undefined;
+    if (target === "fields") {
+      postalGroup.current?.querySelector<HTMLElement>("input")?.focus();
+    } else if (target === "add") addButton.current?.focus();
+  }, [v.showPostal]);
   return (
     <EditableSection
       heading={t.applicationHeading}
@@ -482,7 +523,12 @@ export function ApplicationSection({ lead }: { lead: Lead }) {
               [t.applicationEmail, app.email ?? ""],
               [
                 differs ? t.recipientPostal : t.recipient,
-                <Lines key="recipient" lines={recipient} />,
+                <span key="recipient">
+                  <Lines lines={[lead.company.name, ...recipientAddress]} />
+                  {recipientAddress.length === 0 && (
+                    <span className="line missing">{t.addressMissing}</span>
+                  )}
+                </span>,
               ],
               [t.deadline, app.deadline ?? ""],
               [t.notes, app.notes ?? ""],
@@ -524,7 +570,7 @@ export function ApplicationSection({ lead }: { lead: Lead }) {
             ]}
           />
           {v.showPostal ? (
-            <fieldset>
+            <fieldset ref={postalGroup}>
               <legend>{t.postalHeading}</legend>
               <p className="hint">{t.postalExplain}</p>
               <TextFields
@@ -561,16 +607,15 @@ export function ApplicationSection({ lead }: { lead: Lead }) {
               </div>
               <button
                 type="button"
-                className="secondary small"
-                onClick={() =>
+                className="secondary small postal-remove"
+                onClick={() => {
+                  focusAfter.current = "add";
                   editor.set({
                     showPostal: false,
-                    postalStreet: "",
-                    postalPostalCode: "",
-                    postalCity: "",
-                    postalCountry: "",
-                  })
-                }
+                    keepHidden: false,
+                    ...POSTAL_EMPTY,
+                  });
+                }}
               >
                 {t.postalRemove}
               </button>
@@ -580,8 +625,17 @@ export function ApplicationSection({ lead }: { lead: Lead }) {
               <button
                 type="button"
                 className="secondary small"
+                ref={addButton}
                 aria-describedby={`${idBase}-postal-hint`}
-                onClick={() => editor.set({ showPostal: true })}
+                onClick={() => {
+                  focusAfter.current = "fields";
+                  // An equal stored address is not offered as "differing".
+                  editor.set(
+                    differs || !v.keepHidden
+                      ? { showPostal: true }
+                      : { showPostal: true, ...POSTAL_EMPTY },
+                  );
+                }}
               >
                 {t.postalAdd}
               </button>
@@ -644,7 +698,10 @@ export function MarkdownSection({
       }
       fields={() => (
         <div className="field">
-          <label htmlFor={id}>{heading}</label>
+          {/* The section heading names the text already (N5). */}
+          <label htmlFor={id} className="visually-hidden">
+            {heading}
+          </label>
           <textarea
             id={id}
             rows={12}
@@ -708,7 +765,10 @@ export function MotivationSection({ lead }: { lead: Lead }) {
       }
       fields={() => (
         <div className="field">
-          <label htmlFor={id}>{t.motivationHeading}</label>
+          {/* The section heading names the text already (N5). */}
+          <label htmlFor={id} className="visually-hidden">
+            {t.motivationHeading}
+          </label>
           <textarea
             id={id}
             rows={10}

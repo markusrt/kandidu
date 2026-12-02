@@ -815,6 +815,8 @@ export const de = {
       editSource: (n: number) => `Bearbeiten: Quelle ${n}`,
       newSource: "Neue Quelle",
       remove: "Entfernen",
+      removePrompt: (n: number) => `Quelle ${n} wirklich entfernen?`,
+      removeConfirm: "Ja, entfernen",
       removeSource: (n: number) => `Entfernen: Quelle ${n}`,
       addSource: "Quelle hinzufügen",
       sourcesHint: (max: number) => `Höchstens ${max} Quellen.`,
@@ -828,7 +830,7 @@ export const de = {
       },
     },
     letterPosition: "Stelle im Anschreiben ({Stelle})",
-    letterPositionRead: "Im Anschreiben ({Stelle})",
+    letterPositionRead: "Stelle im Anschreiben",
     letterPositionHint: (inherited: string) =>
       `Nur ausfüllen, wenn es für diesen Lead anders heißen soll. Leer gelassen steht im Anschreiben: „${inherited}“.`,
     companyHeading: "Unternehmen",
@@ -864,6 +866,8 @@ export const de = {
     applicationEmail: "E-Mail-Adresse für die Bewerbung",
     recipient: "Anschreiben an",
     recipientPostal: "Anschreiben an (abweichende Postanschrift)",
+    addressMissing:
+      "Anschrift fehlt. Ergänze sie unter „Unternehmen“ mit „Bearbeiten“; das Anschreiben braucht sie.",
     postalDiffers:
       "Für diese Bewerbung ist eine abweichende Postanschrift gespeichert. Das Anschreiben geht an sie statt an die Firmenanschrift.",
     postalHeading: "Abweichende Postanschrift",

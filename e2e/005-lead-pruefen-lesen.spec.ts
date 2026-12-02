@@ -227,6 +227,7 @@ test("005 US3: a postal address shows only when it differs, and goes into the le
   await saveReviewSection(first);
   await expect(application).toContainText("30. April 2027");
 
+  // Adding offers empty fields (N2); left empty, the stored one is kept.
   const form = await editReviewSection(page, "Bewerbungsweg");
   const add = form.getByRole("button", {
     name: "Abweichende Postanschrift hinzufügen",
@@ -234,22 +235,51 @@ test("005 US3: a postal address shows only when it differs, and goes into the le
   await expect(add).toHaveAccessibleDescription(/Nicht deine eigene Adresse/);
   await expectNoSeriousViolations(page, "review, editing application");
   await add.click();
-  await expect(form.getByLabel("Straße und Hausnummer")).toHaveValue(
-    "Hauptstraße 5",
-  );
-  await expect(form.getByLabel("Ort")).toHaveValue("Beispielstadt");
+  const street = form.getByLabel("Straße und Hausnummer");
+  await expect(street).toHaveValue("");
+  await expect(street).toBeFocused();
+  await saveReviewSection(form);
 
-  // The own address asks before it is saved (FR-011).
-  await form
+  // Proof it was kept: once the company moves, the stored address differs.
+  const company = await editReviewSection(page, "Unternehmen");
+  await company.getByLabel("Ort").fill("Neustadt");
+  await saveReviewSection(company);
+  await expect(application).toContainText(
+    "Anschreiben an (abweichende Postanschrift)",
+  );
+  await expect(application).toContainText("54321 Beispielstadt");
+  // Removing it keeps the keyboard focus (S3).
+  const cleanup = await editReviewSection(page, "Bewerbungsweg");
+  await cleanup
+    .getByRole("button", { name: "Postanschrift entfernen" })
+    .click();
+  const addAgain = cleanup.getByRole("button", {
+    name: "Abweichende Postanschrift hinzufügen",
+  });
+  await expect(addAgain).toBeFocused();
+  await saveReviewSection(cleanup);
+  await expect(application).toContainText("54321 Neustadt");
+
+  const own = await editReviewSection(page, "Bewerbungsweg");
+  await own
+    .getByRole("button", { name: "Abweichende Postanschrift hinzufügen" })
+    .click();
+
+  // The own address asks before it is saved (FR-011); the save button
+  // becomes the confirmation (N1).
+  await own
     .getByLabel("Straße und Hausnummer")
     .fill(PROFILE["Straße und Hausnummer"]);
-  await form.getByLabel("PLZ").fill(PROFILE.PLZ);
-  await form.getByLabel("Ort").fill(PROFILE.Ort);
-  await form.getByRole("button", { name: "Speichern" }).click();
-  await expect(form.getByRole("alert")).toContainText("deine eigene Anschrift");
-  await expect(form).toBeVisible();
-  await form.getByRole("button", { name: "Trotzdem speichern" }).click();
-  await expect(form).toHaveCount(0);
+  await own.getByLabel("PLZ").fill(PROFILE.PLZ);
+  await own.getByLabel("Ort").fill(PROFILE.Ort);
+  await own.getByRole("button", { name: "Speichern" }).click();
+  await expect(own.getByRole("alert")).toContainText("deine eigene Anschrift");
+  await expect(own).toBeVisible();
+  await expect(
+    own.getByRole("button", { name: "Speichern", exact: true }),
+  ).toHaveCount(0);
+  await own.getByRole("button", { name: "Trotzdem speichern" }).click();
+  await expect(own).toHaveCount(0);
   await expect(application).toContainText(
     "Anschreiben an (abweichende Postanschrift)",
   );
@@ -324,7 +354,14 @@ test("005 US1: an open source editor keeps its source when another is removed (F
     .fill("Über uns – Werte");
 
   const first = await editReviewSection(page, "Quelle 1");
-  await first.getByRole("button", { name: "Entfernen: Quelle 1" }).click();
+  // Removing asks first; "Abbrechen" returns focus to "Entfernen" (S5).
+  const remove = first.getByRole("button", { name: "Entfernen: Quelle 1" });
+  await remove.click();
+  await expect(first).toContainText("Quelle 1 wirklich entfernen?");
+  await first.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(remove).toBeFocused();
+  await remove.click();
+  await first.getByRole("button", { name: "Ja, entfernen" }).click();
   await expect(first).toHaveCount(0);
 
   // The edited row moved up to position 2 and still holds its input.
@@ -360,3 +397,52 @@ test("005 US1: a duplicate source names the problem (FR-003)", async ({
     "Diese Quelle steht schon in der Liste.",
   );
 });
+
+test("005 review findings: missing address, heading levels, Escape (S2, S4, N4)", async ({
+  page,
+}) => {
+  await createProjectWithLeads(page, "valid-minimal");
+  await openLead(page, "Muster AG");
+  // S4: a missing recipient address is said, not hidden.
+  await expect(region(page, "Bewerbungsweg")).toContainText("Anschrift fehlt.");
+
+  await page.goto("/");
+  await openReviewLead(page);
+  // S2: Markdown headings sit below the section heading.
+  const research = region(page, "Recherche");
+  await expect(
+    research.getByRole("heading", { level: 4, name: "Unternehmen" }),
+  ).toBeVisible();
+  await expect(research.getByRole("heading", { level: 2 })).toHaveCount(1);
+
+  // N4: Escape closes an unchanged editor and returns focus.
+  const row = await editReviewSection(page, "Bewerbungsportal");
+  await page.keyboard.press("Escape");
+  await expect(row).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Bearbeiten: Bewerbungsportal" }),
+  ).toBeFocused();
+});
+
+for (const width of [1280, 834, 800, 560, 360]) {
+  test(`005 B1/S1: every link stays on one line at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openReviewLead(page);
+    const links = region(page, "Links").getByRole("link");
+    for (const link of await links.all()) {
+      const lines = await link.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return Math.round(
+          el.getBoundingClientRect().height /
+            Number.parseFloat(style.lineHeight),
+        );
+      });
+      expect(lines, (await link.getAttribute("href")) ?? "").toBe(1);
+      // The whole address stays reachable.
+      await expect(link).toHaveAttribute("title", /^https?:\/\//);
+    }
+    await expectNoHorizontalScroll(page, `links at ${width} px`);
+  });
+}

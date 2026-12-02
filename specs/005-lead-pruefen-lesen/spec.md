@@ -221,7 +221,9 @@ klickbar, keine Bearbeiten-Schaltfläche, kein Rohtext.
   gleicht, MUST in der Ansicht als nicht abweichend gelten. Gespeicherte Daten
   werden dabei nicht verändert.
 - **FR-009** (US3): Die Ansicht MUST zeigen, welche Anschrift im Anschreiben als
-  Empfänger steht.
+  Empfänger steht. Fehlt sie, MUST die Ansicht „Anschrift fehlt“ zeigen und
+  sagen, wo sie ergänzt wird (UX-Review 005 C3, S4); FR-012 gilt für alle
+  anderen leeren Angaben.
 - **FR-010** (US3): Der Prompt MUST die Postanschrift nur verlangen, wenn sie
   von der Firmenanschrift abweicht. Antworten auf frühere Prompts bleiben
   einlesbar.
