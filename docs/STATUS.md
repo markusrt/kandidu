@@ -363,6 +363,14 @@
   the engine on the gate/package step. Still open: byte-level drift warning
   question (behavior stays); owner's own CV template not re-tested with the
   self-built engine (only fixtures A–C and the demo CV).
+- **Engine ship result (2026-12-02):** PR
+  <https://github.com/markusrt/kandidu/pull/12> merged after green CI;
+  `main` at `2949294`; Pages run
+  <https://github.com/markusrt/kandidu/actions/runs/46816733586> succeeded.
+  Live check: Pages serves the 122.6 MB `soffice.wasm` (gzip transfer
+  40.8 MB) and `soffice.data` (11.8 MB), LICENSE.txt and NOTICE.txt answer
+  200; desktop Chromium: one reload, CV PDF in 5.5 s, zero foreign requests.
+  Recorded on local branch `003-pdf-generation-done`.
 - **Exact next action (state after the merge):** Feature 003 is done and
   live on <https://markusrt.github.io/kandidu/> with the self-built engine.
   Record this PR's ship result as the first commit of the next branch from
