@@ -13,7 +13,12 @@ import { buildCoverLetterData, missingValues } from "../../domain/letterData";
 import { backToReview, confirmGate, gateMissing } from "../../domain/lifecycle";
 import { MAX_PDF_BYTES } from "../../files/errors";
 import { FileField } from "../FileField";
-import { loadPdf, readPicked } from "../files";
+import {
+  activeTemplateBytes,
+  activeTemplateTags,
+  loadPdf,
+  readPicked,
+} from "../files";
 import { focusOnMount, useReturnFocus } from "../focus";
 import { errorMessage, letterFormatter, useMessages } from "../i18n";
 import { pdfAvailability } from "../isolation";
@@ -161,8 +166,31 @@ export function GateStep({ lead }: { lead: Lead }) {
 
   async function release() {
     setError("");
+    // The demo's tags load lazily; check them here instead of refusing a
+    // release while they load or after a failed load (review finding 1).
+    let ready = coverTemplateReady;
+    if (!lead.coverLetterPdf && canConvert && coverTags === undefined) {
+      const tags = await run(async () =>
+        activeTemplateTags(
+          "coverLetter",
+          await activeTemplateBytes("coverLetter", snapshot, store, m),
+        ),
+      );
+      if (!tags) return;
+      ready =
+        missingValues(
+          tags,
+          buildCoverLetterData(
+            snapshot.profile,
+            project,
+            lead,
+            todayIso(),
+            letterFormatter(m),
+          ),
+        ).length === 0;
+    }
     const input = {
-      coverTemplateReady,
+      coverTemplateReady: ready,
       cvPresent,
       confirmed,
       templateHashes: {},
@@ -248,7 +276,9 @@ export function GateStep({ lead }: { lead: Lead }) {
               {m.gate.uploadFixedDate}
             </p>
           ) : (
-            cvFromTemplate && <p>{cvTemplateLine}</p>
+            <p className={cvFromTemplate ? undefined : "warning"}>
+              {cvFromTemplate ? cvTemplateLine : m.gate.releasedCvNoEngine}
+            </p>
           )}
           {demoCvNotice}
           {drift.length > 0 && (

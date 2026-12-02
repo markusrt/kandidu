@@ -54,7 +54,25 @@
   `{Referenznummer}` and `{Ansprechpartner}`; per US5 scenario 1 every demo
   placeholder must be filled, so a lead without a Kennziffer cannot be
   released from the demo until the person fills it in the review step.
-- Next action: C1 gate (T014 coordinator UX review, T015).
+- `KANDIDU_E2E_PORT=4191 pnpm verify` on `3fad04c`: exit 0 (lint warnings
+  pre-existing only, typecheck, architecture, unit 33 files / 407 tests,
+  build, e2e 155 passed / 7 skipped).
+- Local review (speckit-reviewer instructions, Amp subagent): 0 blocker,
+  3 should-fix, 3 nits. Fixed: (1) release refused while the demo cover
+  letter tags load or after a failed load; `release()` now loads them inside
+  `run` (also removes the e2e race of finding 2); (3) package without an
+  engine claimed "Aus der Demo-Vorlage erzeugt" next to the no-engine notice;
+  `documentSource` now gets the real availability, with an e2e check that
+  fails without the fix; nit: released view without an engine now names the
+  CV too. Open nits: the cover letter line switches from "wird erzeugt" to
+  the gap warning once the tags load (not announced); a PizZip/pako bump that
+  changes DEFLATE output would show "Vorlage geändert" on demo releases.
+  After the fixes: unit 407 passed; the six affected e2e files 53 passed / 7
+  skipped.
+- Coordinator UX review requested 2026-12-02 with screenshots and the
+  preview portal; waiting for its findings.
+- Next action: fold in the coordinator's blocker/should-fix findings, then
+  the C1 gate (T015).
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 

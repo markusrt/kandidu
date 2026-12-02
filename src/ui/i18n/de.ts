@@ -918,6 +918,8 @@ export const de = {
       "Optional: Ein hochgeladenes PDF hat Vorrang vor der Vorlage, sein Datum bleibt fest.",
     uploadWins: "Hat Vorrang vor der Vorlage, das Datum bleibt fest.",
     uploadFixedDate: "Das Datum im PDF bleibt fest.",
+    releasedCvNoEngine:
+      "Lebenslauf: Dieser Browser kann keine PDFs erzeugen. Lade in der Einrichtung ein Lebenslauf-PDF hoch.",
     releasedCoverNoEngine:
       "Anschreiben: Dieser Browser kann keine PDFs erzeugen. Lade nach „Zurück in den Review“ ein Anschreiben-PDF hoch.",
     clearStart: "Erzeugte Fassung verwenden …",
