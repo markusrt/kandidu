@@ -69,10 +69,34 @@
   changes DEFLATE output would show "Vorlage geändert" on demo releases.
   After the fixes: unit 407 passed; the six affected e2e files 53 passed / 7
   skipped.
-- Coordinator UX review requested 2026-12-02 with screenshots and the
-  preview portal; waiting for its findings.
-- Next action: fold in the coordinator's blocker/should-fix findings, then
-  the C1 gate (T015).
+- Coordinator UX review (2026-12-02): 1 blocker, 4 should-fix, 5 nits, all
+  blocker/should-fix fixed as recommended: B1 demo cover letter without
+  `{Referenznummer}` and `{Ansprechpartner}` (a lead without them was not
+  releasable from the demo; gate decision); S1 gap list names data in plain
+  words and links "Lead bearbeiten" / "Persönliche Daten ergänzen" by
+  placeholder source; S2 clearer missing-cover message; S3 drift says
+  "eigene Vorlage entfernt" / "eigene Vorlage aktiv" instead of
+  "Vorlage geändert" for source switches (hashes cannot tell a removed own
+  template from a demo text change by an app update); S4 "Enthält den
+  Demo-Lebenslauf mit Beispieltext." above "ZIP herunterladen"; nit N1
+  upload labelled "(optional)" where Kandidu can generate. Open nits as
+  limits on the gate page: N2/N3 wording inherited from 003, N4 empty
+  optional lines in the demo CV, N5 start page list (US2, C2). No second
+  review needed (B1 done as recommended).
+- `KANDIDU_E2E_PORT=4191 pnpm verify` after all fixes: exit 0 (lint warnings
+  pre-existing only, typecheck, architecture, unit 33 files / 407 tests,
+  build, e2e 157 passed / 7 skipped).
+- Preview: Amp orb service `kandidu-008-preview` (vite preview, port 30999),
+  portal <https://t-03hcc7n1333ilri5d9tiydgq3-p27317.onamp.dev/> (Amp
+  sign-in, only while this orb runs). Screenshots under
+  `.amp/in/artifacts/008/` (not committed).
+- Gate page: `specs/008-einstieg-einrichtung/review/C1.md`. Ship mode for
+  008 not recorded yet; asked there (001–004: `auto-merge`).
+- Worktree: branch `008-einstieg-einrichtung`, local, not pushed; rebased
+  2026-12-02 onto `origin/main` `44bf0c1` (PR #14: UX review, 006 spec,
+  docs only, no `src`/`e2e` change, so the verify result above still holds).
+- **GATE T015 (C1) awaiting the owner.** Next action: record the owner's C1
+  decision; on approval ship US5 and tell the coordinator that 006 may start.
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 

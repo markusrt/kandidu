@@ -33,7 +33,7 @@ import { Link } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
 import { newId, nowIso, todayIso } from "../time";
 import { useUnsavedGuard } from "../unsaved";
-import { useTemplateDrift } from "./letterSources";
+import { driftMessages, useTemplateDrift } from "./letterSources";
 import { PackageEditor } from "./PackageEditor";
 
 type LetterKind = "coverLetter" | "cv";
@@ -345,9 +345,11 @@ export function PackageStep({ lead }: { lead: Lead }) {
         </p>
       )}
       {fixed.length > 0 && <p>{m.package.fixedDate(kindNames(fixed))}</p>}
-      {drift.length > 0 && (
-        <p className="warning">{m.gate.templateChanged(kindNames(drift))}</p>
-      )}
+      {driftMessages(drift, m).map((text) => (
+        <p key={text} className="warning">
+          {text}
+        </p>
+      ))}
       {definitions.map((def, index) => (
         <section
           key={def.id}
@@ -428,6 +430,10 @@ export function PackageStep({ lead }: { lead: Lead }) {
       )}
       {toGenerate.length > 0 && availability === "unsupported" && (
         <p className="warning">{m.package.noEngine(kindNames(toGenerate))}</p>
+      )}
+      {/* Last stop before sending; the notice at the top may be far away (UX review S4). */}
+      {fromDemo.includes("cv") && (
+        <p className="warning">{m.package.containsDemoCv}</p>
       )}
       <div className="actions">
         <button

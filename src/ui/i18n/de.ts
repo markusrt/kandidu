@@ -420,11 +420,12 @@ export const de = {
       { text: "{Strasse} · {PLZ} {Ort}", style: "Small", spaceAfter: 0 },
       { text: "{Telefon} · {EMail}", style: "Small" },
       { text: "{Firma}", spaceAfter: 0 },
-      { text: "{Ansprechpartner}", spaceAfter: 0 },
       { text: "{FirmaStrasse}", spaceAfter: 0 },
       { text: "{FirmaPLZ} {FirmaOrt}" },
       { text: "{Ort}, {Datum}", align: "right" },
-      { text: "**Bewerbung als {Stelle}** (Kennziffer {Referenznummer})" },
+      // No {Referenznummer} or {Ansprechpartner}: many ads have neither, and
+      // the release needs every placeholder of the demo filled (008 US5).
+      { text: "**Bewerbung als {Stelle}**" },
       { text: "{Briefanrede}" },
       { text: "{#Motivation}" },
       { text: "{Absatz}" },
@@ -901,6 +902,7 @@ export const de = {
     introTemplate:
       "Prüfe, woher Anschreiben und Lebenslauf kommen, und gib den Lead bewusst frei. Danach ist er nicht mehr im Review. Aus den Vorlagen erzeugt Kandidu die PDFs erst beim Paket, jeweils mit dem Datum dieses Tages.",
     coverUpload: "Anschreiben-PDF hochladen",
+    coverUploadOptional: "Anschreiben-PDF hochladen (optional)",
     coverCurrent: (name: string, pages: string, size: string) =>
       `Anschreiben-PDF: ${name} (${pages}, ${size})`,
     coverFromTemplate:
@@ -910,10 +912,11 @@ export const de = {
     coverTemplateGaps:
       "Deiner Anschreiben-Vorlage fehlen für diesen Lead noch Angaben. Ergänze sie oder lade ein Anschreiben-PDF hoch:",
     coverDemoGaps:
-      "Der Demo-Vorlage für das Anschreiben fehlen für diesen Lead noch Angaben. Ergänze sie oder lade ein Anschreiben-PDF hoch:",
+      "Für das Anschreiben fehlen noch diese Angaben. Ergänze sie oder lade ein Anschreiben-PDF hoch:",
+    gapToLead: "Lead bearbeiten",
+    gapToProfile: "Persönliche Daten ergänzen",
     coverNoEngine:
       "Dieser Browser kann keine PDFs erzeugen. Lade das Anschreiben als PDF hoch.",
-    toCoverLetter: "Zum Anschreiben",
     uploadOptional:
       "Optional: Ein hochgeladenes PDF hat Vorrang vor der Vorlage, sein Datum bleibt fest.",
     uploadWins: "Hat Vorrang vor der Vorlage, das Datum bleibt fest.",
@@ -937,6 +940,16 @@ export const de = {
     toTemplates: "Zu den Vorlagen",
     cvNoEngine:
       "Dieser Browser kann keine PDFs erzeugen. Lade den Lebenslauf als PDF hoch.",
+    ownRemoved: {
+      cv: "Deine eigene Vorlage für den Lebenslauf wurde seit der Freigabe entfernt. Das Paket verwendet jetzt die Demo-Vorlage.",
+      coverLetter:
+        "Deine eigene Vorlage für das Anschreiben wurde seit der Freigabe entfernt. Das Paket verwendet jetzt die Demo-Vorlage.",
+    },
+    ownAdded: {
+      cv: "Seit der Freigabe ist deine eigene Vorlage für den Lebenslauf aktiv. Das Paket verwendet sie statt der Demo-Vorlage.",
+      coverLetter:
+        "Seit der Freigabe ist deine eigene Vorlage für das Anschreiben aktiv. Das Paket verwendet sie statt der Demo-Vorlage.",
+    },
     templateChanged: (kinds: readonly string[]) =>
       `Seit der Freigabe wurde die Vorlage geändert: ${kinds.join(", ")}. Das Paket verwendet die aktuelle Fassung.`,
     coverSaved: "Anschreiben-PDF gespeichert.",
@@ -950,7 +963,7 @@ export const de = {
     incomplete: "Für die Freigabe fehlt noch:",
     missingCover: "das Anschreiben-PDF",
     missingCoverOrTemplate:
-      "ein Anschreiben-PDF oder eine Anschreiben-Vorlage ohne fehlende Angaben",
+      "die oben genannten Angaben für das Anschreiben – oder ein hochgeladenes Anschreiben-PDF",
     missingCv: "das Lebenslauf-PDF",
     missingConfirmation: "deine Bestätigung (Häkchen oben)",
     defaultFileName: "Anschreiben.pdf",
@@ -1015,6 +1028,7 @@ export const de = {
     built: (name: string, pages: string) => `${name} erstellt (${pages}).`,
     generated: (kinds: readonly string[]) =>
       `Aus deiner Vorlage erzeugt, mit heutigem Datum: ${kinds.join(", ")}.`,
+    containsDemoCv: "Enthält den Demo-Lebenslauf mit Beispieltext.",
     generatedDemo: (kinds: readonly string[]) =>
       `Aus der Demo-Vorlage erzeugt, mit heutigem Datum: ${kinds.join(", ")}.`,
     fixedDate: (kinds: readonly string[]) =>

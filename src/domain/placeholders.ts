@@ -85,6 +85,11 @@ export const PLACEHOLDERS: readonly Placeholder[] = [
 
 const BY_NAME = new Map(PLACEHOLDERS.map((p) => [p.name, p]));
 
+/** Where a placeholder's value comes from; unknown names are `undefined`. */
+export function placeholderSource(name: string): PlaceholderSource | undefined {
+  return BY_NAME.get(name)?.source;
+}
+
 export function placeholdersFor(kind: TemplateKind): Placeholder[] {
   return PLACEHOLDERS.filter((p) => p.templates.includes(kind));
 }

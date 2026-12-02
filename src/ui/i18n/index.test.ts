@@ -67,12 +67,10 @@ const DEMO_CORE = {
     "Name",
     "Datum",
     "Stelle",
-    "Referenznummer",
     "Firma",
     "FirmaStrasse",
     "FirmaPLZ",
     "FirmaOrt",
-    "Ansprechpartner",
     "Briefanrede",
     "Motivation",
     "Absatz",
@@ -91,6 +89,11 @@ describe("demo templates (FR-003)", () => {
       expect(result.tags).toEqual(expect.arrayContaining([...DEMO_CORE[kind]]));
       const allowed = placeholdersFor(kind).map((p) => p.name);
       expect(result.tags.every((tag) => allowed.includes(tag))).toBe(true);
+      // Many ads have neither; the release needs every demo placeholder (008 US5).
+      if (kind === "coverLetter") {
+        expect(result.tags).not.toContain("Referenznummer");
+        expect(result.tags).not.toContain("Ansprechpartner");
+      }
     },
   );
 });
