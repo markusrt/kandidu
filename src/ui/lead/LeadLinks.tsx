@@ -77,6 +77,7 @@ function ExternalLink({
     <a
       className="link-value"
       aria-describedby={describedBy}
+      title={url}
       href={url}
       target="_blank"
       rel="noopener noreferrer"
@@ -167,7 +168,7 @@ function FixedRow({
       {edit && (
         <button
           type="button"
-          className="secondary small"
+          className="text-button"
           ref={editor.opener}
           aria-label={
             value ? m.review.editSection(label) : m.review.addTo(label)
@@ -208,6 +209,17 @@ function SourceEditor({
   const { busy } = useApp();
   const id = useId();
   const n = index + 1;
+  const [confirming, setConfirming] = useState(false);
+  const removeButton = useRef<HTMLButtonElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
+  const backToRemove = useRef(false);
+  useEffect(() => {
+    if (confirming) confirmButton.current?.focus();
+    else if (backToRemove.current) {
+      backToRemove.current = false;
+      removeButton.current?.focus();
+    }
+  }, [confirming]);
   return (
     <EditorForm
       editor={editor}
@@ -232,17 +244,44 @@ function SourceEditor({
         invalid={editor.issue !== undefined}
         onChange={(url) => editor.set({ url })}
       />
-      {onRemove && (
-        <button
-          type="button"
-          className="secondary small"
-          aria-label={t.removeSource(n)}
-          disabled={busy}
-          onClick={onRemove}
-        >
-          {t.remove}
-        </button>
-      )}
+      {onRemove &&
+        (confirming ? (
+          <div className="confirm">
+            <p>{t.removePrompt(n)}</p>
+            <div className="actions compact">
+              <button
+                type="button"
+                className="danger small"
+                ref={confirmButton}
+                disabled={busy}
+                onClick={onRemove}
+              >
+                {t.removeConfirm}
+              </button>
+              <button
+                type="button"
+                className="secondary small"
+                onClick={() => {
+                  backToRemove.current = true;
+                  setConfirming(false);
+                }}
+              >
+                {m.common.cancel}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="secondary small"
+            ref={removeButton}
+            aria-label={t.removeSource(n)}
+            disabled={busy}
+            onClick={() => setConfirming(true)}
+          >
+            {t.remove}
+          </button>
+        ))}
     </EditorForm>
   );
 }
@@ -316,7 +355,7 @@ function SourceItem({
       {edit && (
         <button
           type="button"
-          className="secondary small"
+          className="text-button"
           ref={editor.opener}
           aria-label={t.editSource(n)}
           onClick={editor.start}
@@ -395,7 +434,10 @@ export function LeadLinks({ lead }: { lead: Lead }) {
   const fixedShown = FIXED.some((field) => formFromLead(lead)[field].trim());
   if (!edit && !fixedShown && sources.length === 0) {
     return (
-      <section className="review-section" aria-labelledby={headingId}>
+      <section
+        className="review-section links-section"
+        aria-labelledby={headingId}
+      >
         <h2 id={headingId}>{t.heading}</h2>
         <p className="hint">{t.none}</p>
       </section>
@@ -403,7 +445,10 @@ export function LeadLinks({ lead }: { lead: Lead }) {
   }
 
   return (
-    <section className="review-section" aria-labelledby={headingId}>
+    <section
+      className="review-section links-section"
+      aria-labelledby={headingId}
+    >
       <h2 id={headingId}>{t.heading}</h2>
       <ul className="link-list">
         {FIXED.map((field) => (
@@ -423,7 +468,7 @@ export function LeadLinks({ lead }: { lead: Lead }) {
           {sources.length === 0 && !adding && (
             <p className="hint">{t.noSources}</p>
           )}
-          <ol className="link-list" aria-labelledby={sourcesId}>
+          <ol className="link-list sources" aria-labelledby={sourcesId}>
             {sources.map((source, index) => (
               <SourceItem
                 // An open editor stays with its source when another row is

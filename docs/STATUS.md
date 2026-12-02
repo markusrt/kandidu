@@ -70,8 +70,31 @@
 - Checks after the review fixes: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 —
   lint, typecheck, architecture, unit 32 files / 409 tests, build, e2e 164
   passed / 6 skipped.
-- Next action: wait for the coordinator's findings; fold in blocker and
-  should-fix; then the owner's C3 decision.
+- Coordinator UX review (thread T-01a23578-c538-731b-9580-20ee32e62c08,
+  2026-12-02): 1 blocker, 5 should-fix, 6 nits; it agreed the heading stays
+  for 006 (U09). Fixed: B1 links wrapped into 4–9 short lines at 500–600 and
+  780–860 px → the Links section is a size container; below 38rem the label
+  sits above the link. S1 links stay on one line (ellipsis, full address as
+  `title` and in the editor), label column as wide as the longest label,
+  row "Bearbeiten" as a frameless text button. S2 Markdown headings shift
+  two levels (## → h4) and are smaller than the section title. S3 focus after
+  adding/removing the postal address. S4 "Anschrift fehlt" at "Anschreiben
+  an" (FR-009 extended in spec.md). S5 removing a source asks first ("Ja,
+  entfernen" / "Abbrechen", focus back to "Entfernen"). Nits: N1 while the
+  own-address warning applies the save button reads "Trotzdem speichern";
+  N2 adding a postal address starts with empty fields, and empty fields keep
+  a stored equal address (FR-008); N4 Escape closes an unchanged editor; N5
+  duplicate textarea label hidden visually, spacing above "Postanschrift
+  entfernen"; N6 "Stelle im Anschreiben". Open nit: N3 "Gespeichert."
+  only at the top of the page; the warning of N1 still sits at the bottom of
+  the section. New e2e: one-line links at 1280/834/800/560/360 px, missing
+  address, heading levels, Escape, remove confirmation, focus on postal
+  add/remove, kept hidden address proven by moving the company.
+- Checks after the UX fixes: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 —
+  unit 32 files / 409 tests, e2e 176 passed / 6 skipped. SC-001: 2861 px at
+  1280 px. Preview restarted (same portal, it had stopped with the orb).
+- Next action: coordinator checks the link screenshots (800/1280 px); then
+  hand the owner the C3 gate.
 
 ## 009-lead-liste-volle-breite (parallel feature, started 2026-12-02)
 
