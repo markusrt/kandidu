@@ -1,5 +1,44 @@
 # Current handoff
 
+## 008-einstieg-einrichtung (parallel feature, started 2026-12-02)
+
+- Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (UX review
+  2026-12-02, findings U15–U20). Owner decision (chat 2026-12-02, verbatim
+  "Q2: Ja"): demo templates also generate PDFs; 008 US5 changes 003 FR-014,
+  FR-015, FR-017. Spec language de-DE.
+- Branch: **`008-einstieg-einrichtung`** (local, from `origin/main`
+  `97145d4`). Amp thread T-01a235d7-6436-7430-b23f-2f6e0da68feb.
+  `.specify/feature.json` is untracked and points to 008 here.
+- **Delivery Mode: Full** (C1 → C2 → C3). Reason: US5 changes the release and
+  package rules of 003 and must reach `main` before feature 006 starts, so it
+  gets its own gate (C1 = US5, C2 = US1 + US2, C3 = US3 + US4).
+- Coordination: 008 owns start page, setup, navigation, the prompt-step hint,
+  and the demo PDF path (`GateStep.tsx`, `PackageStep.tsx`, `CvStep.tsx`,
+  release rules in `src/domain`). 005 (`ReviewStep.tsx`, `LeadLinks.tsx`,
+  `leadForm.ts`, postal-address prompt sentence) and 007 (`LeadList.tsx`,
+  `.lead-table`) run in parallel; 006 starts after 005 and after 008 US5 is
+  on `main` and also changes `PackageStep.tsx`. In `de.ts`, `style.css`,
+  `e2e/flows.ts` and this file 008 edits only its own sections. The
+  coordinator reviews UX before each gate and is told when US5 is on `main`.
+- Analyze (by hand, 2026-12-02): every task cites its story and FR/SC IDs;
+  FR-001–FR-020 and SC-002–SC-007 are covered by T001–T035; SC-001 is checked
+  by the owner with test persons at C3. FR-005/FR-006 are covered through
+  `setupItems` (T019–T022). No constitution conflict, no new dependency, no
+  schema or backup change. Deliberate behavior changes of 003 (research R2):
+  the package's "Lebenslauf-PDF fehlt"/"Anschreiben fehlt" blocks and the
+  release's "weder PDF noch Vorlage" notice become unreachable and are
+  removed; affected 001/003 e2e tests are rewritten (T005).
+- Gate decisions to put to the owner: (1) the demo CV does not count as done
+  in the setup list, release and package warn about its example text but stay
+  possible; (2) "Platzhalter" leaves the main navigation, `#/platzhalter`
+  stays; (3) SC-001 with three test persons.
+- Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked against
+  SHASUMS256.txt), first on `PATH`; pnpm 10.34.7 via corepack.
+- Model routing: Amp session, `pnpm models:check` does not apply; no task is
+  `[ROUTINE]`.
+- Next action: implement Phase 1 (US5, T001–T013), then the C1 gate (T014,
+  T015).
+
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (UX
@@ -320,6 +359,7 @@
   next PR. UX-review the previews the feature threads send. Start the 006
   thread once 005 and 008 US5 are on `main`; it takes `specs/006-lead-ablauf`
   from `main`.
+
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
