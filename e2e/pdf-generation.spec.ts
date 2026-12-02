@@ -470,6 +470,10 @@ test("a browser that cannot convert needs uploads for release and package (FR-02
       /^Dieser Browser kann keine PDFs erzeugen \(Anschreiben, Lebenslauf\)/,
     ),
   ).toBeVisible();
+  // Without the engine nothing claims to be generated (008 review finding 3).
+  await expect(
+    page.getByText(/Vorlage erzeugt, mit heutigem Datum/),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "ZIP herunterladen" }),
   ).toBeDisabled();

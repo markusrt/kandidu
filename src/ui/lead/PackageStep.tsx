@@ -85,12 +85,12 @@ export function PackageStep({ lead }: { lead: Lead }) {
   };
   // An uploaded PDF wins; otherwise the active template (own, else demo)
   // generates the document for this package (003 FR-017, 008 FR-017,
-  // FR-018). Whether this browser can generate is checked below (FR-020).
+  // FR-018). Without the engine only the no-engine notice applies (FR-020).
   const source = (kind: LetterKind) =>
     documentSource({
       uploaded: uploaded[kind],
       ownTemplate: Boolean(snapshot.templates[kind]),
-      canGenerate: true,
+      canGenerate: availability !== "unsupported",
     });
   const fromTemplate = LETTER_KINDS.filter((kind) => !uploaded[kind]);
   const evidenceIds = snapshot.documents

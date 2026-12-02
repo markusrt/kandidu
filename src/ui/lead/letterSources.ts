@@ -91,7 +91,9 @@ export function useActiveTags(
       .then((bytes) => activeTemplateTags(kind, bytes))
       .then((tags) => {
         if (!cancelled) setDemoTags(tags);
-      });
+      })
+      // The release loads the tags itself and reports the error (GateStep).
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
