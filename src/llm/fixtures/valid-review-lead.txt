@@ -1,0 +1,54 @@
+```json
+{
+  "leads": [
+    {
+      "sourceUrl": "https://jobs.example.net/viewjob?jk=abc123",
+      "originalPostingUrl": "https://karriere.example.org/stellen/industriekaufmann-2027",
+      "sources": [
+        { "title": "Original-Ausschreibung", "url": "https://karriere.example.org/stellen/industriekaufmann-2027" },
+        { "title": "Impressum", "url": "https://example.org/impressum" },
+        { "title": "Über uns", "url": "https://example.org/ueber-uns" },
+        "https://example.org/presse/ausbildung-2027-ausgezeichnet-als-top-ausbildungsbetrieb-in-der-region"
+      ],
+      "position": {
+        "title": "Ausbildung zum Industriekaufmann (m/w/d)",
+        "referenceNumber": "IK-2027",
+        "location": "Beispielstadt",
+        "startDate": "1. August 2027",
+        "employmentType": "Ausbildung, Vollzeit"
+      },
+      "company": {
+        "name": "Beispiel GmbH",
+        "website": "https://example.org",
+        "address": {
+          "street": "Hauptstraße 5",
+          "postalCode": "54321",
+          "city": "Beispielstadt"
+        }
+      },
+      "contact": {
+        "salutation": "Frau",
+        "firstName": "Eva",
+        "lastName": "Muster",
+        "role": "Ausbildungsleitung",
+        "email": "ausbildung@example.org",
+        "phone": "+49 30 1234567"
+      },
+      "application": {
+        "channel": "portal",
+        "portalUrl": "https://karriere.example.org/bewerben/industriekaufmann-2027",
+        "postalAddress": {
+          "street": "Hauptstraße 5",
+          "postalCode": "54321",
+          "city": "Beispielstadt"
+        },
+        "deadline": "31. März 2027",
+        "notes": "Anschreiben, Lebenslauf und letzte zwei Zeugnisse als PDF."
+      },
+      "process": "## Ablauf\n\n1. **Online-Bewerbung** über das Portal\n2. Online-Test (ca. 45 Minuten)\n3. Vorstellungsgespräch mit der *Ausbildungsleitung*\n\nRückmeldung laut [Karriereseite](https://karriere.example.org/stellen/industriekaufmann-2027) innerhalb von drei Wochen.",
+      "research": "## Unternehmen\n\nDie Beispiel GmbH ist ein erfundenes Unternehmen für Tests mit **120 Beschäftigten**.\n\n- Ausbildungsvergütung 1 100 € im ersten Jahr ([Quelle](https://karriere.example.org/stellen/industriekaufmann-2027))\n- Anschrift aus dem [Impressum](https://example.org/impressum)\n- Schwerpunkte: Einkauf, Vertrieb, Rechnungswesen\n\n## Werte\n\nTeamarbeit und *kurze Wege* werden auf der Seite [Über uns](https://example.org/ueber-uns) betont.",
+      "motivation": "Ihre Ausbildung verbindet Einkauf und Vertrieb.\n\nDas passt zu meinem Interesse an Zahlen und Organisation."
+    }
+  ]
+}
+```

@@ -1,5 +1,30 @@
 # Current handoff
 
+## 005-lead-pruefen-lesen (parallel feature, started 2026-12-02)
+
+- Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (UX review
+  2026-12-02, U01–U06, U09). Spec written there, no open questions. Amp thread
+  T-01a235d7-5cb9-71cc-9aed-e2a66f6062d7.
+- Branch: **`005-lead-pruefen-lesen`** (local, from `origin/main` `97145d4`).
+  Scope: review step only (`ReviewStep.tsx`, `LeadLinks.tsx`, `leadForm.ts`,
+  new `reviewEdit.tsx`, `LeadSections.tsx`, one prompt sentence). Parallel: 007
+  (lead list), 008 (home/setup/navigation, GateStep/PackageStep/CvStep). 006
+  starts after 005 and reuses the section components.
+- **Delivery Mode: Light** (one C3 gate). Reason: reshapes the proven review
+  step without data, schema or dependency change; risks testable in the slice.
+- Baseline (fixture `valid-review-lead`, Chromium, before changes): review page
+  6481 px at 1280 px, 7191 px at 360 px. SC-001 target ≤ 3125 px.
+- Analyze (by hand, 2026-12-02): every task cites FR/SC IDs; FR-001–FR-017 and
+  SC-001–SC-007 covered by T001–T016; no constitution conflict; no new
+  dependency, schema or backup change.
+- Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked), pnpm 10.34.7
+  via corepack, Playwright Chromium installed.
+- Model routing: Amp session; `pnpm models:check` not applicable.
+- Gate questions (owner may veto spec assumptions): saving per section instead
+  of one page button; a stored postal address equal to the company address
+  counts as not differing, nothing is deleted.
+- Next action: implement US1 (T001–T005).
+
 ## 009-lead-liste-volle-breite (parallel feature, started 2026-12-02)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08; spec
