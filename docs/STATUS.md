@@ -8,7 +8,7 @@
 - Branch: **`009-lead-liste-volle-breite`** (local, from `origin/main`
   `b2c189a`, which contains 007). Parallel: 008 and 005; 009 touches only
   `Stepper.tsx`, `ProjectView.tsx`, the stepper rules in `style.css`,
-  `e2e/007-lead-list-widths.spec.ts` (new block \"009 lead list full width\";
+  `e2e/007-lead-list-widths.spec.ts` (new block "009 lead list full width";
   `e2e/flows.ts` and `de.ts` stay untouched) and this section.
 - **Delivery Mode: Light** (one C3 gate). Reason: presentation-only change
   to the step bar of one proven page; all risks are measurable in Playwright.
@@ -27,7 +27,7 @@
     sets it for the step "leads" only (also without leads).
   - `style.css`: the wide-screen column rules (float, content margin, table
     width, column list, connector lines) apply to
-    `.stepper:not(.stepper-top)`; `.stepper-top a` gets the narrow link rules
+    `.stepper:not(.stepper-top)`; `.stepper.stepper-top a` gets the narrow link rules
     at every width; `main` keeps `--content-width-wide`.
   - 007 expectations moved (reasons in plan.md): long titles now reach all
     three layouts in the sweep; the cards/delete test uses 480 px instead of
@@ -41,7 +41,30 @@
     long-title sweep fail.
   - `pnpm exec playwright test e2e/007-lead-list-widths.spec.ts
     e2e/design.spec.ts`: 33 passed, 11 skipped (mobile skips).
-- Next action: T005 (verify, screenshots, UX review by the coordinator).
+- T005 (2026-12-02): `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0: lint (13
+  warnings, 2 infos; one warning new, see below), typecheck, architecture, unit
+  404/404, build, e2e 161 passed / 17 skipped. Afterwards the new rule
+  `.stepper-top a` raised one `noDescendingSpecificity` warning; now
+  `.stepper.stepper-top a` (lint count = `main`'s, 14); 007/design e2e rerun:
+  33 passed, 11 skipped. SC-005: screenshots of
+  "Links", "Prompt", "Antwort" at 1280 and 360 px against a build of `main`
+  `b2c189a`: Links and Prompt pixel-identical; Antwort differs only in the
+  import timestamp (15:26 vs 15:27). "Leads" captured at 1280/900/800/360 px
+  with usual and long names; preview service `kandidu-009` (port 4300, Amp
+  portal, sign-in required). UX review requested from the coordinator thread.
+- Local review (speckit-reviewer instructions, Amp subagent, fresh context,
+  2026-12-02): 0 blocker, 2 should-fix, 4 nits. Fixed: the sweep now asserts
+  that a wider window never gets a narrower layout (negative probe with
+  `top={false}`: fails at "780 px narrower than a smaller width"); T003 says
+  that SC-004 and SC-006 come from the existing 007 sweep and axe tests;
+  the STATUS selector wording. Open nits: spec SC-002 still says 980 px
+  (measured 1000; for the owner at the gate); the Tab-order test guards
+  against regressions but would pass without 009 (DOM order unchanged); no
+  direct test for a very long project title or the bar wrapping at
+  768–900 px (overflow is covered by the sweep). 007 e2e file rerun: 11/11
+  passed.
+- Next action: fold in the coordinator's UX findings, then T006 (gate page,
+  final verify, handoff).
 
 ## 008-einstieg-einrichtung (parallel feature, started 2026-12-02)
 
