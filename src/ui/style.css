@@ -1102,7 +1102,7 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
    breaks there if it is still too long. The label is cut only when it
    alone is wider than the row. */
 .link-main {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
@@ -1126,6 +1126,11 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
+/* The pencil sits right after the link and its host (owner, C3), 12 px
+   away from the text. */
+.link-row > .icon-button {
+  margin-left: 0;
+}
 /* Narrow sections (phones, 200 % text): the host goes under the label, and
    a label may wrap instead of being cut; raw addresses keep the ellipsis. */
 @container (max-width: 24rem) {
@@ -1137,9 +1142,10 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
   .link-value:not(.is-url) {
     white-space: normal;
   }
-}
-.link-row > .icon-button {
-  margin-left: auto;
+  /* Phones: the pencil keeps to the right edge, away from the link. */
+  .link-row > .icon-button {
+    margin-left: auto;
+  }
 }
 .link-row.editing {
   display: block;

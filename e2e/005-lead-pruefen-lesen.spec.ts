@@ -492,6 +492,32 @@ for (const width of [1400, 1280, 960, 800, 780, 560, 460, 360, 320]) {
     // From 560 px every label stays on one line; the host follows it or,
     // when it does not fit, sits under it.
     await expectLinkRows(page, width >= 560, `links at ${width} px`);
+    // Owner, C3: the pencil sits right after the text; on phones (narrow
+    // section) at the row's right edge.
+    for (const row of await region(page, "Links").getByRole("listitem").all()) {
+      const gap = await row.evaluate((li) => {
+        const section = li.closest(".review-section")?.getBoundingClientRect();
+        const rem = Number.parseFloat(
+          getComputedStyle(document.documentElement).fontSize,
+        );
+        const pencil = li
+          .querySelector(".icon-button")
+          ?.getBoundingClientRect();
+        const main = li.querySelector(".link-main")?.getBoundingClientRect();
+        if (!pencil || !main) return null;
+        return {
+          afterText: pencil.left - main.right,
+          toEdge: li.getBoundingClientRect().right - pencil.right,
+          // The 24rem container rule of style.css.
+          narrow: (section?.width ?? 0) <= 24 * rem,
+        };
+      });
+      expect(gap).not.toBeNull();
+      expect(gap?.afterText ?? 0).toBeGreaterThanOrEqual(11.5);
+      if (gap?.narrow) expect(gap.toEdge).toBeLessThanOrEqual(1);
+      else expect(gap?.afterText ?? 99).toBeLessThanOrEqual(14);
+      if (width <= 360) expect(gap?.narrow).toBe(true);
+    }
   });
 }
 
