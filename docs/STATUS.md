@@ -371,6 +371,19 @@
   40.8 MB) and `soffice.data` (11.8 MB), LICENSE.txt and NOTICE.txt answer
   200; desktop Chromium: one reload, CV PDF in 5.5 s, zero foreign requests.
   Recorded on local branch `003-pdf-generation-done`.
+- Owner feedback after the engine ship (chat 2026-12-02, verbatim): "Ja
+  Vorlage geändert kann auf jede änderung Reagieren, Lebenslauf PDF
+  funktioniert. Ein kleiner Fehler ist mir, nur bei GitHub, aufgefallen. Der
+  war aber schon seit US1 drin. Der Ladebalken für PDF geht über 100%".
+  Byte-level drift warning: decided, stays. Own CV template: confirmed.
+- **Fix: PDF load progress over 100 % on GitHub Pages (bug within FR-006).**
+  Cause: Emscripten counts decoded bytes of `soffice.data` but takes the
+  total from `Content-Length`, which is the gzip size on Pages (41.4 MB /
+  11.7 MB ≈ 354 %; owner saw 351 %). `public/office/worker.js` now uses
+  `remote_package_size` from `soffice.data.js.metadata` as the total and
+  caps at 100. Evidence: a scratch server that gzips with `Content-Length`
+  like Pages; old worker max 354 %, new worker rises monotonically to 100 %.
+  `KANDIDU_E2E_PORT=4191 pnpm verify`: exit 0 (unit tests pass; e2e 150 passed, 6 skipped).
 - **Exact next action (state after the merge):** Feature 003 is done and
   live on <https://markusrt.github.io/kandidu/> with the self-built engine.
   Record this PR's ship result as the first commit of the next branch from
