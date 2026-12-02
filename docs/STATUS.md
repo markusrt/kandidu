@@ -1,5 +1,27 @@
 # Current handoff
 
+## 009-lead-liste-volle-breite (parallel feature, started 2026-12-02)
+
+- Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08; spec
+  and checklist written there (owner: "Ja mach das."), copied unchanged.
+  Amp thread T-01a23749-c8c0-7216-8739-2c52e38ef714.
+- Branch: **`009-lead-liste-volle-breite`** (local, from `origin/main`
+  `b2c189a`, which contains 007). Parallel: 008 and 005; 009 touches only
+  `Stepper.tsx`, `ProjectView.tsx`, the stepper rules in `style.css`,
+  `e2e/009-lead-list-full-width.spec.ts`, `e2e/007-lead-list-widths.spec.ts`
+  and this section.
+- **Delivery Mode: Light** (one C3 gate). Reason: presentation-only change
+  to the step bar of one proven page; all risks are measurable in Playwright.
+- Analyze (by hand, 2026-12-02): FR-001–FR-006 and SC-001–SC-006 covered by
+  T001–T005; no gaps; no constitution conflict; no dependency, schema or
+  backup change.
+- Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked), pnpm
+  10.34.7 via corepack, Playwright Chromium installed.
+- Model routing: Amp session; `pnpm models:check` does not apply; no
+  `[ROUTINE]` tasks.
+- Ship mode for 009: not decided yet (ask at the gate).
+- Next action: implement US1 (T001–T003).
+
 ## 008-einstieg-einrichtung (parallel feature, started 2026-12-02)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (UX review
