@@ -43,7 +43,35 @@
   22 passed. New `e2e/005-lead-pruefen-lesen.spec.ts`: 5 tests × 2 projects.
 - Heading stays "Lead prüfen und bearbeiten" (research R8): naming belongs to
   006; gate question.
-- Next action: local review (T015–T016), then C3 handoff to the coordinator.
+- Local review (Amp subagent, `.claude/agents/speckit-reviewer.md`
+  instructions, fresh context): 1 blocker, 4 should-fix, 7 nits. Fixed:
+  B1 source rows were keyed by position, so an open source editor wrote onto
+  the wrong source after another row was removed (now keyed by URL and
+  occurrence, index read at save time; new e2e fails with the old key); S1
+  "Entfernen" and N4 "Verwerfen" disabled while a write is pending; S2 e2e
+  proves saving Bewerbungsweg keeps a hidden equal postal address (FR-008);
+  S3 e2e for "Trotzdem speichern" (FR-011); S4 T005/T013 text corrected; N1
+  duplicate source shows its own message (e2e); N3 fixed-link rows described
+  by their label; N6 SC-001 asserted at 3125 px. Open nits: N2 an open,
+  unchanged Bewerbungsweg editor can count as changed when the company
+  address is saved meanwhile; N5 a save of a lead missing from the snapshot
+  would announce "Gespeichert." (not reachable while busy); N7 the confirm
+  button sits inside the described error.
+- SC-001 (gate screenshot run): 2879 px at 1280 px.
+- Preview: orb service `kandidu-005-preview` (vite preview, port 4185), portal
+  <https://t-03hcc7mszw2u25qcywn524wd3-p21970.onamp.dev/> (Amp sign-in, only
+  while this orb runs). Restart locally: `pnpm build && pnpm preview --host
+  127.0.0.1 --port 4173`.
+- Screenshots: `specs/005-lead-pruefen-lesen/review/img/{lesen,bearbeiten,freigegeben}-{1280,360}.png`
+  (1x, 64 colors; 2x originals only in the orb).
+- Gate page: `specs/005-lead-pruefen-lesen/review/C3.md`. **GATE T017
+  pending**: first the coordinator's UX review (thread
+  T-01a23578-c538-731b-9580-20ee32e62c08), then the owner.
+- Checks after the review fixes: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 —
+  lint, typecheck, architecture, unit 32 files / 409 tests, build, e2e 164
+  passed / 6 skipped.
+- Next action: wait for the coordinator's findings; fold in blocker and
+  should-fix; then the owner's C3 decision.
 
 ## 009-lead-liste-volle-breite (parallel feature, started 2026-12-02)
 
