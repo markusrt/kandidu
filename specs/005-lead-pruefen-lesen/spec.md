@@ -224,8 +224,9 @@ klickbar, keine Bearbeiten-Schaltfläche, kein Rohtext.
   Der Link-Text ist die Bezeichnung (feste Links) oder der Titel (Quellen, ohne
   Titel die Adresse); dahinter steht gedämpft der Host, die volle Adresse im
   Tooltip und im Bearbeiten-Feld (C3-Rückmeldung).
-- **FR-003** (US1): Jede Link-Zeile MUST einzeln über ein Stift-Symbol am
-  Link bearbeitbar sein, mit einem zugänglichen Namen je Zeile; Quellen
+- **FR-003** (US1): Jede Link-Zeile MUST einzeln über ein Stift-Symbol direkt
+  hinter dem Link (und seinem Host) bearbeitbar sein, auf schmalen Bildschirmen
+  am rechten Zeilenrand, mit einem zugänglichen Namen je Zeile; Quellen
   lassen sich hinzufügen und entfernen. Die Regeln für gültige Links und die
   Höchstzahl von 20 Quellen gelten unverändert (001 FR-050).
 - **FR-004** (US2): „Bewerbungsprozess“ und „Recherche“ MUST ohne weitere

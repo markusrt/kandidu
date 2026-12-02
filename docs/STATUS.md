@@ -160,7 +160,13 @@
   right-aligned (now) or directly after the host. Limits on the gate page:
   punycode hosts, `www.` kept. `pnpm verify` exit 0 — unit 409, e2e 190
   passed / 6 skipped.
-- Next action: the coordinator's answer on the pencil position, then the owner's C3
+- Pencil position (owner, relayed verbatim by the coordinator, 2026-12-02,
+  answer to "Ich empfehle ihn am Link und nur auf dem Handy rechts."): „Ja
+  empfehlung passt.“ → the pencil sits right after the link and its host;
+  below 24rem section width (phones) it stays at the right edge. FR-003
+  updated. e2e: pencil 12–40 px after the text from 560 px, at the row's
+  right edge at 360/320 px.
+- Next action: coordinator check of the pencil position, then the owner's C3
   decision; merge only on the owner's word, after a rebase on the then
   current `origin/main` (007, 008 C1).
 
