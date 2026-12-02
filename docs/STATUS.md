@@ -191,6 +191,12 @@
     44rem wide. Open nits: "Gespeichert." only at the page top; the
     own-address warning stays far below the address fields. No third round
     needed; the thread hands C3 to the owner after that change.
+    Follow-up (`408047a`, reported by the thread, not retested): the row
+    stacks below 43.5rem section width instead of 44rem, because the section
+    is 702 px (43.9rem) at full width and 44rem would have stacked it on every
+    desktop; side by side from a 1060 px window. The open nits and the
+    link-like "Bearbeiten" button are named as limits on its gate page. C3
+    waits for the owner.
 - Checks: none of `pnpm verify` ran; the branch changes documents only.
   `pnpm install --frozen-lockfile` and `pnpm build` ran on Node 24.21.0 for the
   preview. Model routing: Amp session, `pnpm models:check` does not apply.
