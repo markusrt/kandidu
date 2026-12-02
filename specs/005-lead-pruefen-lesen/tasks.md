@@ -67,6 +67,11 @@ with axe in read and edit state; existing journeys follow the new interaction.
 
 - [x] T015 Accessibility and 360 px: keyboard-only edit of a link and a text, focus return, axe in read and edit state, no horizontal scroll (FR-016, SC-006)
 - [x] T016 Run quickstart.md validation; record limits in docs/STATUS.md
+### C3 feedback (2026-12-02, `feedback/C3.md`)
+
+- [x] T018 [US1] Fixed link rows: the label is the link (new tab, full address as `title`), the host follows muted; empty → label text, "nicht angegeben", pencil; invalid → label text with error; source rows: title (else shortened address) as link, host after a titled source; a pencil icon button replaces the row "Bearbeiten" text button (accessible name per row, ≥ 24 px target, 44 px on coarse pointers, visible focus, focus returns to it); drop the 43.5rem stacking rule in `src/ui/style.css` (FR-002, FR-003)
+- [x] T019 [US1] e2e: link names are labels/titles, host shown, no raw address as text, pencil opens the row and gets focus back, empty fixed link shows "nicht angegeben", one line and no horizontal scroll at 1280/800/560/360 px and with 200 % text; update `e2e/c3-feedback.spec.ts` link-name selectors (FR-002, FR-003, SC-006)
+
 - [ ] T017 [GATE] C3 checkpoint: run `pnpm verify`; start the preview and confirm the URL responds; update docs/STATUS.md (checkpoint, spec IDs, commands and outcomes, URL and who can reach it, questions, next action) and the spec in the same commit; write the human gate page specs/005-lead-pruefen-lesen/review/C3.md from docs/templates/gate-review.md (≤3 review steps); commit; request explicit acceptance. **STOP**; never mark accepted without a recorded human decision.
 
 ---

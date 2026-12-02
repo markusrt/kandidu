@@ -29,9 +29,10 @@ wird und was ins Anschreiben fließt, bleibt gleich (001 FR-049 bis FR-051).
 
 ### User Story 1 - Links und Quellen in einer Zeile öffnen und ändern (Priority: P1)
 
-Die Person sieht alle Links eines Leads als kompakte Liste: je Zeile die
-Bezeichnung und der Link. Ein Klick öffnet den Link in einem neuen Tab. Stimmt
-ein Link nicht, bearbeitet sie genau diese Zeile.
+Die Person sieht alle Links eines Leads als kompakte Liste: je Zeile ein Link,
+dessen Text die Bezeichnung ist (bei Quellen der Titel), dahinter gedämpft der
+Host der Adresse. Ein Klick öffnet den Link in einem neuen Tab. Stimmt ein Link
+nicht, bearbeitet sie genau diese Zeile über das Stift-Symbol am Link.
 
 **Why this priority**: Die Links zu prüfen ist die erste Handlung im Review und
 heute der sperrigste Teil der Seite (U02).
@@ -44,17 +45,18 @@ Link per Klick und per Tastatur öffnen; einen Link und einen Quellentitel
 
 1. **Given** ein Lead mit eingegebenem Link, Original-Ausschreibung,
    Bewerbungsportal und Website, **When** die Person „Prüfen“ öffnet, **Then**
-   steht jeder dieser Links in einer Zeile mit seiner Bezeichnung und öffnet
-   sich mit einem Klick in einem neuen Tab.
+   steht jeder dieser Links in einer Zeile: die Bezeichnung selbst ist der Link
+   (z. B. „Bewerbungsportal“), dahinter gedämpft der Host; die rohe Adresse
+   steht nicht als Text daneben. Ein Klick öffnet ihn in einem neuen Tab.
 2. **Given** ein Lead mit vier Quellen, **When** die Person die Quellen ansieht,
-   **Then** steht jede Quelle in einer Zeile: ihr Titel als Link, ohne Titel die
-   Adresse selbst.
-3. **Given** eine Zeile, **When** die Person „Bearbeiten“ dieser Zeile wählt,
+   **Then** steht jede Quelle in einer Zeile: ihr Titel als Link mit dem Host
+   dahinter, ohne Titel die (gekürzte) Adresse selbst als Link.
+3. **Given** eine Zeile, **When** die Person das Stift-Symbol dieser Zeile wählt,
    **Then** werden nur deren Angaben zu Eingabefeldern, und sie kann die
    Änderung speichern oder verwerfen.
 4. **Given** ein fester Link ohne Wert, **When** die Person die Liste ansieht,
-   **Then** steht dort die Bezeichnung mit „hinzufügen“ statt eines leeren
-   Feldes.
+   **Then** steht dort die Bezeichnung als Text mit „nicht angegeben“ und dem
+   Stift-Symbol statt eines leeren Feldes.
 5. **Given** eine geänderte Zeile, **When** die Person speichert und die Seite
    neu lädt, **Then** zeigt die Zeile den neuen Wert.
 
@@ -194,6 +196,20 @@ klickbar, keine Bearbeiten-Schaltfläche, kein Rohtext.
 - Postanschrift, die nur in Groß-/Kleinschreibung oder Leerzeichen von der
   Firmenanschrift abweicht, gilt als gleich.
 
+## Clarifications
+
+### Session 2026-12-02 (C3 gate)
+
+- Q: Wie sollen die Links im Lesezustand aussehen? → A (Owner): „diese Links
+  direkt als Links unter dem jeweiligem Label anzuzeigen und nicht das Label
+  neben dem Plaintext http-Link“. Umgesetzt in der Lesart des Koordinators:
+  die Bezeichnung ist der Link; der gedämpfte Host dahinter ist eine
+  Empfehlung aus dem UX-Review. Vom Owner bestätigt: „Ja das passt so“
+  (2026-12-02).
+- Q: Wie wird eine Link-Zeile bearbeitet? → A (Owner): „ein "Stift-Icon"
+  direkt am Link […] weniger Textlastig als zig "Bearbeiten" Links“. Die
+  „Bearbeiten“-Schaltflächen der Abschnitte bleiben.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -202,9 +218,14 @@ klickbar, keine Bearbeiten-Schaltfläche, kein Rohtext.
   zeigen; Eingabefelder erscheinen erst, wenn die Person einen Abschnitt oder
   eine Zeile zum Bearbeiten öffnet.
 - **FR-002** (US1): Jeder feste Link und jede Quelle MUST in genau einer Zeile
-  mit Bezeichnung stehen und sich mit einem Klick oder per Tastatur in einem
-  neuen Tab öffnen.
-- **FR-003** (US1): Jede Link-Zeile MUST einzeln bearbeitbar sein; Quellen
+  stehen (auf schmalen Bildschirmen und bei großer Schrift darf der Host unter
+  die Bezeichnung rücken und eine Bezeichnung umbrechen; abgeschnitten wird sie
+  nicht) und sich mit einem Klick oder per Tastatur in einem neuen Tab öffnen.
+  Der Link-Text ist die Bezeichnung (feste Links) oder der Titel (Quellen, ohne
+  Titel die Adresse); dahinter steht gedämpft der Host, die volle Adresse im
+  Tooltip und im Bearbeiten-Feld (C3-Rückmeldung).
+- **FR-003** (US1): Jede Link-Zeile MUST einzeln über ein Stift-Symbol am
+  Link bearbeitbar sein, mit einem zugänglichen Namen je Zeile; Quellen
   lassen sich hinzufügen und entfernen. Die Regeln für gültige Links und die
   Höchstzahl von 20 Quellen gelten unverändert (001 FR-050).
 - **FR-004** (US2): „Bewerbungsprozess“ und „Recherche“ MUST ohne weitere

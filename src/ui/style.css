@@ -1082,46 +1082,65 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
 .facts .line {
   display: block;
 }
-/* Links: one line per link. The label column is as wide as the longest
-   label; when the section has no room for about 20 characters of address
-   beside it, the label sits above the link (a container query, so the
-   stepper column and text zoom count, not the window width). */
-.links-section {
-  container: links / inline-size;
-}
+/* Links (C3 feedback): one line per link; the label or title is the link,
+   the host follows muted, the pencil sits at the right edge, away from the
+   link so a tap does not open it by mistake. */
 .link-list {
   list-style: none;
   padding: 0;
   margin: var(--space-2) 0 0;
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) auto;
-  column-gap: var(--space-4);
-}
-.link-list.sources {
-  grid-template-columns: minmax(0, 1fr) auto;
 }
 .link-row {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
+  display: flex;
   align-items: center;
+  gap: var(--space-3);
   padding: var(--space-1) 0;
+  min-width: 0;
 }
-.link-label {
-  color: var(--muted);
+/* Label (or title) and host. The host gives way first; the label is cut
+   only when it alone is wider than the row. */
+.link-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
 }
 .link-value {
-  /* Contains its visually hidden "(neuer Tab)", which would otherwise sit
-     after the unclipped address and widen the page. */
+  /* Contains its visually hidden "(neuer Tab)". */
   position: relative;
-  display: block;
-  min-width: 0;
+  flex: 0 0 auto;
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.link-row > button {
-  grid-column: -2;
+.link-host {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Narrow sections (phones, 200 % text): the host goes under the label, and
+   a label may wrap instead of being cut; raw addresses keep the ellipsis. */
+@container (max-width: 24rem) {
+  .link-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .link-value:not(.is-url) {
+    white-space: normal;
+  }
+  .link-host {
+    max-width: 100%;
+  }
+}
+.link-row > .icon-button {
+  margin-left: auto;
 }
 .link-row.editing {
   display: block;
@@ -1130,39 +1149,25 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
 .link-row .confirm {
   margin-top: var(--space-3);
 }
-@container links (max-width: 43.5rem) {
-  .link-list {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .link-row:not(.source) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "label action" "value value";
-    row-gap: 0;
-  }
-  .link-row:not(.source) > .link-label {
-    grid-area: label;
-  }
-  .link-row:not(.source) > .link-value {
-    grid-area: value;
-  }
-  .link-row:not(.source) > button {
-    grid-column: auto;
-    grid-area: action;
-  }
-}
-/* A quiet button for the many per-row actions; sections keep the frame. */
-button.text-button {
+button.icon-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0;
   background: none;
   border-color: transparent;
   color: var(--accent);
-  min-height: var(--target-small);
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--text-sm);
-  text-decoration: underline;
-  text-decoration-color: var(--accent-line);
+}
+@media (pointer: coarse) {
+  button.icon-button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
 }
 @media (hover: hover) {
-  button.text-button:not(:disabled):hover {
+  button.icon-button:not(:disabled):hover {
     background: var(--accent-soft);
     border-color: transparent;
     color: var(--accent-hover);
@@ -1211,7 +1216,12 @@ button.text-button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@media (max-width: 30rem) {
+/* Facts stack by the section's width, so the stepper column and text zoom
+   count (200 % text overflowed with a window-width rule). */
+.review-section {
+  container-type: inline-size;
+}
+@container (max-width: 30rem) {
   .facts {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
