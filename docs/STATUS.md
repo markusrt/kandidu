@@ -412,10 +412,15 @@
   e2e 163 passed / 13 skipped); 007 lead list (`valid-long-titles`) checked
   at 1280, 800 and 360 px: no horizontal scroll, no mid-word breaks, cards
   at 360 px.
-- Next action (state after the merge): 008 US5 is live on `main` and GitHub
-  Pages; the coordinator is told so that 006 may start. C2 (US1, US2,
-  T016–T024) continues on a new branch `008-einstieg-einrichtung-c2` from
-  the updated `main`; the ship result goes into STATUS as its first commit.
+- **C1 ship result (2026-12-02):** PR #16 merged with rebase by
+  `pnpm ship --mode auto-merge`; `main` at `b38faea`; `main` run
+  46912831249 (verify, pages-check, deploy) success; live
+  <https://markusrt.github.io/kandidu/> answers 200. PR CI on `ca7204a`
+  green. Coordinator told that 006 may start.
+- C2 (US1, US2, T016–T024) on branch `008-einstieg-einrichtung-c2` from
+  `main` `b38faea`; this ship record is its first commit.
+- Next action: implement US1 (T016–T018), then US2 (T019–T022), then the C2
+  gate with a coordinator UX review (T023, T024).
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 
