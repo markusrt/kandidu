@@ -384,6 +384,13 @@
   caps at 100. Evidence: a scratch server that gzips with `Content-Length`
   like Pages; old worker max 354 %, new worker rises monotonically to 100 %.
   `KANDIDU_E2E_PORT=4191 pnpm verify`: exit 0 (unit tests pass; e2e 150 passed, 6 skipped).
+- **Fix ship result (2026-12-02):** owner, chat, verbatim: "Ja, per
+  auto-merge ausliefern". PR <https://github.com/markusrt/kandidu/pull/13>
+  merged after green CI; `main` at `cc8c805`; Pages run
+  <https://github.com/markusrt/kandidu/actions/runs/46824204087> succeeded.
+  Live check (desktop Chromium, CV PDF on the setup page): visible load
+  progress 2 → 22 → 62 → 87 → 100 %, monotonic, never above 100.
+  Recorded on local branch `003-pdf-generation-fix-done`.
 - **Exact next action (state after the merge):** Feature 003 is done and
   live on <https://markusrt.github.io/kandidu/> with the self-built engine.
   Record this PR's ship result as the first commit of the next branch from
