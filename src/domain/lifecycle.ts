@@ -149,15 +149,19 @@ export function nextInterview(
 
 export interface GateInput {
   /**
-   * An own cover letter template exists, all its placeholders are filled for
-   * this lead, and the browser can convert it (003 FR-014).
+   * The active cover letter template (own, else demo) has all its
+   * placeholders filled for this lead, and the browser can convert it (003
+   * FR-014 as changed by 008 FR-017).
    */
   readonly coverTemplateReady: boolean;
-  /** The global CV PDF or an own CV template exists (003 FR-015). */
+  /**
+   * The global CV PDF exists, or the browser can generate the CV from the
+   * active template (003 FR-015 as changed by 008 FR-017).
+   */
   readonly cvPresent: boolean;
   /** The user explicitly confirmed leaving review (FR-029). */
   readonly confirmed: boolean;
-  /** SHA-256 of each own template the package will generate from (003 FR-016). */
+  /** SHA-256 of each active template the package will generate from (003 FR-016). */
   readonly templateHashes: ReleasedTemplates;
 }
 

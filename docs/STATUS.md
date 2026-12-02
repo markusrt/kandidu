@@ -36,8 +36,25 @@
   SHASUMS256.txt), first on `PATH`; pnpm 10.34.7 via corepack.
 - Model routing: Amp session, `pnpm models:check` does not apply; no task is
   `[ROUTINE]`.
-- Next action: implement Phase 1 (US5, T001–T013), then the C1 gate (T014,
-  T015).
+- **US5 (T001–T013) implemented 2026-12-02.** `documentSource` in
+  `src/domain/documents.ts` (upload > own > demo > none); fixed ZIP date in
+  `buildDocx` so demo bytes and their SHA-256 are stable (unit test fails
+  without it); `letterSources.ts` hashes and compares the active template and
+  reads the demo's tags; `GateStep.tsx`, `PackageStep.tsx`, `CvStep.tsx` use
+  the rule and show the demo CV warning; catalog sections `gate`, `package`,
+  `cv`; 003 spec carries a note on FR-014/015/017. Rewritten on purpose (old
+  003 behavior): `c1-lead-journey` (missing CV blocked release),
+  `c2-evidence` (deleted CV blocked the ZIP), `c3-lifecycle` and
+  `pdf-generation` (deleted template "fehlt" → demo takes over and drift is
+  reported), `c1-package-size` (CV step text). New `e2e/008-demo-pdf.spec.ts`.
+- Checks so far: unit 33 files / 407 tests; the affected e2e files plus the
+  new one 53 passed / 7 skipped (chromium and mobile). Full verify follows at
+  the gate.
+- Found while implementing (for the gate): the demo cover letter uses
+  `{Referenznummer}` and `{Ansprechpartner}`; per US5 scenario 1 every demo
+  placeholder must be filled, so a lead without a Kennziffer cannot be
+  released from the demo until the person fills it in the review step.
+- Next action: C1 gate (T014 coordinator UX review, T015).
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 

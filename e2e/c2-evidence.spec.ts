@@ -252,7 +252,8 @@ test("C2 evidence: use in a package, delete with usage and confirmation", async 
   await expect(page.getByText("Dokument: Excel-Zertifikat")).toHaveCount(0);
 });
 
-test("C2 evidence: deleting the CV PDF keeps the release and blocks the ZIP until a new upload", async ({
+// 008 FR-017: the package falls back to the demo CV instead of blocking.
+test("C2 evidence: deleting the CV PDF keeps the release; the package uses the demo CV until a new upload", async ({
   page,
 }) => {
   await setupReleasedLead(page, { cvPages: 2, coverPages: 1 });
@@ -265,7 +266,9 @@ test("C2 evidence: deleting the CV PDF keeps the release and blocks the ZIP unti
   await expect(page.getByText(/^Aktuell: Lebenslauf\.pdf/)).toBeVisible();
 
   await page.getByRole("button", { name: "Lebenslauf-PDF löschen …" }).click();
-  await expect(page.getByText(/freigegebener Lead bleibt/)).toBeVisible();
+  await expect(
+    page.getByText(/aus der Demo-Vorlage, die Beispieltext enthält/),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "Ja, Lebenslauf-PDF löschen" })
     .click();
@@ -273,7 +276,7 @@ test("C2 evidence: deleting the CV PDF keeps the release and blocks the ZIP unti
     "Lebenslauf-PDF gelöscht.",
   );
   await expect(
-    page.getByText("Noch kein Lebenslauf-PDF hochgeladen."),
+    page.getByText(/^Kein Lebenslauf-PDF hochgeladen/),
   ).toBeVisible();
 
   // The lead stays released; its package waits for a new CV PDF.
@@ -281,14 +284,16 @@ test("C2 evidence: deleting the CV PDF keeps the release and blocks the ZIP unti
   await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
   await gotoLeadStep(page, "Paket");
   await expect(
-    page.getByText("Das Lebenslauf-PDF fehlt. Lade es zuerst hoch."),
+    page.getByText(
+      "Aus der Demo-Vorlage erzeugt, mit heutigem Datum: Lebenslauf.",
+    ),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Lebenslauf-PDF hochladen" }),
+    page.getByText(/^Der Demo-Lebenslauf enthält Beispieltext/),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "ZIP herunterladen" }),
-  ).toBeDisabled();
+  ).toBeEnabled();
 
   await uploadCvPdf(page, await pdfFile("Lebenslauf-neu.pdf", 3));
   await page.goto(leadUrl);

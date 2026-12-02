@@ -459,6 +459,8 @@ export const de = {
       "Kandidu verwendet für alle Bewerbungen dasselbe Lebenslauf-PDF. So geht es: ausgefüllten Lebenslauf herunterladen, in Word oder LibreOffice prüfen, als PDF speichern und hier hochladen.",
     introOwnTemplate:
       "Kandidu erzeugt den Lebenslauf beim Paket aus deiner Vorlage, mit dem Datum des Erstellungstags. Ein hochgeladenes Lebenslauf-PDF ist optional: Es hat Vorrang vor der Vorlage, sein Datum bleibt fest.",
+    introDemo:
+      "Ohne Lebenslauf-PDF erzeugt Kandidu den Lebenslauf beim Paket aus der Demo-Vorlage. Sie enthält Beispieltext und reicht nur zum Ausprobieren. Für echte Bewerbungen lade unter „Vorlagen“ eine eigene Lebenslauf-Vorlage hoch (Kandidu erzeugt dann das PDF) oder hier ein fertiges Lebenslauf-PDF.",
     downloadFilled: "Ausgefüllten Lebenslauf (DOCX) herunterladen",
     missingHeading: "Diese Platzhalter für Pflichtangaben bleiben leer:",
     missingHint:
@@ -476,6 +478,10 @@ export const de = {
     none: "Noch kein Lebenslauf-PDF hochgeladen.",
     noneOwnTemplate:
       "Kein Lebenslauf-PDF hochgeladen – Pakete erzeugen den Lebenslauf aus deiner Vorlage.",
+    noneDemo:
+      "Kein Lebenslauf-PDF hochgeladen – Pakete erzeugen den Lebenslauf aus der Demo-Vorlage mit Beispieltext.",
+    deletePromptDemo:
+      "Lebenslauf-PDF wirklich löschen? Pakete erzeugen den Lebenslauf danach aus der Demo-Vorlage, die Beispieltext enthält.",
     deletePromptOwnTemplate:
       "Lebenslauf-PDF wirklich löschen? Pakete erzeugen den Lebenslauf danach aus deiner Vorlage, mit dem Datum des Erstellungstags.",
     replaceWarning:
@@ -893,32 +899,40 @@ export const de = {
     intro:
       "Lade das geprüfte Anschreiben als PDF hoch und gib den Lead bewusst frei. Danach ist er nicht mehr im Review.",
     introTemplate:
-      "Prüfe, woher Anschreiben und Lebenslauf kommen, und gib den Lead bewusst frei. Danach ist er nicht mehr im Review. Aus deinen Vorlagen erzeugt Kandidu die PDFs erst beim Paket, jeweils mit dem Datum dieses Tages.",
+      "Prüfe, woher Anschreiben und Lebenslauf kommen, und gib den Lead bewusst frei. Danach ist er nicht mehr im Review. Aus den Vorlagen erzeugt Kandidu die PDFs erst beim Paket, jeweils mit dem Datum dieses Tages.",
     coverUpload: "Anschreiben-PDF hochladen",
     coverCurrent: (name: string, pages: string, size: string) =>
       `Anschreiben-PDF: ${name} (${pages}, ${size})`,
-    coverMissing: "Noch kein Anschreiben-PDF hochgeladen.",
     coverFromTemplate:
       "Anschreiben: wird beim Paket aus deiner Vorlage erzeugt, mit dem Datum des Erstellungstags.",
+    coverFromDemo:
+      "Anschreiben: wird beim Paket aus der Demo-Vorlage erzeugt, mit dem Datum des Erstellungstags.",
     coverTemplateGaps:
       "Deiner Anschreiben-Vorlage fehlen für diesen Lead noch Angaben. Ergänze sie oder lade ein Anschreiben-PDF hoch:",
+    coverDemoGaps:
+      "Der Demo-Vorlage für das Anschreiben fehlen für diesen Lead noch Angaben. Ergänze sie oder lade ein Anschreiben-PDF hoch:",
     coverNoEngine:
       "Dieser Browser kann keine PDFs erzeugen. Lade das Anschreiben als PDF hoch.",
     toCoverLetter: "Zum Anschreiben",
     uploadOptional:
-      "Optional: Ein hochgeladenes PDF hat Vorrang vor deiner Vorlage, sein Datum bleibt fest.",
-    uploadWins: "Hat Vorrang vor deiner Vorlage, das Datum bleibt fest.",
+      "Optional: Ein hochgeladenes PDF hat Vorrang vor der Vorlage, sein Datum bleibt fest.",
+    uploadWins: "Hat Vorrang vor der Vorlage, das Datum bleibt fest.",
     uploadFixedDate: "Das Datum im PDF bleibt fest.",
-    releasedCoverGone:
-      "Anschreiben: Es gibt weder ein hochgeladenes PDF noch eine eigene Vorlage. Lade eine Vorlage hoch oder lade nach „Zurück in den Review“ ein Anschreiben-PDF hoch.",
+    releasedCoverNoEngine:
+      "Anschreiben: Dieser Browser kann keine PDFs erzeugen. Lade nach „Zurück in den Review“ ein Anschreiben-PDF hoch.",
     clearStart: "Erzeugte Fassung verwenden …",
     clearPrompt:
-      "Das hochgeladene Anschreiben-PDF entfernen? Das Paket erzeugt das Anschreiben dann aus deiner Vorlage, mit dem Datum des Erstellungstags.",
+      "Das hochgeladene Anschreiben-PDF entfernen? Das Paket erzeugt das Anschreiben dann aus der Vorlage, mit dem Datum des Erstellungstags.",
     clearConfirm: "Ja, erzeugte Fassung verwenden",
     clearDone:
-      "Anschreiben-PDF entfernt. Das Anschreiben wird aus deiner Vorlage erzeugt.",
+      "Anschreiben-PDF entfernt. Das Anschreiben wird aus der Vorlage erzeugt.",
     cvFromTemplate:
       "Lebenslauf: wird beim Paket aus deiner Vorlage erzeugt, mit dem Datum des Erstellungstags.",
+    cvFromDemo:
+      "Lebenslauf: wird beim Paket aus der Demo-Vorlage erzeugt, mit dem Datum des Erstellungstags.",
+    demoCv:
+      "Der Demo-Lebenslauf enthält Beispieltext (Schulbildung, Praktika, Kenntnisse). Er reicht zum Ausprobieren; vor einer echten Bewerbung lade eine eigene Lebenslauf-Vorlage oder ein Lebenslauf-PDF hoch.",
+    toTemplates: "Zu den Vorlagen",
     cvNoEngine:
       "Dieser Browser kann keine PDFs erzeugen. Lade den Lebenslauf als PDF hoch.",
     templateChanged: (kinds: readonly string[]) =>
@@ -926,7 +940,6 @@ export const de = {
     coverSaved: "Anschreiben-PDF gespeichert.",
     cvPresent: (name: string, pages: string) =>
       `Lebenslauf-PDF: ${name} (${pages})`,
-    cvMissing: "Es fehlt noch das Lebenslauf-PDF.",
     toCv: "Lebenslauf-PDF hochladen",
     confirmLabel:
       "Ich habe Anschreiben und Lebenslauf geprüft und gebe diesen Lead frei.",
@@ -998,13 +1011,10 @@ export const de = {
     download: "ZIP herunterladen",
     building: "Paket wird erstellt …",
     built: (name: string, pages: string) => `${name} erstellt (${pages}).`,
-    cvMissing: "Das Lebenslauf-PDF fehlt. Lade es zuerst hoch.",
-    toCv: "Lebenslauf-PDF hochladen",
-    coverMissing:
-      "Das Anschreiben fehlt: Es gibt weder ein hochgeladenes PDF noch eine eigene Anschreiben-Vorlage. Lade eine Vorlage hoch oder nach „Zurück in den Review“ ein Anschreiben-PDF.",
-    toTemplates: "Vorlage hochladen",
     generated: (kinds: readonly string[]) =>
       `Aus deiner Vorlage erzeugt, mit heutigem Datum: ${kinds.join(", ")}.`,
+    generatedDemo: (kinds: readonly string[]) =>
+      `Aus der Demo-Vorlage erzeugt, mit heutigem Datum: ${kinds.join(", ")}.`,
     fixedDate: (kinds: readonly string[]) =>
       `Hochgeladenes PDF, Datum bleibt fest: ${kinds.join(", ")}.`,
     noEngine: (kinds: readonly string[]) =>

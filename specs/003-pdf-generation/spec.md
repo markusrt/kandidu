@@ -220,6 +220,9 @@ erzeugten Fassung prüfen.
   (FR-002); vorher prüft es fehlende Platzhalter wie heute. Weicht der SHA-256
   einer Vorlage vom Freigabestand ab, MUST Paket- und Freigabe-Schritt eine
   Warnung zeigen; das Paket bleibt erstellbar.
+  *Geändert durch [008 FR-017](../008-einstieg-einrichtung/spec.md) (2026-12-02):
+  In FR-014, FR-015 und FR-017 genügt die aktive Vorlage, ohne eigene Vorlage
+  also die Demo-Vorlage.*
 - **FR-018** (US2/US3): Liegt für ein Dokument ein hochgeladenes PDF vor, MUST
   das Paket dieses verwenden (Vorrang vor der Vorlage), und die App MUST
   anzeigen, dass dessen Datum fest ist.

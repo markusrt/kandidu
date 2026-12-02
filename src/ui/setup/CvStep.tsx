@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { type DocumentRecord, findCvDocument } from "../../domain/documents";
+import {
+  type DocumentRecord,
+  documentSource,
+  findCvDocument,
+} from "../../domain/documents";
 import { datedName } from "../../domain/fileNames";
 import { buildCvData, missingValues } from "../../domain/letterData";
 import { splitMissing } from "../../domain/placeholders";
@@ -32,8 +36,14 @@ export function CvStep() {
   const deleteFocus = useReturnFocus(askDelete);
   const uploadInput = useRef<HTMLInputElement>(null);
   const cv = findCvDocument(snapshot.documents);
-  // Own CV template: the PDF becomes optional and wins when present (003 FR-015, FR-018).
-  const ownCv = snapshot.templates.cv && pdfAvailability() !== "unsupported";
+  // What the package uses without an upload: own template, demo template, or
+  // nothing in a browser that cannot generate PDFs. An upload always wins
+  // (003 FR-015, FR-018 as changed by 008 FR-017).
+  const fallback = documentSource({
+    uploaded: false,
+    ownTemplate: Boolean(snapshot.templates.cv),
+    canGenerate: pdfAvailability() !== "unsupported",
+  });
   const { profile } = snapshot;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: recompute when the template or profile changes
@@ -137,7 +147,13 @@ export function CvStep() {
   return (
     <>
       <h1>{m.cv.heading}</h1>
-      <p>{ownCv ? m.cv.introOwnTemplate : m.cv.intro}</p>
+      <p>
+        {fallback === "own"
+          ? m.cv.introOwnTemplate
+          : fallback === "demo"
+            ? m.cv.introDemo
+            : m.cv.intro}
+      </p>
       <section className="card">
         {required.length > 0 && (
           <div className="warning">
@@ -192,17 +208,21 @@ export function CvStep() {
                 m.format.bytes(cv.size),
                 m.format.timestamp(cv.uploadedAt),
               )
-            : ownCv
+            : fallback === "own"
               ? m.cv.noneOwnTemplate
-              : m.cv.none}
+              : fallback === "demo"
+                ? m.cv.noneDemo
+                : m.cv.none}
         </p>
         {cv &&
           (askDelete ? (
             <div className="confirm" role="alert">
               <p>
-                {ownCv
+                {fallback === "own"
                   ? m.cv.deletePromptOwnTemplate
-                  : m.cv.deletePrompt(released)}
+                  : fallback === "demo"
+                    ? m.cv.deletePromptDemo
+                    : m.cv.deletePrompt(released)}
               </p>
               <div className="actions">
                 <button

@@ -279,7 +279,7 @@ test.describe("with the engine", () => {
     await gotoLeadStep(page, "Freigabe");
     await upload();
     await expect(
-      page.getByText(/Hat Vorrang vor deiner Vorlage, das Datum bleibt fest/),
+      page.getByText(/Hat Vorrang vor der Vorlage, das Datum bleibt fest/),
     ).toBeVisible();
     const clear = page.getByRole("button", {
       name: "Erzeugte Fassung verwenden …",
@@ -349,7 +349,8 @@ test.describe("with the engine", () => {
   });
 });
 
-test("a template deleted after release is reported as missing, not as changed (FR-017)", async ({
+// 008 FR-017, FR-020: the demo takes over and the switch is reported.
+test("a template deleted after release falls back to the demo and warns (008 FR-020)", async ({
   page,
 }) => {
   await fillProfile(page, PROFILE);
@@ -372,16 +373,22 @@ test("a template deleted after release is reported as missing, not as changed (F
 
   await page.goto(leadUrl);
   await gotoLeadStep(page, "Freigabe");
+  const changed =
+    "Seit der Freigabe wurde die Vorlage geändert: Anschreiben. Das Paket verwendet die aktuelle Fassung.";
   await expect(
-    page.getByText(/^Anschreiben: Es gibt weder ein hochgeladenes PDF/),
+    page.getByText(/^Anschreiben: wird beim Paket aus der Demo-Vorlage/),
   ).toBeVisible();
-  await expect(page.getByText(/Seit der Freigabe/)).toHaveCount(0);
+  await expect(page.getByText(changed)).toBeVisible();
   await gotoLeadStep(page, "Paket");
-  await expect(page.getByText(/^Das Anschreiben fehlt/)).toBeVisible();
-  await expect(page.getByText(/Seit der Freigabe/)).toHaveCount(0);
+  await expect(
+    page.getByText(
+      "Aus der Demo-Vorlage erzeugt, mit heutigem Datum: Anschreiben.",
+    ),
+  ).toBeVisible();
+  await expect(page.getByText(changed)).toBeVisible();
   await expect(
     page.getByRole("button", { name: "ZIP herunterladen" }),
-  ).toBeDisabled();
+  ).toBeEnabled();
 });
 
 test("keyboard only: release without upload and switch back from an upload (T027, FR-047)", async ({

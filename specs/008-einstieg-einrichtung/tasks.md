@@ -36,22 +36,22 @@ before the update behave as before.
 
 ### Tests for User Story 5
 
-- [ ] T001 [P] [US5] Unit tests for `documentSource` (all rows of data-model "DocumentSource", FR-018) in src/domain/documents.test.ts
-- [ ] T002 [P] [US5] Unit test: two demo builds a few seconds apart give identical bytes; a changed paragraph gives different bytes (research R3) in src/files/demoTemplates.test.ts
-- [ ] T003 [US5] Unit tests in src/domain/lifecycle.test.ts: release with a demo-template hash for the cover letter and CV succeeds; still needs confirmation, a valid hash, and no gaps (FR-017)
-- [ ] T004 [US5] e2e/008-demo-pdf.spec.ts: demo-only journey to ZIP with today's date on every page and the demo CV warning on release and package (SC-007, FR-017–FR-019); demo → own switch warns as drift (FR-020); no-engine browser needs uploads (US5 scenario 5); axe on release and package; 360 px without horizontal scroll
-- [ ] T005 [US5] Rewrite the 003/001 e2e tests whose asserted behavior US5 changes on purpose (missing CV blocks release; package "Lebenslauf-PDF fehlt"; "Noch kein Anschreiben-PDF"; deleted template "fehlt"; "Aus deiner Vorlage erzeugt" wording) in e2e/c1-lead-journey.spec.ts, e2e/c2-evidence.spec.ts, e2e/c3-lifecycle.spec.ts, e2e/pdf-generation.spec.ts, keeping what each test proves where it still applies
+- [x] T001 [P] [US5] Unit tests for `documentSource` (all rows of data-model "DocumentSource", FR-018) in src/domain/documents.test.ts
+- [x] T002 [P] [US5] Unit test: two demo builds a few seconds apart give identical bytes; a changed paragraph gives different bytes (research R3) in src/files/demoTemplates.test.ts
+- [x] T003 [US5] Unit tests in src/domain/lifecycle.test.ts: release with a demo-template hash for the cover letter and CV succeeds; still needs confirmation, a valid hash, and no gaps (FR-017). Done: the domain gate is source-agnostic; the existing test "releases without any upload and records the template hashes" covers it, no duplicate added
+- [x] T004 [US5] e2e/008-demo-pdf.spec.ts: demo-only journey to ZIP with today's date on every page and the demo CV warning on release and package (SC-007, FR-017–FR-019); demo → own switch warns as drift (FR-020); no-engine browser needs uploads (US5 scenario 5); axe on release and package; 360 px without horizontal scroll
+- [x] T005 [US5] Rewrite the 003/001 e2e tests whose asserted behavior US5 changes on purpose (missing CV blocks release; package "Lebenslauf-PDF fehlt"; "Noch kein Anschreiben-PDF"; deleted template "fehlt"; "Aus deiner Vorlage erzeugt" wording) in e2e/c1-lead-journey.spec.ts, e2e/c2-evidence.spec.ts, e2e/c3-lifecycle.spec.ts, e2e/pdf-generation.spec.ts, keeping what each test proves where it still applies
 
 ### Implementation for User Story 5
 
-- [ ] T006 [US5] Add `documentSource` to src/domain/documents.ts; update the `GateInput`/`confirmGate` contract comments in src/domain/lifecycle.ts to "active template" (FR-017, FR-018)
-- [ ] T007 [US5] Fixed local ZIP date in `buildDocx`, src/files/ooxml.ts (research R3)
-- [ ] T008 [US5] src/ui/lead/letterSources.ts: hash the active template (own or demo) for release; drift compares the active template for every recorded kind without upload (FR-020); a hook for the active template's tags (research R4)
-- [ ] T009 [US5] src/ui/lead/GateStep.tsx: sources via `documentSource`; demo cover gaps; demo CV warning with link to templates (open and released view); "Erzeugte Fassung verwenden" wherever the browser can generate; remove the unreachable "weder PDF noch Vorlage" branch (contracts/ui.md "Release")
-- [ ] T010 [US5] src/ui/lead/PackageStep.tsx: generate every kind without upload; own/demo notices; demo CV warning; remove the unreachable "fehlt" blocks (contracts/ui.md "Package")
-- [ ] T011 [US5] src/ui/setup/CvStep.tsx: no-upload and delete texts per source (contracts/ui.md "CV step")
-- [ ] T012 [US5] Catalog: sections gate, package, cv in src/ui/i18n/de.ts; remove keys that became unreachable
-- [ ] T013 [US5] Note in specs/003-pdf-generation/spec.md that 008 FR-017 changes FR-014, FR-015, FR-017
+- [x] T006 [US5] Add `documentSource` to src/domain/documents.ts; update the `GateInput`/`confirmGate` contract comments in src/domain/lifecycle.ts to "active template" (FR-017, FR-018)
+- [x] T007 [US5] Fixed local ZIP date in `buildDocx`, src/files/ooxml.ts (research R3)
+- [x] T008 [US5] src/ui/lead/letterSources.ts: hash the active template (own or demo) for release; drift compares the active template for every recorded kind without upload (FR-020); a hook for the active template's tags (research R4)
+- [x] T009 [US5] src/ui/lead/GateStep.tsx: sources via `documentSource`; demo cover gaps; demo CV warning with link to templates (open and released view); "Erzeugte Fassung verwenden" wherever the browser can generate; remove the unreachable "weder PDF noch Vorlage" branch (contracts/ui.md "Release")
+- [x] T010 [US5] src/ui/lead/PackageStep.tsx: generate every kind without upload; own/demo notices; demo CV warning; remove the unreachable "fehlt" blocks (contracts/ui.md "Package")
+- [x] T011 [US5] src/ui/setup/CvStep.tsx: no-upload and delete texts per source (contracts/ui.md "CV step")
+- [x] T012 [US5] Catalog: sections gate, package, cv in src/ui/i18n/de.ts; remove keys that became unreachable
+- [x] T013 [US5] Note in specs/003-pdf-generation/spec.md that 008 FR-017 changes FR-014, FR-015, FR-017
 
 ### C1 GATE
 

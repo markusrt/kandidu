@@ -68,7 +68,12 @@ export function buildDocx(parts: DocxParts): Uint8Array {
   const between = parts.betweenRuns ?? "";
   const hasHeader = Boolean(parts.header && parts.header.length > 0);
   const zip = new PizZip();
-  zip.file(
+  // A fixed modification time makes the bytes, and so the SHA-256 a release
+  // stores for a demo template, depend only on the content (008 research R3).
+  // Local time, because ZIP stores local DOS time.
+  const file = (name: string, text: string) =>
+    zip.file(name, text, { date: new Date(2026, 0, 1) });
+  file(
     "[Content_Types].xml",
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -79,14 +84,14 @@ export function buildDocx(parts: DocxParts): Uint8Array {
 ${hasHeader ? '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' : ""}
 </Types>`,
   );
-  zip.file(
+  file(
     "_rels/.rels",
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 <Relationship Id="rId1" Type="${R_NS}/officeDocument" Target="word/document.xml"/>
 </Relationships>`,
   );
-  zip.file(
+  file(
     "word/_rels/document.xml.rels",
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
@@ -94,9 +99,9 @@ ${hasHeader ? '<Override PartName="/word/header1.xml" ContentType="application/v
 ${hasHeader ? `<Relationship Id="rIdHeader1" Type="${R_NS}/header" Target="header1.xml"/>` : ""}
 </Relationships>`,
   );
-  zip.file("word/styles.xml", STYLES);
+  file("word/styles.xml", STYLES);
   if (hasHeader) {
-    zip.file(
+    file(
       "word/header1.xml",
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:hdr xmlns:w="${W_NS}" xmlns:r="${R_NS}">${(parts.header ?? []).map((p) => paragraphXml(p, between)).join("")}</w:hdr>`,
@@ -105,7 +110,7 @@ ${hasHeader ? `<Relationship Id="rIdHeader1" Type="${R_NS}/header" Target="heade
   const headerRef = hasHeader
     ? '<w:headerReference w:type="default" r:id="rIdHeader1"/>'
     : "";
-  zip.file(
+  file(
     "word/document.xml",
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="${W_NS}" xmlns:r="${R_NS}"><w:body>${parts.body.map((p) => paragraphXml(p, between)).join("")}<w:sectPr>${headerRef}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1134" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`,
