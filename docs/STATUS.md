@@ -151,7 +151,16 @@
   architecture, unit 32 files / 409 tests, build, e2e 184 passed / 6
   skipped. SC-001: 2829 px at 1280 px. Gate page and screenshots updated
   (`review/img/zeile-bearbeiten-*.png` replaces `bearbeiten-*.png`).
-- Next action: coordinator UX review of the link rows, then the owner's C3
+- Coordinator review of the link rows (2026-12-02, `18f42bc`): no blocker,
+  one should-fix. S1 the host was cut at 780–820 and 460–560 px and for long
+  hosts at every width → the host is never cut: it moves under the label
+  when it does not fit beside it and breaks there if still too long; e2e
+  checks "host never cut" at 1400–320 px and with a ~90-character host (both
+  fail on the previous CSS). Open with the owner, not changed: pencil
+  right-aligned (now) or directly after the host. Limits on the gate page:
+  punycode hosts, `www.` kept. `pnpm verify` exit 0 — unit 409, e2e 190
+  passed / 6 skipped.
+- Next action: the coordinator's answer on the pencil position, then the owner's C3
   decision; merge only on the owner's word, after a rebase on the then
   current `origin/main` (007, 008 C1).
 
