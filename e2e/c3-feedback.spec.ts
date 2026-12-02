@@ -52,7 +52,7 @@ test("C3 feedback: Stelle from the project, overridden per lead (R4)", async ({
 
   // Without any Stelle the advertisement's title is used, as before.
   expect(await coverLetterText(page, "Beispiel GmbH")).toContain(
-    "Bewerbung als Ausbildung zum Industriekaufmann (m/w/d) (Kennziffer",
+    "Bewerbung als Ausbildung zum Industriekaufmann (m/w/d)\n",
   );
 
   await projectStep(page, "Links");
@@ -76,11 +76,9 @@ test("C3 feedback: Stelle from the project, overridden per lead (R4)", async ({
   await expect(page.getByRole("status")).toContainText("Gespeichert.");
 
   const other = await coverLetterText(page, "Beispiel GmbH");
-  expect(other).toContain("Bewerbung als Industriekaufmann (Kennziffer");
+  expect(other).toContain("Bewerbung als Industriekaufmann\n");
   const own = await coverLetterText(page, "Muster AG");
-  expect(own).toContain(
-    "Bewerbung als Kaufmann für Büromanagement (Kennziffer",
-  );
+  expect(own).toContain("Bewerbung als Kaufmann für Büromanagement\n");
 
   // Both values survive a reload.
   await page.reload();

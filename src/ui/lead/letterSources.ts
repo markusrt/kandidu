@@ -28,16 +28,28 @@ export async function activeTemplateHashes(
 }
 
 /**
+ * Why a template no longer matches the release: an own template changed,
+ * the own template was removed (demo now), or an own template replaced the
+ * demo (UX review S3). Hashes cannot tell a removed own template from a
+ * demo text changed by an app update; both read as "ownRemoved".
+ */
+export type DriftReason = "changed" | "ownRemoved" | "ownAdded";
+export interface Drift {
+  readonly kind: TemplateKind;
+  readonly reason: DriftReason;
+}
+
+/**
  * Template kinds the package still generates (no uploaded PDF) whose active
  * template no longer matches the state at release: an own template changed,
  * or the source switched between demo and own (003 FR-017, 008 FR-020). An
  * upload that wins is no drift; the package step reports it itself.
  */
-export function useTemplateDrift(lead: Lead): readonly TemplateKind[] {
+export function useTemplateDrift(lead: Lead): readonly Drift[] {
   const m = useMessages();
   const snapshot = useSnapshot();
   const { store } = useApp();
-  const [changed, setChanged] = useState<readonly TemplateKind[]>([]);
+  const [changed, setChanged] = useState<readonly Drift[]>([]);
   const released = lead.releasedTemplates;
   const { cv, coverLetter } = snapshot.templates;
   const uploaded = {
@@ -54,11 +66,24 @@ export function useTemplateDrift(lead: Lead): readonly TemplateKind[] {
       setChanged([]);
       return;
     }
-    void activeTemplateHashes(kinds, snapshot, store, m)
-      .then((now) => {
-        if (!cancelled) {
-          setChanged(kinds.filter((kind) => now[kind] !== released?.[kind]));
+    const demo = { ...snapshot, templates: {} };
+    void Promise.all([
+      activeTemplateHashes(kinds, snapshot, store, m),
+      activeTemplateHashes(kinds, demo, store, m),
+    ])
+      .then(([now, demoHashes]) => {
+        if (cancelled) return;
+        const drifts: Drift[] = [];
+        for (const kind of kinds) {
+          const then = released?.[kind];
+          if (now[kind] === then) continue;
+          const own = Boolean(snapshot.templates[kind]);
+          const wasDemo = then === demoHashes[kind];
+          const reason: DriftReason =
+            own && wasDemo ? "ownAdded" : !own ? "ownRemoved" : "changed";
+          drifts.push({ kind, reason });
         }
+        setChanged(drifts);
       })
       // An unreadable template cannot be compared; the package reports it.
       .catch(() => {
@@ -69,6 +94,23 @@ export function useTemplateDrift(lead: Lead): readonly TemplateKind[] {
     };
   }, [released, cv, coverLetter, uploaded.coverLetter, uploaded.cv, store, m]);
   return changed;
+}
+
+/** One warning per drift; plain content changes share one sentence. */
+export function driftMessages(drifts: readonly Drift[], m: Messages): string[] {
+  const changed = drifts.filter((d) => d.reason === "changed");
+  return [
+    ...(changed.length > 0
+      ? [m.gate.templateChanged(changed.map((d) => m.templates.kinds[d.kind]))]
+      : []),
+    ...drifts
+      .filter((d) => d.reason !== "changed")
+      .map((d) =>
+        d.reason === "ownRemoved"
+          ? m.gate.ownRemoved[d.kind]
+          : m.gate.ownAdded[d.kind],
+      ),
+  ];
 }
 
 /**

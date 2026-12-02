@@ -75,6 +75,9 @@ test("demo templates alone take a lead from release to ZIP (US5, SC-007, FR-017�
     ),
   ).toBeVisible();
   await expect(page.getByText(DEMO_CV)).toBeVisible();
+  await expect(
+    page.getByText("Enthält den Demo-Lebenslauf mit Beispieltext."),
+  ).toBeVisible();
   await expectNoSeriousViolations(page, "package with demo templates");
   const day = await page.evaluate(() =>
     new Intl.DateTimeFormat("de-DE", {
@@ -136,7 +139,7 @@ test("switching from the demo to an own template after release warns (FR-020)", 
   await page.goto(leadUrl);
   await gotoLeadStep(page, "Paket");
   const changed =
-    "Seit der Freigabe wurde die Vorlage geändert: Anschreiben. Das Paket verwendet die aktuelle Fassung.";
+    "Seit der Freigabe ist deine eigene Vorlage für das Anschreiben aktiv. Das Paket verwendet sie statt der Demo-Vorlage.";
   await expect(page.getByText(changed)).toBeVisible();
   await expect(
     page.getByText(
@@ -145,6 +148,36 @@ test("switching from the demo to an own template after release warns (FR-020)", 
   ).toBeVisible();
   await gotoLeadStep(page, "Freigabe");
   await expect(page.getByText(changed)).toBeVisible();
+});
+
+test("demo gaps name the missing data in plain words and lead to it; no Kennziffer or contact needed (B1, S1)", async ({
+  page,
+}) => {
+  await fillProfile(page, PROFILE);
+  await createProjectWithLeads(page, "valid-minimal");
+  await openLead(page, "Muster AG");
+  await gotoLeadStep(page, "Freigabe");
+  const gaps = page.locator(".warning").filter({
+    hasText: "Für das Anschreiben fehlen noch diese Angaben.",
+  });
+  await expect(gaps.getByRole("listitem")).toHaveText([
+    "Straße des Unternehmens {FirmaStrasse}",
+    "PLZ des Unternehmens {FirmaPLZ}",
+    "Ort des Unternehmens {FirmaOrt}",
+  ]);
+  await expect(
+    gaps.getByRole("link", { name: "Lead bearbeiten" }),
+  ).toHaveAttribute("href", /\/pruefen$/);
+  await expect(
+    gaps.getByRole("link", { name: "Persönliche Daten ergänzen" }),
+  ).toHaveCount(0);
+  await page.getByLabel(CONFIRM).check();
+  await page.getByRole("button", { name: "Lead freigeben" }).click();
+  await expect(
+    page.getByText(
+      "die oben genannten Angaben für das Anschreiben – oder ein hochgeladenes Anschreiben-PDF",
+    ),
+  ).toBeVisible();
 });
 
 test("a browser that cannot generate PDFs still needs uploads with demo templates (US5 scenario 5)", async ({

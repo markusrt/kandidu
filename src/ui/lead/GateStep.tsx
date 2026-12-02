@@ -11,6 +11,7 @@ import {
 } from "../../domain/lead";
 import { buildCoverLetterData, missingValues } from "../../domain/letterData";
 import { backToReview, confirmGate, gateMissing } from "../../domain/lifecycle";
+import { placeholderSource } from "../../domain/placeholders";
 import { MAX_PDF_BYTES } from "../../files/errors";
 import { FileField } from "../FileField";
 import {
@@ -27,6 +28,7 @@ import { useApp, useSnapshot, useTask } from "../state";
 import { newId, nowIso, todayIso } from "../time";
 import {
   activeTemplateHashes,
+  driftMessages,
   useActiveTags,
   useTemplateDrift,
 } from "./letterSources";
@@ -110,11 +112,11 @@ export function GateStep({ lead }: { lead: Lead }) {
     coverSource === "demo" ? m.gate.coverFromDemo : m.gate.coverFromTemplate;
   const cvTemplateLine =
     cvSource === "demo" ? m.gate.cvFromDemo : m.gate.cvFromTemplate;
-  const toCoverLetter = {
+  const toReview = {
     name: "lead" as const,
     projectId: lead.projectId,
     leadId: lead.id,
-    step: "anschreiben" as const,
+    step: "pruefen" as const,
   };
   const toPackage = {
     name: "lead" as const,
@@ -281,11 +283,11 @@ export function GateStep({ lead }: { lead: Lead }) {
             </p>
           )}
           {demoCvNotice}
-          {drift.length > 0 && (
-            <p className="warning">
-              {m.gate.templateChanged(drift.map((k) => m.templates.kinds[k]))}
+          {driftMessages(drift, m).map((text) => (
+            <p key={text} className="warning">
+              {text}
             </p>
-          )}
+          ))}
           <p>
             <Link to={toPackage} className="button">
               {m.gate.toPackage}
@@ -406,21 +408,32 @@ export function GateStep({ lead }: { lead: Lead }) {
                   ? m.gate.coverDemoGaps
                   : m.gate.coverTemplateGaps}
               </p>
-              <ul className="tag-list">
+              {/* Plain words first: demo users never saw a placeholder (UX review S1). */}
+              <ul>
                 {coverGaps.map((name) => (
                   <li key={name}>
+                    {m.placeholderHelp.entries[name]?.[0] ?? name}{" "}
                     <code>{`{${name}}`}</code>
                   </li>
                 ))}
               </ul>
               <p>
-                <Link to={toCoverLetter}>{m.gate.toCoverLetter}</Link>
+                {coverGaps.some((n) => placeholderSource(n) !== "profile") && (
+                  <Link to={toReview}>{m.gate.gapToLead}</Link>
+                )}{" "}
+                {coverGaps.some((n) => placeholderSource(n) === "profile") && (
+                  <Link to={{ name: "setup", step: "profil" }}>
+                    {m.gate.gapToProfile}
+                  </Link>
+                )}
               </p>
             </div>
           )}
         </div>
         <FileField
-          label={m.gate.coverUpload}
+          label={
+            coverGenerates ? m.gate.coverUploadOptional : m.gate.coverUpload
+          }
           hint={
             coverGenerates
               ? `${m.gate.uploadOptional} ${m.fileLimits.pdf}`

@@ -154,7 +154,7 @@ test.describe("with the engine", () => {
     await page.getByRole("button", { name: "Lead freigeben" }).click();
     await expect(
       page.getByText(
-        "ein Anschreiben-PDF oder eine Anschreiben-Vorlage ohne fehlende Angaben",
+        "die oben genannten Angaben für das Anschreiben – oder ein hochgeladenes Anschreiben-PDF",
       ),
     ).toBeVisible();
 
@@ -374,7 +374,7 @@ test("a template deleted after release falls back to the demo and warns (008 FR-
   await page.goto(leadUrl);
   await gotoLeadStep(page, "Freigabe");
   const changed =
-    "Seit der Freigabe wurde die Vorlage geändert: Anschreiben. Das Paket verwendet die aktuelle Fassung.";
+    "Deine eigene Vorlage für das Anschreiben wurde seit der Freigabe entfernt. Das Paket verwendet jetzt die Demo-Vorlage.";
   await expect(
     page.getByText(/^Anschreiben: wird beim Paket aus der Demo-Vorlage/),
   ).toBeVisible();
