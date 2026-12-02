@@ -1,4 +1,13 @@
-import { Fragment, useEffect, useId, useRef, useState } from "react";
+import {
+  Fragment,
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { flushSync } from "react-dom";
 import { LEAD_STATUSES, type Lead, type LeadStatus } from "../../domain/lead";
 import { nextInterview } from "../../domain/lifecycle";
 import { type LeadSort, queryLeads } from "../../domain/overview";
@@ -10,6 +19,95 @@ import { useApp, useSnapshot } from "../state";
 import { localNow } from "../time";
 
 // Lead overview of a project (FR-036) and deleting a lead (FR-037).
+
+// 007: the list takes the widest layout that fits its own box, whatever the
+// window width, zoom or text spacing: the whole table, the table without
+// "Letzte Aktivität", then cards (FR-001, FR-006). In table layouts words
+// wrap only at spaces, so a table that does not fit grows wider than its box.
+const LAYOUTS = ["table", "compact", "cards"] as const;
+type Layout = (typeof LAYOUTS)[number];
+type ElementRef = RefObject<HTMLElement | null>;
+/** Pixels beyond the needed width before a wider layout returns. */
+const RETURN_SLACK = 24;
+
+function useFittingLayout(
+  box: ElementRef,
+  table: ElementRef,
+  content: string,
+): Layout {
+  const [layout, setLayout] = useState<Layout>("table");
+  // Width each table layout needed when it last did not fit; new content
+  // (other leads, statuses or dates) needs measuring again.
+  const needed = useRef(new Map<Layout, number>());
+  const measuredContent = useRef(content);
+
+  // Runs after every render, before paint: a layout that does not fit is
+  // replaced by the next one without being shown.
+  useLayoutEffect(() => {
+    if (measuredContent.current !== content) {
+      measuredContent.current = content;
+      needed.current.clear();
+    }
+    setLayout(choose(box.current, table.current, layout, needed.current));
+  });
+
+  // Window width, zoom and late font or text-spacing changes; observed again
+  // when the table comes back after a filter without matches.
+  const hasTable = content !== "";
+  useEffect(() => {
+    const boxElement = box.current;
+    const tableElement = table.current;
+    if (!hasTable || !boxElement || !tableElement) return;
+    // Observer callbacks run before paint; flushSync keeps the switch there,
+    // so a shrinking window never shows a table wider than the page.
+    const observer = new ResizeObserver(() =>
+      flushSync(() =>
+        setLayout((current) =>
+          choose(boxElement, tableElement, current, needed.current),
+        ),
+      ),
+    );
+    observer.observe(boxElement);
+    observer.observe(tableElement);
+    // Widths measured with a fallback font are stale once the webfont is in.
+    const fontsLoaded = () => {
+      needed.current.clear();
+      setLayout("table");
+    };
+    document.fonts.addEventListener("loadingdone", fontsLoaded);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", fontsLoaded);
+    };
+  }, [box, table, hasTable]);
+
+  return layout;
+}
+
+function choose(
+  box: HTMLElement | null,
+  table: HTMLElement | null,
+  current: Layout,
+  needed: Map<Layout, number>,
+): Layout {
+  if (!box || !table) return current;
+  const room = box.getBoundingClientRect().width;
+  if (current !== "cards") {
+    const width = table.getBoundingClientRect().width;
+    if (width > room + 0.5) needed.set(current, width);
+    else needed.delete(current);
+  }
+  // A wider layout comes back only with some room to spare, so a page
+  // scrollbar that appears or goes with the layout cannot make it flip.
+  const rank = LAYOUTS.indexOf(current);
+  return (
+    LAYOUTS.find(
+      (l, i) =>
+        l === "cards" ||
+        (needed.get(l) ?? 0) + (i < rank ? RETURN_SLACK : 0) <= room,
+    ) ?? "cards"
+  );
+}
 
 export function LeadList({ project }: { project: Project }) {
   const m = useMessages();
@@ -27,6 +125,13 @@ export function LeadList({ project }: { project: Project }) {
   const now = localNow();
   const leads = queryLeads(all, { ...(status ? { status } : {}), sort }, now);
   const columns = m.leads.columns;
+  const box = useRef<HTMLDivElement>(null);
+  const table = useRef<HTMLTableElement>(null);
+  const layout = useFittingLayout(
+    box,
+    table,
+    leads.map((l) => `${l.id} ${l.status} ${l.updatedAt}`).join("|"),
+  );
 
   // After a cancelled delete, focus returns to the row's button once it is
   // enabled again (after the re-render).
@@ -62,7 +167,7 @@ export function LeadList({ project }: { project: Project }) {
       {all.length === 0 ? (
         <p>{m.leads.empty}</p>
       ) : (
-        <>
+        <div className="lead-list" ref={box} data-layout={layout}>
           <div className="filter-bar">
             <div className="field">
               <label htmlFor={filterId}>{m.leads.filterLabel}</label>
@@ -101,7 +206,7 @@ export function LeadList({ project }: { project: Project }) {
           {leads.length === 0 ? (
             <p>{m.leads.filteredEmpty}</p>
           ) : (
-            <table className="lead-table">
+            <table className="lead-table" ref={table}>
               <thead>
                 <tr>
                   <th scope="col">{columns.company}</th>
@@ -144,7 +249,7 @@ export function LeadList({ project }: { project: Project }) {
                             : m.leads.none}
                         </td>
                         <td data-label={columns.activity}>
-                          {m.format.timestamp(lead.updatedAt)}
+                          {m.leads.activityDate(lead.updatedAt)}
                         </td>
                         <td data-label={columns.actions}>
                           <button
@@ -205,7 +310,7 @@ export function LeadList({ project }: { project: Project }) {
               </tbody>
             </table>
           )}
-        </>
+        </div>
       )}
     </>
   );

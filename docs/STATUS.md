@@ -18,7 +18,44 @@
   10.34.7 via corepack, Playwright Chromium installed.
 - Model routing: Amp session; `pnpm models:check` does not apply; no
   `[ROUTINE]` tasks.
-- Next action: implement US1 (T001–T003).
+- **US1 and US2 (T001–T006) implemented 2026-12-02, one commit**: both
+  stories share the layout measurement in `LeadList.tsx` (the `compact`
+  layout is a step of the same choice), so they could not be split into two
+  working slices; deviation from "one commit per story" recorded here.
+  - `LeadList.tsx`: `useFittingLayout` measures the table against its
+    `.lead-list` box in `useLayoutEffect` (before paint) and in a
+    `ResizeObserver` callback with `flushSync`. It remembers the width each
+    table layout needed, resets that on new leads, statuses or dates and on
+    `document.fonts` `loadingdone`, and returns to a wider layout only with
+    24 px to spare, so a classic page scrollbar cannot make it flip.
+  - `style.css`: card rules keyed on `data-layout="cards"` instead of
+    `@media (max-width: 30rem)`; table cells wrap only between words;
+    `compact` hides column 5; cards under 20rem stack label over value;
+    `.filter-bar .field` is `flex: 1 1 max-content`.
+  - `de.ts`: `leads.activityDate` (date without time).
+  - `e2e/007-lead-list-widths.spec.ts`: a sweep from 320 to 1600 to 320 px
+    in 20 px steps checks for split words, side scroll and clipped selects;
+    plus 800/900 px, roles, date, all axe findings in all three layouts,
+    delete confirmation in all three layouts, compact without the column
+    while sorting stays, and text spacing with an over-long company name.
+  - Negative probe: with the layout fixed to "table", the sweep fails (page
+    340 px wider at 320 px) and so does the 800/900 px test.
+- Local review (speckit-reviewer instructions, Amp subagent, fresh context):
+  0 blocker, 6 should-fix, 7 nits. Fixed: scrollbar flip-flop (return
+  margin), stale widths after the webfont loads, delete confirmation in table
+  and compact, retrying layout assertions, full axe instead of serious only,
+  this process note, the date formatter as a module-level `Intl` format, and
+  one frame of overflow on resize (`flushSync`, which also showed up as a
+  135 px overflow at 780 px in the sweep). Open nits: the FR-007 check shows
+  the order is unchanged but cannot show the activity sort working, because
+  the three fixture leads share one date (the sort itself is covered by
+  `src/domain/overview.test.ts`; 007 does not touch `queryLeads`); the long-name case edits the DOM instead of using a
+  fixture; the content key ignores `nextInterview` drifting over time (only
+  a stale cache, fixed by the next resize). Not reproduced: the scrollbar
+  flip-flop (headless Chromium hides scrollbars); the margin prevents it by
+  construction.
+- Next action: run `pnpm verify`, then send the screenshots to the
+  coordinator (T007).
 
 ## UX review 2026-12-02 and features 005–008 (specified; coordination)
 

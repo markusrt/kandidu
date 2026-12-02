@@ -24,17 +24,17 @@ browser, so Playwright proves it; no domain code changes, so no unit test.
 
 **Independent Test**: three leads; window from 320 to 1600 px; no word split, no side scroll.
 
-- [ ] T001 [US1] In src/ui/project/LeadList.tsx wrap filters and table in `.lead-list` with `data-layout`; measure table width against the box in `useLayoutEffect` plus a `ResizeObserver`, remember the needed width per layout, reset on content change (FR-001, FR-003)
-- [ ] T002 [US1] In src/ui/style.css key the lead card rules on `.lead-list[data-layout="cards"]` instead of `@media (max-width: 30rem)`; table cells wrap only between words; cards under 20rem stack label over value; chip wraps only in cards (FR-001, FR-002, FR-004)
-- [ ] T003 [US1] e2e/007-lead-list-widths.spec.ts: sweep 320–1600 px in 20 px steps with valid-three-leads: no split word in cells and headers, `scrollWidth` ≤ window, 800 and 900 px not a wrapping table (SC-001, SC-002, US1 AS2); roles and axe in table and cards (FR-004, SC-003); delete confirmation visible and usable in cards and table (edge case); WCAG 1.4.12 text spacing and a long unbroken company name still give no side scroll (edge cases)
+- [x] T001 [US1] In src/ui/project/LeadList.tsx wrap filters and table in `.lead-list` with `data-layout`; measure table width against the box in `useLayoutEffect` plus a `ResizeObserver`, remember the needed width per layout, reset on content change (FR-001, FR-003)
+- [x] T002 [US1] In src/ui/style.css key the lead card rules on `.lead-list[data-layout="cards"]` instead of `@media (max-width: 30rem)`; table cells wrap only between words; cards under 20rem stack label over value; chip wraps only in cards (FR-001, FR-002, FR-004)
+- [x] T003 [US1] e2e/007-lead-list-widths.spec.ts: sweep 320–1600 px in 20 px steps with valid-three-leads: no split word in cells and headers, `scrollWidth` ≤ window, 800 and 900 px not a wrapping table (SC-001, SC-002, US1 AS2); roles and axe in table and cards (FR-004, SC-003); delete confirmation visible and usable in cards and table (edge case); WCAG 1.4.12 text spacing and a long unbroken company name still give no side scroll (edge cases)
 
 ## Phase 2: User Story 2 - Schlankere Tabelle (Priority: P2)
 
 **Goal**: one-line activity date; the column drops before cards; filters readable.
 
-- [ ] T004 [US2] Add `leads.activityDate` (date without time) to src/ui/i18n/de.ts and use it in LeadList (FR-005)
-- [ ] T005 [US2] `compact` layout hides the fifth column (header and cells) in src/ui/style.css; filter fields keep their longest option on one line (`flex-basis: max-content`) (FR-006, FR-008)
-- [ ] T006 [US2] Extend e2e/007-lead-list-widths.spec.ts: a width with `compact` hides "Letzte Aktivität" while sorting by activity still orders the leads (FR-006, FR-007); cards show "Letzte Aktivität"; date on one line without time (FR-005); selected option text fully visible at every swept width (FR-008)
+- [x] T004 [US2] Add `leads.activityDate` (date without time) to src/ui/i18n/de.ts and use it in LeadList (FR-005)
+- [x] T005 [US2] `compact` layout hides the fifth column (header and cells) in src/ui/style.css; filter fields keep their longest option on one line (`flex-basis: max-content`) (FR-006, FR-008)
+- [x] T006 [US2] Extend e2e/007-lead-list-widths.spec.ts: a width with `compact` hides "Letzte Aktivität" while sorting by activity still orders the leads (FR-006, FR-007); cards show "Letzte Aktivität"; date on one line without time (FR-005); selected option text fully visible at every swept width (FR-008)
 
 ---
 

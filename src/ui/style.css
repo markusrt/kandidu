@@ -749,12 +749,14 @@ td {
 .lead-table td {
   vertical-align: middle;
 }
-/* Below the step-column layout the table has no room to spare (200 % zoom,
-   WCAG 1.4.12 text spacing): the chip may wrap. */
-@media (max-width: 47.99rem) {
-  .status-chip {
-    white-space: normal;
-  }
+/* 007: as a table, the lead list wraps only between words; LeadList.tsx
+   measures whether that table fits and otherwise drops "Letzte Aktivität",
+   then shows cards (FR-001, FR-002, FR-006). */
+.lead-list:not([data-layout="cards"]) .lead-table td {
+  overflow-wrap: break-word;
+}
+.lead-list[data-layout="compact"] .lead-table :is(th, td):nth-child(5) {
+  display: none;
 }
 th {
   color: var(--muted);
@@ -899,87 +901,112 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
   flex-wrap: wrap;
   gap: 0 var(--space-4);
 }
+/* Each choice shows its longest option, else it takes a line of its own
+   (007 FR-008). */
 .filter-bar .field {
-  flex: 1 1 12rem;
+  flex: 1 1 max-content;
 }
 @media (max-width: 30rem) {
   .item-list > li {
     align-items: flex-start;
   }
-  /* The lead table becomes one card per lead (FR-011): the company is the
-     card's title, each other value sits under its column name (data-label),
-     the delete button closes the card. Table roles stay (FR-006). */
-  .lead-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+}
+/* The lead table becomes one card per lead (FR-011): the company is the
+   card's title, each other value sits under its column name (data-label),
+   the delete button closes the card. Table roles stay (FR-006). */
+.lead-list[data-layout="cards"] .lead-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lead-list[data-layout="cards"] .lead-table tr {
+  display: block;
+  background: var(--paper);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.lead-list[data-layout="cards"] .lead-table td {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-2);
+  border-bottom: 0;
+  padding: var(--space-1) 0;
+  overflow-wrap: anywhere;
+}
+/* Very narrow cards (320 px, 200 % zoom) put each label above its value,
+   so a value such as "Industriekaufmann" keeps the card's width (FR-002). */
+.lead-list {
+  container-type: inline-size;
+}
+@container (width < 20rem) {
+  .lead-list[data-layout="cards"] .lead-table td {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
-  .lead-table tr {
-    display: block;
-    background: var(--paper);
-    border: var(--border-width) solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    padding: var(--space-3) var(--space-4);
-    margin-bottom: var(--space-3);
-  }
-  .lead-table td {
-    display: grid;
-    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
-    align-items: baseline;
-    gap: var(--space-2);
-    border-bottom: 0;
-    padding: var(--space-1) 0;
-    overflow-wrap: anywhere;
-  }
-  .lead-table td::before {
-    /* Visible only: the column header already names the cell for screen
-       readers, so the label gets empty alternative text. */
-    content: attr(data-label) / "";
-    font-weight: var(--weight-bold);
-    color: var(--muted);
-  }
-  .lead-table td:first-child {
-    display: block;
-    font-size: var(--text-lg);
-    font-weight: var(--weight-bold);
-    padding-bottom: var(--space-2);
-  }
-  .lead-table td:first-child::before,
-  .lead-table td:last-child::before {
-    content: none;
-  }
-  .lead-table td:last-child {
-    display: flex;
-    justify-content: flex-end;
-    padding-top: var(--space-2);
-    margin-top: var(--space-2);
-    border-top: var(--border-width) solid var(--line);
-  }
-  .lead-table .confirm-row {
-    border-color: var(--border-strong);
-  }
-  .lead-table .confirm-row td {
-    display: block;
-    border-top: 0;
-    margin: 0;
-    padding: 0;
-    font-size: var(--text-base);
-    font-weight: var(--weight-regular);
-  }
-  .lead-table .confirm-row .confirm {
-    border: 0;
-    padding: 0;
-    margin: 0;
-  }
-  .lead-table .confirm-row .confirm > :first-child {
-    margin-top: 0;
-  }
-  .lead-table .confirm-row .confirm > :last-child {
-    margin-bottom: 0;
-  }
+}
+.lead-list[data-layout="cards"] .lead-table td::before {
+  /* Visible only: the column header already names the cell for screen
+     readers, so the label gets empty alternative text. */
+  content: attr(data-label) / "";
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.lead-list[data-layout="cards"] .lead-table td:first-child {
+  display: block;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  padding-bottom: var(--space-2);
+}
+/* A card has no room to spare (200 % zoom, WCAG 1.4.12): the chip may wrap. */
+.lead-list[data-layout="cards"] .status-chip {
+  white-space: normal;
+}
+.lead-list[data-layout="cards"] .lead-table td:first-child::before,
+.lead-list[data-layout="cards"] .lead-table td:last-child::before {
+  content: none;
+}
+.lead-list[data-layout="cards"] .lead-table td:last-child {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-2);
+  margin-top: var(--space-2);
+  border-top: var(--border-width) solid var(--line);
+}
+.lead-list[data-layout="cards"] .lead-table .confirm-row {
+  border-color: var(--border-strong);
+}
+.lead-list[data-layout="cards"] .lead-table .confirm-row td {
+  display: block;
+  border-top: 0;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+}
+.lead-list[data-layout="cards"] .lead-table .confirm-row .confirm {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.lead-list[data-layout="cards"]
+  .lead-table
+  .confirm-row
+  .confirm
+  > :first-child {
+  margin-top: 0;
+}
+.lead-list[data-layout="cards"]
+  .lead-table
+  .confirm-row
+  .confirm
+  > :last-child {
+  margin-bottom: 0;
 }
 @media (forced-colors: active) {
   :focus-visible {
