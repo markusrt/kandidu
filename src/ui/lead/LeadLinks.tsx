@@ -55,36 +55,82 @@ function useLinkIssue(lead: Lead) {
   };
 }
 
+/** The host of a web address, shown muted after the link (C3 feedback). */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * One link of a row: its text is the label or title (C3 feedback), the full
+ * address is the tooltip; `host` adds the address's host, muted.
+ */
 function ExternalLink({
   url,
   text,
-  describedBy,
+  host = false,
 }: {
   url: string;
   text: string;
-  describedBy?: string | undefined;
+  host?: boolean;
 }) {
   const t = useMessages().review.links;
   if (!isHttpUrl(url)) {
     return (
       <span className="link-value">
-        <span className="url">{url}</span>{" "}
-        <span className="field-error">{t.notLink}</span>
+        {text} <span className="field-error">{t.notLink}</span>
       </span>
     );
   }
   return (
-    <a
-      className="link-value"
-      aria-describedby={describedBy}
-      title={url}
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
+    <span className="link-main">
+      <a
+        className={text === url ? "link-value is-url" : "link-value"}
+        title={url}
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {text}
+        <span className="visually-hidden"> {t.newTab}</span>
+      </a>
+      {host && <span className="link-host">{hostOf(url)}</span>}
+    </span>
+  );
+}
+
+/** The pencil that opens one link row for editing (C3 feedback). */
+function PencilButton({
+  label,
+  opener,
+  onClick,
+}: {
+  label: string;
+  opener: (element: HTMLButtonElement | null) => void;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="icon-button"
+      ref={opener}
+      aria-label={label}
+      title={label}
+      onClick={onClick}
     >
-      {text}
-      <span className="visually-hidden"> {t.newTab}</span>
-    </a>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path
+          d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
   );
 }
 
@@ -159,24 +205,20 @@ function FixedRow({
   }
   return (
     <li className="link-row">
-      <span className="link-label" id={`${id}-label`}>
-        {label}
-      </span>
-      {value && (
-        <ExternalLink url={value} text={value} describedBy={`${id}-label`} />
+      {value ? (
+        <ExternalLink url={value} text={label} host />
+      ) : (
+        <span className="link-main">
+          <span className="link-value">{label}</span>
+          <span className="link-host">{m.review.links.notGiven}</span>
+        </span>
       )}
       {edit && (
-        <button
-          type="button"
-          className="text-button"
-          ref={editor.opener}
-          aria-label={
-            value ? m.review.editSection(label) : m.review.addTo(label)
-          }
+        <PencilButton
+          label={value ? m.review.editSection(label) : m.review.addTo(label)}
+          opener={editor.opener}
           onClick={editor.start}
-        >
-          {value ? m.review.edit : m.review.add}
-        </button>
+        />
       )}
     </li>
   );
@@ -350,18 +392,18 @@ function SourceItem({
     );
   }
   return (
-    <li className="link-row source">
-      <ExternalLink url={source.url} text={source.title || source.url} />
+    <li className="link-row">
+      <ExternalLink
+        url={source.url}
+        text={source.title || source.url}
+        host={Boolean(source.title)}
+      />
       {edit && (
-        <button
-          type="button"
-          className="text-button"
-          ref={editor.opener}
-          aria-label={t.editSource(n)}
+        <PencilButton
+          label={t.editSource(n)}
+          opener={editor.opener}
           onClick={editor.start}
-        >
-          {m.review.edit}
-        </button>
+        />
       )}
     </li>
   );
@@ -434,10 +476,7 @@ export function LeadLinks({ lead }: { lead: Lead }) {
   const fixedShown = FIXED.some((field) => formFromLead(lead)[field].trim());
   if (!edit && !fixedShown && sources.length === 0) {
     return (
-      <section
-        className="review-section links-section"
-        aria-labelledby={headingId}
-      >
+      <section className="review-section" aria-labelledby={headingId}>
         <h2 id={headingId}>{t.heading}</h2>
         <p className="hint">{t.none}</p>
       </section>
@@ -445,10 +484,7 @@ export function LeadLinks({ lead }: { lead: Lead }) {
   }
 
   return (
-    <section
-      className="review-section links-section"
-      aria-labelledby={headingId}
-    >
+    <section className="review-section" aria-labelledby={headingId}>
       <h2 id={headingId}>{t.heading}</h2>
       <ul className="link-list">
         {FIXED.map((field) => (
@@ -468,7 +504,7 @@ export function LeadLinks({ lead }: { lead: Lead }) {
           {sources.length === 0 && !adding && (
             <p className="hint">{t.noSources}</p>
           )}
-          <ol className="link-list sources" aria-labelledby={sourcesId}>
+          <ol className="link-list" aria-labelledby={sourcesId}>
             {sources.map((source, index) => (
               <SourceItem
                 // An open editor stays with its source when another row is

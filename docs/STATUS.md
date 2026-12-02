@@ -128,8 +128,32 @@
   changed, section "Bearbeiten" buttons stay; item 3 "merge with care" → rebase
   on the then current `origin/main` before shipping, watch `de.ts`,
   `style.css`, `e2e/flows.ts`, STATUS, lead list and release.
-- Next action: change spec, analyze, implement, `pnpm verify`, coordinator UX
-  review, back to the owner's gate.
+- Owner confirmation of the coordinator's reading (relayed verbatim,
+  2026-12-02): „Ja das passt so“ — the label is the link, no raw address
+  beside it, a pencil replaces "Bearbeiten" for the four fixed links and the
+  sources (section buttons stay), the host follows the label muted.
+- Spec changed (FR-002, FR-003, US1 scenarios 1–4, Clarifications session
+  "C3 gate"); tasks T018–T019 added. Analyze (by hand): T018/T019 cover the
+  changed FR-002/FR-003; no other FR, SC or data affected.
+- **T018–T019 implemented 2026-12-02.** `LeadLinks.tsx`: label/title is the
+  link (full address as `title`), muted host after it, empty fixed link
+  "nicht angegeben", `PencilButton` (SVG, accessible name "Bearbeiten: <row>" /
+  "Hinzufügen: <row>", 32 px target, 44 px on coarse pointers, focus returns
+  to it). `style.css`: the 43.5rem stacking rule is gone; the host gives way
+  first and a label is cut only when it alone is wider than the row; below
+  24rem section width (phones, 200 % text) the host sits under the label
+  and labels wrap. Found on the way: the fact lists (Stelle, Unternehmen …)
+  overflowed with 200 % text because they stacked by window width; they now
+  stack by section width (container query). e2e: link names, host, no raw
+  address, pencil focus and size, empty fixed link, rows at 1400–320 px and
+  with 200 % text (labels never cut, no horizontal scroll).
+- Checks: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 — lint, typecheck,
+  architecture, unit 32 files / 409 tests, build, e2e 184 passed / 6
+  skipped. SC-001: 2829 px at 1280 px. Gate page and screenshots updated
+  (`review/img/zeile-bearbeiten-*.png` replaces `bearbeiten-*.png`).
+- Next action: coordinator UX review of the link rows, then the owner's C3
+  decision; merge only on the owner's word, after a rebase on the then
+  current `origin/main` (007, 008 C1).
 
 ## 009-lead-liste-volle-breite (parallel feature, started 2026-12-02)
 

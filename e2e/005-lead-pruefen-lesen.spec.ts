@@ -69,11 +69,30 @@ test("005 US1/US2/US4: the lead reads first, compact and formatted (FR-001, FR-0
     "href",
     "https://example.org/impressum",
   );
-  // Keyboard reaches a link; its name says it opens a new tab.
+  // C3 feedback: the label is the link, the host follows, no raw address.
   const portal = links.getByRole("link", {
-    name: "https://karriere.example.org/bewerben/industriekaufmann-2027 (neuer Tab)",
+    name: "Bewerbungsportal (neuer Tab)",
+    exact: true,
   });
+  await expect(portal).toHaveAttribute(
+    "href",
+    "https://karriere.example.org/bewerben/industriekaufmann-2027",
+  );
+  const portalRow = links
+    .getByRole("listitem")
+    .filter({ hasText: "Bewerbungsportal" });
+  await expect(portalRow).toContainText("karriere.example.org");
+  await expect(portalRow).not.toContainText("https://");
+  // Keyboard reaches the link; then the pencil of its row.
   await tabTo(page, portal);
+  const pencil = portalRow.getByRole("button", {
+    name: "Bearbeiten: Bewerbungsportal",
+  });
+  await page.keyboard.press("Tab");
+  await expect(pencil).toBeFocused();
+  const size = await pencil.boundingBox();
+  expect(size?.width ?? 0).toBeGreaterThanOrEqual(24);
+  expect(size?.height ?? 0).toBeGreaterThanOrEqual(24);
 
   // Research is formatted without a click, its links open in a new tab.
   const research = region(page, "Recherche");
@@ -424,34 +443,74 @@ test("005 review findings: missing address, heading levels, Escape (S2, S4, N4)"
   ).toBeFocused();
 });
 
-for (const width of [1280, 960, 834, 800, 740, 560, 360]) {
-  test(`005 B1/S1: every link stays on one line at ${width} px`, async ({
+/** Labels and titles are never cut off; raw addresses may be (title). */
+async function expectLinkRows(page: Page, oneLine: boolean, view: string) {
+  for (const row of await region(page, "Links").getByRole("listitem").all()) {
+    const facts = await row.evaluate((li) => {
+      const main = li.querySelector(".link-main");
+      const value = li.querySelector(".link-value");
+      const line = Number.parseFloat(getComputedStyle(li).lineHeight);
+      return {
+        text: value?.textContent ?? "",
+        cut:
+          value !== null &&
+          !value.classList.contains("is-url") &&
+          value.scrollWidth > value.clientWidth + 1,
+        height: main?.getBoundingClientRect().height ?? 0,
+        line,
+      };
+    });
+    expect(facts.cut, `${view}: "${facts.text}" cut off`).toBe(false);
+    if (oneLine) {
+      expect(facts.height, `${view}: "${facts.text}" on one line`).toBeLessThan(
+        facts.line * 1.6,
+      );
+    }
+  }
+  await expectNoHorizontalScroll(page, view);
+}
+
+for (const width of [1400, 1280, 960, 800, 560, 360, 320]) {
+  test(`005 C3 feedback: link rows at ${width} px (FR-002, SC-006)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await openReviewLead(page);
-    const links = region(page, "Links").getByRole("link");
-    for (const link of await links.all()) {
-      const lines = await link.evaluate((el) => {
-        const style = getComputedStyle(el);
-        return Math.round(
-          el.getBoundingClientRect().height /
-            Number.parseFloat(style.lineHeight),
-        );
-      });
-      expect(lines, (await link.getAttribute("href")) ?? "").toBe(1);
+    for (const link of await region(page, "Links").getByRole("link").all()) {
       // The whole address stays reachable.
       await expect(link).toHaveAttribute("title", /^https?:\/\//);
     }
-    // S6: until the section has its full width the label sits above the
-    // link, so the address is not cut after the host name.
-    const row = region(page, "Links")
-      .getByRole("listitem")
-      .filter({ hasText: "Bewerbungsportal" });
-    const label = await row.getByText("Bewerbungsportal").boundingBox();
-    const link = await row.getByRole("link").boundingBox();
-    const stacked = (label?.y ?? 0) + (label?.height ?? 0) <= (link?.y ?? 0);
-    expect(stacked, `stacked at ${width} px`).toBe(width < 1060);
-    await expectNoHorizontalScroll(page, `links at ${width} px`);
+    // From 560 px label, host and pencil share one line; narrower the host
+    // sits under the label.
+    await expectLinkRows(page, width >= 560, `links at ${width} px`);
   });
 }
+
+test("005 C3 feedback: link rows with 200 % text (SC-006)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await openReviewLead(page);
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await expectLinkRows(page, false, "links with 200 % text");
+});
+
+test("005 C3 feedback: an empty fixed link says so and offers the pencil (FR-002, FR-003)", async ({
+  page,
+}) => {
+  await openReviewLead(page);
+  const row = await editReviewSection(page, "Website des Unternehmens");
+  await row.getByLabel("Website des Unternehmens").fill("");
+  await saveReviewSection(row);
+  const links = region(page, "Links");
+  const empty = links
+    .getByRole("listitem")
+    .filter({ hasText: "Website des Unternehmens" });
+  await expect(empty).toContainText("nicht angegeben");
+  await expect(empty.getByRole("link")).toHaveCount(0);
+  const pencil = empty.getByRole("button", {
+    name: "Hinzufügen: Website des Unternehmens",
+  });
+  await expect(pencil).toBeFocused();
+  await expectNoSeriousViolations(page, "links with an empty fixed link");
+});

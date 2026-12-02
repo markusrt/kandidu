@@ -130,7 +130,7 @@ test("C3 feedback: the project's only link is the entered link; the LLM's other 
   await openLead(page, "Beispiel GmbH");
   const links = page.getByRole("region", { name: "Links", exact: true });
   await expect(
-    links.getByRole("link", { name: "https://example.org/stellen/123" }),
+    links.getByRole("link", { name: "Eingegebener Link zur Anzeige" }),
   ).toHaveAttribute("href", "https://example.org/stellen/123");
   await expect(
     page

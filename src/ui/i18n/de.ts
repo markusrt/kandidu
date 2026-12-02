@@ -807,6 +807,7 @@ export const de = {
       companyWebsite: "Website des Unternehmens",
       newTab: "(neuer Tab)",
       notLink: "Kein gültiger Link",
+      notGiven: "nicht angegeben",
       none: "Keine Links vorhanden.",
       sourcesHeading: "Quellen der Recherche",
       noSources: "Noch keine Quellen.",
