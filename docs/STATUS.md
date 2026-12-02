@@ -176,6 +176,21 @@
     saves a source at once without question or undo.
     Not checked: its portal, 20 sources, a failing save, Markdown with HTML,
     screen readers, Firefox, Safari, real devices, the code.
+    Second round (`fcae9b3`), checked on its portal, which runs again: the
+    blocker is gone. Every link stays on one line from 320 to 1400 px (20 px
+    steps) and with a doubled root font size, no sideways scroll, the full
+    address is in `title`; Markdown headings are h4 at 16 px against 18 px
+    section titles; focus after adding and removing the postal address is
+    right, the added fields are empty; removing a source asks first and
+    "Abbrechen" returns the focus to "Entfernen"; a missing company address
+    reads "Anschrift fehlt. Ergänze sie unter „Unternehmen“ …". One small
+    should-fix sent back: while label and link stand side by side below the
+    full column width (window 720–760 and 880–1040 px) the link has about 195
+    px and "Original-Ausschreibung" and "Bewerbungsportal" both read
+    "https://karriere.example.o…"; recommended to stack until the section is
+    44rem wide. Open nits: "Gespeichert." only at the page top; the
+    own-address warning stays far below the address fields. No third round
+    needed; the thread hands C3 to the owner after that change.
 - Checks: none of `pnpm verify` ran; the branch changes documents only.
   `pnpm install --frozen-lockfile` and `pnpm build` ran on Node 24.21.0 for the
   preview. Model routing: Amp session, `pnpm models:check` does not apply.
