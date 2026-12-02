@@ -94,6 +94,24 @@
     medium): 007 T-01a235d7-52d8-70a1-813f-fbd1a24c5fa5, 005
     T-01a235d7-5cb9-71cc-9aed-e2a66f6062d7, 008
     T-01a235d7-6436-7430-b23f-2f6e0da68feb. 006 not started.
+- UX reviews of feature previews:
+  - 008 C1 (US5, branch `008-einstieg-einrichtung` at `3fad04c`, delivery mode
+    Full: C1 = US5, C2 = US1+US2, C3 = US3+US4), 2026-12-02: 1 blocker, 4
+    should-fix, 5 nits sent to the 008 thread. Checked on its portal in
+    Chromium at 1280 px plus its six screenshots (1280/360 px): release and
+    package from demo templates work (ZIP after about 30 s; PDF with cover
+    letter and demo CV, both dated 2 December 2026). Blocker: a lead without
+    reference number or contact person cannot be released from the demo cover
+    letter (`valid-minimal` lists five missing placeholders); recommended to
+    drop `{Referenznummer}` and the `{Ansprechpartner}` line from the demo
+    cover letter, as an owner decision on the gate page. Should-fix: gap list
+    in plain words with direct links; clearer release error; own wording when
+    an own template was removed after the release (falls back to demo); demo
+    CV note next to the ZIP download. Not checked: browsers without the PDF
+    engine, keyboard, screen readers.
+    The thread's own code review fixes (`7d35b31`: release rejected while
+    demo placeholders loaded, a flaky e2e, a contradictory package line without
+    the PDF engine) crossed with this review; they do not touch its findings.
 - Checks: none of `pnpm verify` ran; the branch changes documents only.
   `pnpm install --frozen-lockfile` and `pnpm build` ran on Node 24.21.0 for the
   preview. Model routing: Amp session, `pnpm models:check` does not apply.
