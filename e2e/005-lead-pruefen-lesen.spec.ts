@@ -424,7 +424,7 @@ test("005 review findings: missing address, heading levels, Escape (S2, S4, N4)"
   ).toBeFocused();
 });
 
-for (const width of [1280, 834, 800, 560, 360]) {
+for (const width of [1280, 960, 834, 800, 740, 560, 360]) {
   test(`005 B1/S1: every link stays on one line at ${width} px`, async ({
     page,
   }) => {
@@ -443,6 +443,15 @@ for (const width of [1280, 834, 800, 560, 360]) {
       // The whole address stays reachable.
       await expect(link).toHaveAttribute("title", /^https?:\/\//);
     }
+    // S6: until the section has its full width the label sits above the
+    // link, so the address is not cut after the host name.
+    const row = region(page, "Links")
+      .getByRole("listitem")
+      .filter({ hasText: "Bewerbungsportal" });
+    const label = await row.getByText("Bewerbungsportal").boundingBox();
+    const link = await row.getByRole("link").boundingBox();
+    const stacked = (label?.y ?? 0) + (label?.height ?? 0) <= (link?.y ?? 0);
+    expect(stacked, `stacked at ${width} px`).toBe(width < 1060);
     await expectNoHorizontalScroll(page, `links at ${width} px`);
   });
 }

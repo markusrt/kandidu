@@ -1130,7 +1130,7 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
 .link-row .confirm {
   margin-top: var(--space-3);
 }
-@container links (max-width: 38rem) {
+@container links (max-width: 43.5rem) {
   .link-list {
     grid-template-columns: minmax(0, 1fr) auto;
   }
