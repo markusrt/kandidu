@@ -56,7 +56,7 @@ before the update behave as before.
 ### C1 GATE
 
 - [x] T014 UX review by the coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08: send branch, portal URL, screenshots of release and package with demo templates at 1280 px and 360 px; fold in its blocker and should-fix findings
-- [ ] T015 [GATE] C1 checkpoint: run `pnpm verify`; start `pnpm dev --host 127.0.0.1 --port 5173 --strictPort` and confirm the URL responds; update docs/STATUS.md (checkpoint, spec IDs, commands and outcomes, URL and who can reach it, questions, next action) and the spec in the same commit; write the human gate page specs/008-einstieg-einrichtung/review/C1.md from docs/templates/gate-review.md (≤3 review steps); commit; then **STOP** and wait for an explicit human decision. Do not start later phases until docs/STATUS.md records approval.
+- [x] T015 [GATE] C1 checkpoint: run `pnpm verify`; start `pnpm dev --host 127.0.0.1 --port 5173 --strictPort` and confirm the URL responds; update docs/STATUS.md (checkpoint, spec IDs, commands and outcomes, URL and who can reach it, questions, next action) and the spec in the same commit; write the human gate page specs/008-einstieg-einrichtung/review/C1.md from docs/templates/gate-review.md (≤3 review steps); commit; then **STOP** and wait for an explicit human decision. Do not start later phases until docs/STATUS.md records approval.
 
 ---
 

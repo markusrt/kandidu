@@ -90,13 +90,33 @@
   portal <https://t-03hcc7n1333ilri5d9tiydgq3-p27317.onamp.dev/> (Amp
   sign-in, only while this orb runs). Screenshots under
   `.amp/in/artifacts/008/` (not committed).
-- Gate page: `specs/008-einstieg-einrichtung/review/C1.md`. Ship mode for
-  008 not recorded yet; asked there (001–004: `auto-merge`).
-- Worktree: branch `008-einstieg-einrichtung`, local, not pushed; rebased
-  2026-12-02 onto `origin/main` `44bf0c1` (PR #14: UX review, 006 spec,
-  docs only, no `src`/`e2e` change, so the verify result above still holds).
-- **GATE T015 (C1) awaiting the owner.** Next action: record the owner's C1
-  decision; on approval ship US5 and tell the coordinator that 006 may start.
+- Gate page: `specs/008-einstieg-einrichtung/review/C1.md`.
+- **C1 decision (owner, relayed by the coordinator thread
+  T-01a23578-c538-731b-9580-20ee32e62c08, 2026-12-02, verbatim; the omitted
+  first part concerns 005 only):** „Alle anderen gezeigten Punkte passen so
+  und können koordiniert gemerged werden. Beim mergen sollten die einzelnen
+  Threads auf mögliche Konflikte und Regressionen achten.“ The points shown,
+  each with the coordinator's recommendation "ja": accept C1 and ship with
+  `auto-merge`; keep the demo cover letter without Kennziffer and contact
+  person; a missing CV PDF or a deleted own template no longer blocks, the
+  demo takes over with a notice (changes 003); the demo CV does not count as
+  done in the setup list (C2); "Platzhalter" leaves the main navigation
+  (C3); limits accepted (old setup list until C2, empty lines in the demo
+  CV). No feedback file. GATE T015 ticked. Ship mode for 008:
+  **`auto-merge`**. Merge order set by the coordinator: 007 first, then 008
+  C1, 005 later; rebase onto `main` after 007 and check its lead list for
+  regressions.
+- Rebased after the C1 acceptance onto `origin/main` `b2c189a` (007 shipped,
+  PR #15): only `docs/STATUS.md` conflicted (007 and 008 sections both
+  kept); `de.ts` and `style.css` merged cleanly.
+- On the rebased tree: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 (unit 408,
+  e2e 163 passed / 13 skipped); 007 lead list (`valid-long-titles`) checked
+  at 1280, 800 and 360 px: no horizontal scroll, no mid-word breaks, cards
+  at 360 px.
+- Next action (state after the merge): 008 US5 is live on `main` and GitHub
+  Pages; the coordinator is told so that 006 may start. C2 (US1, US2,
+  T016–T024) continues on a new branch `008-einstieg-einrichtung-c2` from
+  the updated `main`; the ship result goes into STATUS as its first commit.
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 
