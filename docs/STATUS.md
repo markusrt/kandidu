@@ -93,8 +93,21 @@
 - Checks after the UX fixes: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 —
   unit 32 files / 409 tests, e2e 176 passed / 6 skipped. SC-001: 2861 px at
   1280 px. Preview restarted (same portal, it had stopped with the orb).
-- Next action: coordinator checks the link screenshots (800/1280 px); then
-  hand the owner the C3 gate.
+- Coordinator second round (2026-12-02): blocker fixed and confirmed on the
+  portal (320–1400 px, 200 % text). S6: at windows 720–760 and 880–1040 px the
+  side-by-side link kept only ~195 px (“https://karriere.example.o…” twice).
+  The rows now stay stacked until the section has its full width: threshold
+  43.5rem (the full section is 702 px = 43.9rem, so the suggested 44rem would
+  stack at every desktop width; 1040 px window = 686 px section). e2e checks
+  stacked below a 1060 px window at 1280/960/834/800/740/560/360 px.
+  Coordinator: gate may be handed over without another round; N3 and the
+  rest of N1 are listed as limits on the gate page.
+- C3 handoff checks: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 — lint,
+  typecheck, architecture, unit 32 files / 409 tests, build, e2e 180 passed /
+  6 skipped. Preview `kandidu-005-preview` serves this build (200).
+- Next action: owner's C3 decision on `specs/005-lead-pruefen-lesen/review/C3.md`
+  (accept + ship mode, two spec assumptions). After the merge, tell the
+  coordinator so 006 can start.
 
 ## 009-lead-liste-volle-breite (parallel feature, started 2026-12-02)
 
