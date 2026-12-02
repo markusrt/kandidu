@@ -19,7 +19,7 @@
   10.34.7 via corepack, Playwright Chromium installed.
 - Model routing: Amp session; `pnpm models:check` does not apply; no
   `[ROUTINE]` tasks.
-- Ship mode for 009: not decided yet (ask at the gate).
+- Ship mode for 009: **`auto-merge`** (owner, C3 decision below).
 - **US1 and US2 (T001–T004) implemented 2026-12-02, one commit**: US2 adds
   only tests for the bar that US1 moves (no own code), so it is no separate
   working slice; deviation from "one commit per story" recorded here.
@@ -63,8 +63,57 @@
   direct test for a very long project title or the bar wrapping at
   768–900 px (overflow is covered by the sweep). 007 e2e file rerun: 11/11
   passed.
-- Next action: fold in the coordinator's UX findings, then T006 (gate page,
-  final verify, handoff).
+- Coordinator UX review (thread T-01a23578-c538-731b-9580-20ee32e62c08,
+  2026-12-02, portal in Chromium at pixel ratio 2, 320–1600 px with reload,
+  200 % text): 0 blocker, 1 should-fix, 3 nits. Confirmed: bar on top at
+  every width (also without leads, empty filter, 90-character title, 200 %
+  text), list as wide as the content, usual names cards to 710, compact
+  720–800, table from 810 (10 px steps), other pages keep the column, step
+  links, `aria-current`, Tab order and delete confirmation.
+  - S1 (layout still switches 230–420 ms after load, so a read right after
+    loading can flake): the tests now read `data-layout` only after
+    `document.fonts.ready` and 800 ms without a change (`settledLayout`),
+    in the 009 reload checks and the sweep's reload step. 007 e2e file with
+    `--repeat-each 10` on Chromium: 109 passed, 1 failed; every 009 test and
+    both sweeps passed 10/10. The failure was the 007 test "text spacing and
+    a long unbroken company name": at 320 px after 1280 px the list stays
+    `compact` (box 288 px, table 937 px, page 633 px wider) and never
+    switches to cards, also after 800 ms. Same test on `main` `b2c189a`: 1
+    of 20 runs fails the same way; on this branch 1 of 20 and 2 of 30. A
+    rare stuck state in 007's `LeadList.tsx` (not a test race, not caused by
+    009); not changed without the owner, reported to the coordinator for the
+    backlog. CI retries once (`retries: 1`).
+  - N1 (all columns with long names from 980 px at pixel ratio 2, 1000 at
+    ratio 1): SC-002 now says 1000 px; the test checks 960 compact and 1000
+    table, not the ratio-dependent 980.
+  - N2 (brief switch on load, 007 code) and N3 (bar moves 240 px left and
+    98 px down between "Antwort" and "Leads" at 1280 px): limits and
+    decisions on the gate page; no code change.
+- Gate page `specs/009-lead-liste-volle-breite/review/C3.md` (images in
+  `review/img/`). The coordinator showed the owner the preview with
+  screenshots and three decisions with recommendations: (1) accept 009 and
+  ship with `auto-merge` (recommended: yes); (2) all columns with long names
+  from 1000 instead of 980 px (recommended: write "ab 1000 px" into the
+  spec); (3) the bar moving between "Antwort" and "Leads" (both steps side by
+  side); plus the brief switch on load as a limit ("ich würde es ins Backlog
+  nehmen").
+- **C3 decision (owner, relayed verbatim by the coordinator thread,
+  2026-12-02):** „Ja empfehlung passt.“ For 009: C3 accepted, ship mode
+  `auto-merge`, SC-002 "ab 1000 px" (spec updated), the bar's move accepted,
+  the switch on load goes to the coordinator's backlog and is not changed
+  in 009. No feedback file. GATE T006 ticked. Order: 009 ships before 005.
+- Rebased onto `origin/main` `b38faea` (008 C1, 2026-12-02): one conflict,
+  this file (009 and 008 sections both at the top; both kept, 009 first);
+  `style.css` merged without conflict (008 changed no stepper or lead list
+  rules). `KANDIDU_E2E_PORT=4191 pnpm verify` on the rebased branch: exit 0;
+  lint 12 warnings, 2 infos (= `main`), typecheck, architecture, unit
+  408/408, build, e2e 168 passed / 18 skipped (including
+  `e2e/008-demo-pdf.spec.ts`). 008 regression by hand (Playwright probe,
+  1280 px): home page, release with demo templates, package; lead step bar
+  still a left column; screenshots checked.
+- Next action (state after the merge): 009 is live on `main` and GitHub
+  Pages; the feature is complete. The ship result goes into STATUS as the
+  first commit of the next branch.
 
 ## 008-einstieg-einrichtung (parallel feature, started 2026-12-02)
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Draft
+**Status**: Accepted (C3, 2026-12-02)
 
 **Spec Language**: de-DE
 
@@ -128,8 +128,9 @@ Schritte vergleichen.
   die Liste bei jeder Fensterbreite von 720 px bis 1600 px (Schritte von 20 px,
   jeweils neu geladen) eine Tabelle; ab 820 px zeigt sie alle Spalten.
 - **SC-002**: Mit drei Leads mit langen Firmen- und Stellennamen, einer davon
-  mit Termin, ist die Liste ab 900 px eine Tabelle und zeigt ab 980 px alle
-  Spalten (heute: Karten bis 1600 px).
+  mit Termin, ist die Liste ab 900 px eine Tabelle und zeigt ab 1000 px alle
+  Spalten (heute: Karten bis 1600 px). Geändert am Gate C3 (Skizze: 980 px;
+  gemessen 1000 px bei Pixelverhältnis 1, 980 px bei Pixelverhältnis 2).
 - **SC-003**: Bei 900 px Fensterbreite ist die Liste mit drei Leads üblicher
   Namenslänge höchstens 300 px hoch (heute 772 px als Karten).
 - **SC-004**: Bei keiner geprüften Breite von 320 px bis 1600 px scrollt die
