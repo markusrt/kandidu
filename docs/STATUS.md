@@ -23,7 +23,27 @@
 - Gate questions (owner may veto spec assumptions): saving per section instead
   of one page button; a stored postal address equal to the company address
   counts as not differing, nothing is deleted.
-- Next action: implement US1 (T001–T005).
+- **US1–US5 implemented 2026-12-02** (T001–T014 ticked). Departure from "one
+  commit per story": all stories share the new `reviewEdit.tsx` /
+  `LeadSections.tsx` modules and were built and checked together, so they land
+  in one commit. Files: `src/ui/lead/reviewEdit.tsx` (optional edit context,
+  `useEditor`, `EditableSection`; read-only without provider),
+  `LeadSections.tsx`, `LeadLinks.tsx` (row per link), `ReviewStep.tsx`,
+  `sameAddress`/`hasDifferingPostalAddress` in `src/domain/letterData.ts`
+  (`letterAddress` unchanged, SC-007), prompt sentence for `postalAddress`,
+  005 block in `style.css`, `editReviewSection`/`saveReviewSection` in
+  `e2e/flows.ts`. Existing e2e (c1-lead-journey, c2-a11y, c2-backup,
+  c2-mobile, c3-feedback, design) moved to the read/edit interaction.
+- SC-001: review page 2923 px at 1280 px (baseline 6481, −55 %), 4425 px at
+  360 px (baseline 7191); asserted ≤ 3240 px in e2e.
+- Checks (Node 24.21.0): `KANDIDU_E2E_PORT=4191 pnpm verify`: lint,
+  typecheck, architecture, unit 32 files / 409 tests, build passed; e2e 158
+  passed / 6 skipped / 2 failed (design forced-colors test expected inputs on
+  the read view). Fixed by opening a section first; `design.spec.ts` rerun:
+  22 passed. New `e2e/005-lead-pruefen-lesen.spec.ts`: 5 tests × 2 projects.
+- Heading stays "Lead prüfen und bearbeiten" (research R8): naming belongs to
+  006; gate question.
+- Next action: local review (T015–T016), then C3 handoff to the coordinator.
 
 ## 009-lead-liste-volle-breite (parallel feature, started 2026-12-02)
 

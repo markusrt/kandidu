@@ -257,6 +257,12 @@ test("design: forced colors keep focus, field borders and chips visible", async 
   const { lead } = await openHomeAndLead(page);
   await page.emulateMedia({ forcedColors: "active" });
   await eachView(page, lead, async (view) => {
+    // 005: the review reads first; open a section to get its fields.
+    if (view === "lead review") {
+      await page
+        .getByRole("button", { name: "Bearbeiten: Bewerbungsweg" })
+        .click();
+    }
     const fields = await page
       .locator("input:not([type=checkbox]):not([type=file]), select, textarea")
       .evaluateAll((els) =>

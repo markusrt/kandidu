@@ -1038,3 +1038,128 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
     animation: none !important;
   }
 }
+/* 005 review sections: the lead for reading, one section editing at a time. */
+.review-section + .review-section {
+  border-top: var(--border-width) solid var(--line);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.section-head h2 {
+  font-size: var(--text-lg);
+  margin: 0;
+}
+.review-section h3 {
+  font-size: var(--text-base);
+  margin: var(--space-4) 0 var(--space-1);
+}
+.review-section > p,
+.review-section > .markdown {
+  margin-block: var(--space-3) 0;
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, 15rem) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+}
+.facts > div {
+  display: contents;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.facts .line {
+  display: block;
+}
+.link-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 0;
+}
+.link-row {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) auto;
+  grid-template-areas: "label value action";
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-1) 0;
+}
+.link-row.source {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "value action";
+}
+.link-label {
+  grid-area: label;
+  color: var(--muted);
+}
+.link-value {
+  grid-area: value;
+  overflow-wrap: anywhere;
+}
+.link-row > button {
+  grid-area: action;
+}
+.link-row.editing {
+  display: block;
+  padding-block: var(--space-2);
+}
+.section-editor {
+  margin-top: var(--space-2);
+}
+.section-editor > .field:first-child {
+  margin-top: 0;
+}
+.section-editor .field-error > p {
+  margin: 0 0 var(--space-2);
+}
+.review-section .markdown {
+  padding-block: var(--space-2);
+}
+.review-section .markdown :is(h1, h2, h3, h4) {
+  font-size: var(--text-lg);
+  margin: var(--space-3) 0 var(--space-1);
+}
+.review-section .markdown > :first-child {
+  margin-top: 0;
+}
+.review-section .markdown > :last-child {
+  margin-bottom: 0;
+}
+.postal-add {
+  justify-items: start;
+}
+.motivation > p {
+  margin: 0 0 var(--space-3);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 30rem) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .facts dd {
+    margin-bottom: var(--space-2);
+  }
+  .link-row:not(.source) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label action" "value value";
+  }
+}

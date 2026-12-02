@@ -193,3 +193,25 @@ export async function activate(page: Page, target: Locator, key = "Enter") {
   await tabTo(page, target);
   await page.keyboard.press(key);
 }
+
+// 005: the review step shows the lead for reading; one section or link row
+// at a time opens for editing and saves on its own.
+
+/** Opens a review section or link row by its name and returns its form. */
+export async function editReviewSection(
+  page: Page,
+  name: string,
+): Promise<Locator> {
+  await page
+    .getByRole("button", { name: `Bearbeiten: ${name}`, exact: true })
+    .click();
+  const form = page.getByRole("form", { name: `Bearbeiten: ${name}` });
+  await expect(form).toBeVisible();
+  return form;
+}
+
+/** Saves an open review section and waits until it is closed again. */
+export async function saveReviewSection(form: Locator): Promise<void> {
+  await form.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(form).toHaveCount(0);
+}
