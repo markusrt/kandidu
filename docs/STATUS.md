@@ -1,5 +1,68 @@
 # Current handoff
 
+## UX review 2026-12-02 and features 005–008 (specified, not planned)
+
+- Owner brief (chat 2026-12-02, shortened): a further UX review of the whole
+  app in the role of a UX designer, with the owner's own points on
+  `…/pruefen` (links, sources, postal address, Markdown), `…/leads` (cards
+  earlier, drop "Letzte Aktivität"), the lead flow (read-only view after the
+  release, "Vorbereitung" after "Paket", "Verlauf" is not a step) and
+  onboarding/setup; "betrachte alles nochmal kritisch und schreibe
+  entsprechende Features". Added mid-session: "Lebenslauf-PDF" stays "offen"
+  without saying what to do; should the setup card leave the home page when
+  done.
+- Branch: **`ux-review-2026-12`** (local, from `origin/main` `97145d4`), docs
+  only, not pushed. Amp thread T-01a23578-c538-731b-9580-20ee32e62c08.
+- Review: `docs/ux-review/2026-12-02.md` (German, addressed to the owner; 22
+  findings U01–U22 with severity and screenshots in `docs/ux-review/img/`).
+  Basis: build of `97145d4` under `pnpm preview`, synthetic data seeded through
+  the UI, 32 states captured in Chromium at 1280 px and 360 px, the lead list
+  also at 1024/900/800/700/600/520/480 px. Not checked: real phones and touch,
+  screen readers, Firefox/Safari, test persons, the own-template PDF path (code
+  read only).
+- Measured facts behind the specs: `…/pruefen` is 6250 px high at 1280 px and
+  6960 px at 360 px; the lead table breaks inside words at 520, 600, 800 and
+  900 px and the page scrolls 23 px sideways at 800 px (cards only up to
+  30rem window width, step column from 48rem); the released lead disables
+  "Vorschau anzeigen" (raw Markdown only); the stepper marks steps done by
+  position (`Stepper.tsx`, `i < index`); success notices survive route changes
+  (`state.tsx` `notice`); the home checklist uses `done: Boolean(cv)` for the
+  CV although an own CV template generates the PDF (003 FR-015); a filled
+  `application.postalAddress` replaces the company address in the letter
+  (`letterAddress`) and the prompt asks for it without "only if different".
+- Specs (spec.md and checklists/requirements.md each, spec language de-DE,
+  status Draft; no plan, tasks or delivery mode yet):
+  - `specs/005-lead-pruefen-lesen` (U01–U06, U09): read-first review page,
+    one-line links and sources, rendered Markdown, postal address only when
+    it differs, read view after the release. Checklist complete.
+  - `specs/006-lead-ablauf` (U07–U12): stepper by real state, a step after
+    "Paket", status and history outside the stepper, lead opens where work
+    continues, notices cleared on route change. One open marker.
+  - `specs/007-lead-liste-breiten` (U13, U14): cards by available width, date
+    without time, column dropped when tight. Checklist complete.
+  - `specs/008-einstieg-einrichtung` (U15–U20): introduction on the home page,
+    truthful setup checklist that leaves the home page when done, tidy
+    templates page. One open marker.
+  - U21 and U22 have no feature (backlog in the review document).
+- Assumptions made without asking (owner may veto): saving per section in 005
+  instead of one button for the page; a stored postal address equal to the
+  company address counts as not differing, nothing is deleted; "Platzhalter"
+  leaves the main navigation in 008 (address stays valid); the review document
+  lives in `docs/ux-review/` in German.
+- Questions for the owner (asked in chat 2026-12-02, unanswered):
+  1. 006 US2: does "Vorbereitung" mean a step for sending (assumed:
+     "Versenden"), a page to prepare for an interview, or both?
+  2. 008: should demo templates generate PDFs too (changes 003 FR-014/FR-015)?
+     Assumed: no.
+  3. Which feature first? Recommended order: 007, 005, 006, 008.
+- Checks: none of `pnpm verify` ran; the branch changes documents only.
+  `pnpm install --frozen-lockfile` and `pnpm build` ran on Node 24.21.0 for the
+  preview. Model routing: Amp session, `pnpm models:check` does not apply.
+  Context size not measured.
+- Next action: record the owner's answers in the specs' `## Clarifications`
+  (`/speckit-clarify` for 006 and 008), then `/speckit-plan` for the chosen
+  feature on its own branch.
+
 ## 004-template-download (parallel feature, started 2026-12-01)
 
 - Owner brief (chat 2026-12-01, verbatim): "Könntest du parallel einen
