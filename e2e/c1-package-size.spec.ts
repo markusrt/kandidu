@@ -75,6 +75,6 @@ test("C1 package size: a PDF over 20 MB is rejected with the limit named", async
   await page.getByLabel("Lebenslauf-PDF hochladen").setInputFiles(big);
   await expect(page.getByRole("alert")).toContainText("Die Datei ist zu groß.");
   await expect(
-    page.getByText("Noch kein Lebenslauf-PDF hochgeladen."),
+    page.getByText(/^Kein Lebenslauf-PDF hochgeladen/),
   ).toBeVisible();
 });

@@ -38,6 +38,24 @@ export interface FileRef {
 
 export const DOCUMENT_NAME_MAX = 120;
 
+/**
+ * Where a cover letter or CV comes from: an uploaded PDF wins, then the
+ * person's own template, then the demo template (008 FR-017, FR-018).
+ * Templates count only where this browser can generate PDFs (003 FR-020);
+ * otherwise only an upload helps ("none").
+ */
+export type DocumentSource = "upload" | "own" | "demo" | "none";
+
+export function documentSource(input: {
+  readonly uploaded: boolean;
+  readonly ownTemplate: boolean;
+  readonly canGenerate: boolean;
+}): DocumentSource {
+  if (input.uploaded) return "upload";
+  if (!input.canGenerate) return "none";
+  return input.ownTemplate ? "own" : "demo";
+}
+
 export function findCvDocument(
   documents: readonly DocumentRecord[],
 ): DocumentRecord | undefined {

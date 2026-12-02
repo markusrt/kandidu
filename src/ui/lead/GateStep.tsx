@@ -1,5 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { findCvDocument, type TemplateKind } from "../../domain/documents";
+import {
+  documentSource,
+  findCvDocument,
+  type TemplateKind,
+} from "../../domain/documents";
 import {
   clearCoverLetterPdf,
   type Lead,
@@ -13,10 +17,14 @@ import { loadPdf, readPicked } from "../files";
 import { focusOnMount, useReturnFocus } from "../focus";
 import { errorMessage, letterFormatter, useMessages } from "../i18n";
 import { pdfAvailability } from "../isolation";
-import { Link } from "../router";
+import { Link, type Route } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
 import { newId, nowIso, todayIso } from "../time";
-import { ownTemplateHashes, useTemplateDrift } from "./letterSources";
+import {
+  activeTemplateHashes,
+  useActiveTags,
+  useTemplateDrift,
+} from "./letterSources";
 
 function replaceLead(leads: readonly Lead[], next: Lead) {
   return leads.map((lead) => (lead.id === next.id ? next : lead));
@@ -51,14 +59,25 @@ export function GateStep({ lead }: { lead: Lead }) {
   const [availability] = useState(pdfAvailability);
   const canConvert = availability !== "unsupported";
   const drift = useTemplateDrift(lead);
-  // Own templates generate the documents an upload does not cover (003
-  // FR-014, FR-015); the demo templates never do.
+  // The active template (own, else demo) generates every document without
+  // an upload (003 FR-014, FR-015 as changed by 008 FR-017, FR-018).
   const ownCover = snapshot.templates.coverLetter;
   const ownCv = snapshot.templates.cv;
+  const coverSource = documentSource({
+    uploaded: Boolean(lead.coverLetterPdf),
+    ownTemplate: Boolean(ownCover),
+    canGenerate: canConvert,
+  });
+  const cvSource = documentSource({
+    uploaded: Boolean(cv),
+    ownTemplate: Boolean(ownCv),
+    canGenerate: canConvert,
+  });
+  const coverTags = useActiveTags("coverLetter");
   const project = snapshot.projects.find((p) => p.id === lead.projectId);
-  const coverGaps = ownCover
+  const coverGaps = coverTags
     ? missingValues(
-        ownCover.tags,
+        coverTags,
         buildCoverLetterData(
           snapshot.profile,
           project,
@@ -69,12 +88,23 @@ export function GateStep({ lead }: { lead: Lead }) {
       )
     : [];
   const coverTemplateReady =
-    Boolean(ownCover) && coverGaps.length === 0 && canConvert;
-  const cvFromTemplate = !cv && Boolean(ownCv) && canConvert;
+    canConvert && coverTags !== undefined && coverGaps.length === 0;
+  const cvFromTemplate = cvSource === "own" || cvSource === "demo";
   // Template copy and "Erzeugte Fassung verwenden" only where this browser
   // can actually generate; otherwise the upload is required (FR-020).
-  const coverGenerates = Boolean(ownCover) && canConvert;
-  const cvPresent = Boolean(cv) || cvFromTemplate;
+  const coverGenerates = canConvert;
+  const cvPresent = cvSource !== "none";
+  const toTemplates: Route = { name: "setup", step: "vorlagen" };
+  // The demo CV holds example text; it may be used, but not unnoticed (008 FR-019).
+  const demoCvNotice = cvSource === "demo" && (
+    <p className="warning">
+      {m.gate.demoCv} <Link to={toTemplates}>{m.gate.toTemplates}</Link>
+    </p>
+  );
+  const coverTemplateLine =
+    coverSource === "demo" ? m.gate.coverFromDemo : m.gate.coverFromTemplate;
+  const cvTemplateLine =
+    cvSource === "demo" ? m.gate.cvFromDemo : m.gate.cvFromTemplate;
   const toCoverLetter = {
     name: "lead" as const,
     projectId: lead.projectId,
@@ -154,7 +184,7 @@ export function GateStep({ lead }: { lead: Lead }) {
     if (!lead.coverLetterPdf) generated.push("coverLetter");
     if (cvFromTemplate) generated.push("cv");
     const templateHashes = await run(() =>
-      ownTemplateHashes(generated, snapshot, store),
+      activeTemplateHashes(generated, snapshot, store, m),
     );
     if (!templateHashes) return;
     let next: Lead;
@@ -207,10 +237,10 @@ export function GateStep({ lead }: { lead: Lead }) {
               )}{" "}
               {m.gate.uploadFixedDate}
             </p>
-          ) : ownCover ? (
-            <p>{m.gate.coverFromTemplate}</p>
+          ) : coverSource === "none" ? (
+            <p className="warning">{m.gate.releasedCoverNoEngine}</p>
           ) : (
-            <p className="warning">{m.gate.releasedCoverGone}</p>
+            <p>{coverTemplateLine}</p>
           )}
           {cv ? (
             <p>
@@ -218,8 +248,9 @@ export function GateStep({ lead }: { lead: Lead }) {
               {m.gate.uploadFixedDate}
             </p>
           ) : (
-            ownCv && <p>{m.gate.cvFromTemplate}</p>
+            cvFromTemplate && <p>{cvTemplateLine}</p>
           )}
+          {demoCvNotice}
           {drift.length > 0 && (
             <p className="warning">
               {m.gate.templateChanged(drift.map((k) => m.templates.kinds[k]))}
@@ -292,9 +323,9 @@ export function GateStep({ lead }: { lead: Lead }) {
                   m.format.pages(lead.coverLetterPdf.pageCount),
                   m.format.bytes(lead.coverLetterPdf.size),
                 )}
-                {ownCover && <> {m.gate.uploadWins}</>}
+                {coverGenerates && <> {m.gate.uploadWins}</>}
               </p>
-              {ownCover &&
+              {coverGenerates &&
                 (askClear ? (
                   <div className="confirm" role="alert">
                     <p>{m.gate.clearPrompt}</p>
@@ -334,15 +365,17 @@ export function GateStep({ lead }: { lead: Lead }) {
                   </div>
                 ))}
             </>
-          ) : coverTemplateReady ? (
-            <p>{m.gate.coverFromTemplate}</p>
-          ) : !ownCover ? (
-            <p>{m.gate.coverMissing}</p>
           ) : !canConvert ? (
             <p className="warning">{m.gate.coverNoEngine}</p>
+          ) : coverTags === undefined || coverTemplateReady ? (
+            <p>{coverTemplateLine}</p>
           ) : (
             <div className="warning">
-              <p>{m.gate.coverTemplateGaps}</p>
+              <p>
+                {coverSource === "demo"
+                  ? m.gate.coverDemoGaps
+                  : m.gate.coverTemplateGaps}
+              </p>
               <ul className="tag-list">
                 {coverGaps.map((name) => (
                   <li key={name}>
@@ -370,18 +403,19 @@ export function GateStep({ lead }: { lead: Lead }) {
         {cv ? (
           <p>
             {m.gate.cvPresent(cv.fileName, m.format.pages(cv.pageCount))}
-            {ownCv && canConvert && <> {m.gate.uploadWins}</>}
+            {canConvert && <> {m.gate.uploadWins}</>}
           </p>
         ) : cvFromTemplate ? (
-          <p>{m.gate.cvFromTemplate}</p>
+          <p>{cvTemplateLine}</p>
         ) : (
           <p className="warning">
-            {ownCv ? m.gate.cvNoEngine : m.gate.cvMissing}{" "}
+            {m.gate.cvNoEngine}{" "}
             <Link to={{ name: "setup", step: "lebenslauf" }}>
               {m.gate.toCv}
             </Link>
           </p>
         )}
+        {demoCvNotice}
         <div className="check-field">
           <input
             id={checkId}

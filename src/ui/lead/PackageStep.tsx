@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { findCvDocument } from "../../domain/documents";
+import { documentSource, findCvDocument } from "../../domain/documents";
 import { datedName, withExtension } from "../../domain/fileNames";
 import type { Lead, PackageDef, PackageItem } from "../../domain/lead";
 import {
@@ -83,11 +83,16 @@ export function PackageStep({ lead }: { lead: Lead }) {
     coverLetter: Boolean(lead.coverLetterPdf),
     cv: Boolean(cv),
   };
-  // An uploaded PDF wins; otherwise the person's own template (never the
-  // demo) generates the document for this package (003 FR-017, FR-018).
-  const fromTemplate = LETTER_KINDS.filter(
-    (kind) => !uploaded[kind] && snapshot.templates[kind],
-  );
+  // An uploaded PDF wins; otherwise the active template (own, else demo)
+  // generates the document for this package (003 FR-017, 008 FR-017,
+  // FR-018). Whether this browser can generate is checked below (FR-020).
+  const source = (kind: LetterKind) =>
+    documentSource({
+      uploaded: uploaded[kind],
+      ownTemplate: Boolean(snapshot.templates[kind]),
+      canGenerate: true,
+    });
+  const fromTemplate = LETTER_KINDS.filter((kind) => !uploaded[kind]);
   const evidenceIds = snapshot.documents
     .filter((d) => d.role === "evidence")
     .sort((a, b) => a.name.localeCompare(b.name, "de"))
@@ -310,11 +315,9 @@ export function PackageStep({ lead }: { lead: Lead }) {
     items.some((item) => item.kind === kind),
   );
   const toGenerate = fromTemplate.filter((kind) => usedKinds.includes(kind));
+  const fromOwn = toGenerate.filter((kind) => source(kind) === "own");
+  const fromDemo = toGenerate.filter((kind) => source(kind) === "demo");
   const fixed = usedKinds.filter((kind) => uploaded[kind]);
-  // Neither an upload nor an own template, e.g. the template was deleted.
-  const unavailable = usedKinds.filter(
-    (kind) => !uploaded[kind] && !snapshot.templates[kind],
-  );
   const engineBlocked = toGenerate.length > 0 && availability !== "ready";
   const kindNames = (kinds: readonly LetterKind[]) =>
     kinds.map((kind) => m.templates.kinds[kind]);
@@ -329,24 +332,17 @@ export function PackageStep({ lead }: { lead: Lead }) {
     <>
       <h1>{m.package.heading}</h1>
       <p>{m.package.intro}</p>
-      {unavailable.includes("cv") && (
-        <p className="warning">
-          {m.package.cvMissing}{" "}
-          <Link to={{ name: "setup", step: "lebenslauf" }}>
-            {m.package.toCv}
-          </Link>
-        </p>
+      {fromOwn.length > 0 && <p>{m.package.generated(kindNames(fromOwn))}</p>}
+      {fromDemo.length > 0 && (
+        <p>{m.package.generatedDemo(kindNames(fromDemo))}</p>
       )}
-      {unavailable.includes("coverLetter") && (
+      {fromDemo.includes("cv") && (
         <p className="warning">
-          {m.package.coverMissing}{" "}
+          {m.gate.demoCv}{" "}
           <Link to={{ name: "setup", step: "vorlagen" }}>
-            {m.package.toTemplates}
+            {m.gate.toTemplates}
           </Link>
         </p>
-      )}
-      {toGenerate.length > 0 && (
-        <p>{m.package.generated(kindNames(toGenerate))}</p>
       )}
       {fixed.length > 0 && <p>{m.package.fixedDate(kindNames(fixed))}</p>}
       {drift.length > 0 && (
@@ -436,13 +432,7 @@ export function PackageStep({ lead }: { lead: Lead }) {
       <div className="actions">
         <button
           type="button"
-          disabled={
-            busy ||
-            running ||
-            unavailable.length > 0 ||
-            engineBlocked ||
-            documentMissing
-          }
+          disabled={busy || running || engineBlocked || documentMissing}
           onClick={() => void build()}
         >
           {running

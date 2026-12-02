@@ -136,7 +136,7 @@ test("C3 lifecycle: undo steps back, marks entries and drops the cover letter PD
 
   await gotoLeadStep(page, "Freigabe");
   await expect(
-    page.getByText("Noch kein Anschreiben-PDF hochgeladen."),
+    page.getByText(/^Anschreiben: wird beim Paket aus der Demo-Vorlage/),
   ).toBeVisible();
 });
 

@@ -263,7 +263,8 @@ test("C1 CV download: empty required data needs an explicit download anyway", as
   expect(download.name).toMatch(/_Lebenslauf\.docx$/);
 });
 
-test("C1 gate: missing CV PDF blocks release and links to the CV step", async ({
+// 008 FR-017: without a CV PDF the demo CV is used and marked as example text.
+test("C1 gate: without a CV PDF the release uses the demo CV and links to the templates", async ({
   page,
 }) => {
   await createProjectWithLeads(page, "valid-plain");
@@ -276,14 +277,17 @@ test("C1 gate: missing CV PDF blocks release and links to the CV step", async ({
     "Anschreiben-PDF gespeichert.",
   );
   await page.getByLabel(GATE_CONFIRM).check();
+  await expect(
+    page.getByText(/^Lebenslauf: wird beim Paket aus der Demo-Vorlage/),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/^Der Demo-Lebenslauf enthält Beispieltext/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Zu den Vorlagen" }),
+  ).toHaveAttribute("href", "#/einrichtung/vorlagen");
   await page.getByRole("button", { name: "Lead freigeben" }).click();
-  await expect(page.getByText("Status: Review (Entwurf)")).toBeVisible();
-  await expect(
-    page.getByText("Es fehlt noch das Lebenslauf-PDF."),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Lebenslauf-PDF hochladen" }),
-  ).toBeVisible();
+  await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
 });
 
 test("C1 keyboard: profile save and prompt copy without a mouse", async ({
