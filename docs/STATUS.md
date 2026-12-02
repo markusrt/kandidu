@@ -105,9 +105,31 @@
 - C3 handoff checks: `KANDIDU_E2E_PORT=4191 pnpm verify` exit 0 — lint,
   typecheck, architecture, unit 32 files / 409 tests, build, e2e 180 passed /
   6 skipped. Preview `kandidu-005-preview` serves this build (200).
-- Next action: owner's C3 decision on `specs/005-lead-pruefen-lesen/review/C3.md`
-  (accept + ship mode, two spec assumptions). After the merge, tell the
-  coordinator so 006 can start.
+- Rebased on `origin/main` 44bf0c1 (UX review docs, 006 spec); STATUS
+  conflict resolved with main's section kept below this one. `pnpm verify`
+  exit 0 (unit 409, e2e 180 passed / 6 skipped).
+- **C3 feedback (owner, relayed verbatim by the coordinator, 2026-12-02;
+  file `specs/005-lead-pruefen-lesen/feedback/C3.md`):** „Nur eine Anmerkung
+  zu "005 Prüfen zum Lesen" Wäre es nicht besser diese Links direkt als Links
+  unter dem jeweiligem Label anzuzeigen und nicht das Label neben dem
+  Plaintext http-Link (siehe Screenshot) Zum bearbeiten von Links (bei Links
+  und bei Quellen) fände ich ein "Stift-Icon" direkt am Link passender und
+  weniger Textlastig als zig "Bearbeiten" Links. Alle anderen gezeigten
+  Punkte passen so und können koordiniert gemerged werden. Beim mergen
+  sollten die einzelnen Threads auf mögliche Konflikte und Regressionen
+  achten.“
+- Decided (coordinator's reading of it): saving per section and per link row
+  stays; a postal address equal to the company address counts as not
+  differing; ship mode **`auto-merge`**. C3 **not accepted yet**: two changes
+  (handoff step 8, "with changes"). Triage: item 1 "links under their label"
+  → behavior other than specified, spec FR-002/US1 changed (coordinator's
+  reading, not yet confirmed by the owner: the fixed link's label is the
+  link, no raw address beside it); item 2 "pencil icon" → spec FR-003/US1
+  changed, section "Bearbeiten" buttons stay; item 3 "merge with care" → rebase
+  on the then current `origin/main` before shipping, watch `de.ts`,
+  `style.css`, `e2e/flows.ts`, STATUS, lead list and release.
+- Next action: change spec, analyze, implement, `pnpm verify`, coordinator UX
+  review, back to the owner's gate.
 
 ## 009-lead-liste-volle-breite (parallel feature, started 2026-12-02)
 
