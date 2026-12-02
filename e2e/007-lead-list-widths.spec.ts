@@ -92,6 +92,48 @@ async function measure(page: Page) {
   });
 }
 
+/** Gives the lead of `company` an on-site interview and reloads (UX review
+ * S1). Written to IndexedDB like a status change, far in the future so it
+ * stays the next appointment. */
+async function addInterview(page: Page, company: string) {
+  await page.evaluate(
+    (name) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open("kandidu:data");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction("leads", "readwrite");
+          const store = tx.objectStore("leads");
+          const all = store.getAll();
+          all.onsuccess = () => {
+            const lead = all.result.find((l) => l.company.name === name);
+            lead.status = "interview";
+            lead.history.push({
+              id: "interview-007",
+              status: "interview",
+              at: new Date().toISOString(),
+              interview: {
+                dateTime: "2099-01-14T10:30",
+                mode: "onsite",
+                location: "Musterstadt",
+              },
+            });
+            store.put(lead);
+          };
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    company,
+  );
+  await page.reload();
+  await expect(page.locator(".lead-list")).toBeVisible();
+}
+
 async function setWidth(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
   // ResizeObserver callbacks run after the next layout.
@@ -109,51 +151,72 @@ test.describe("007 lead list widths", () => {
     "window widths are swept on desktop Chromium",
   );
 
-  test("no word split, no side scroll and readable selects from 320 to 1600 px", async ({
-    page,
-  }) => {
-    await createProjectWithLeads(page, "valid-three-leads");
-    await page.evaluate(() => document.fonts.ready);
-    const failures: string[] = [];
-    const seen = new Map<number, string[]>();
-    // Up, then down again: the choice must not depend on the direction.
-    const widths: number[] = [];
-    for (let w = 320; w <= 1600; w += 20) widths.push(w);
-    for (let w = 1580; w >= 320; w -= 20) widths.push(w);
-    for (const width of widths) {
-      await setWidth(page, width);
-      seen.set(width, [...(seen.get(width) ?? []), (await layout(page)) ?? ""]);
-      const { split, clipped, overflow } = await measure(page);
-      if (split.length) failures.push(`${width}: split ${split.join(", ")}`);
-      if (overflow > 0) failures.push(`${width}: page ${overflow} px wider`);
-      if (clipped.length) failures.push(`${width}: clipped ${clipped}`);
-    }
-    expect(failures, "SC-001, SC-002, FR-008").toEqual([]);
-    // All three layouts occur. A wider layout returns only with some room to
-    // spare (no flip-flop with a page scrollbar), so on the way up a width
-    // next to a boundary may still show the narrower one, never more.
-    const all = [...seen.values()].flat();
-    expect([...new Set(all)].sort()).toEqual(["cards", "compact", "table"]);
-    const order = ["table", "compact", "cards"];
-    const differ = [...seen].filter(([, l]) => new Set(l).size > 1);
-    for (const [width, [up, down]] of differ) {
+  for (const [fixture, company, layouts] of [
+    ["valid-three-leads", "Muster AG", ["cards", "compact", "table"]],
+    // German job titles of 25-34 letters and a long company (review S2).
+    [
+      "valid-long-titles",
+      "Stadtwerke Musterstadt Verkehrs- und Versorgungsgesellschaft mbH",
+      // Its table needs more than the 752 px content column (review N2).
+      ["cards"],
+    ],
+  ] as const) {
+    test(`no word split, no side scroll and readable selects from 320 to 1600 px (${fixture})`, async ({
+      page,
+    }) => {
+      await createProjectWithLeads(page, fixture);
+      await addInterview(page, company);
+      await page.evaluate(() => document.fonts.ready);
+      const failures: string[] = [];
+      const seen = new Map<number, string[]>();
+      // Up, then down again: the choice must not depend on the direction.
+      const widths: number[] = [];
+      for (let w = 320; w <= 1600; w += 20) widths.push(w);
+      for (let w = 1580; w >= 320; w -= 20) widths.push(w);
+      for (const width of widths) {
+        await setWidth(page, width);
+        seen.set(width, [
+          ...(seen.get(width) ?? []),
+          (await layout(page)) ?? "",
+        ]);
+        const { split, clipped, overflow } = await measure(page);
+        if (split.length) failures.push(`${width}: split ${split.join(", ")}`);
+        if (overflow > 0) failures.push(`${width}: page ${overflow} px wider`);
+        if (clipped.length) failures.push(`${width}: clipped ${clipped}`);
+      }
+      expect(failures, "SC-001, SC-002, FR-008").toEqual([]);
+      // A wider layout returns only with a classic scrollbar's width to spare
+      // (no flip-flop), so on the way up a width next to a boundary may still
+      // show the narrower one, never more.
+      const all = [...seen.values()].flat();
+      expect([...new Set(all)].sort()).toEqual(layouts);
+      const order = ["table", "compact", "cards"];
+      const differ = [...seen].filter(([, l]) => new Set(l).size > 1);
+      for (const [width, [up, down]] of differ) {
+        expect(
+          order.indexOf(up ?? "") - order.indexOf(down ?? ""),
+          `${width} px: ${up} up, ${down} down`,
+        ).toBe(1);
+      }
+      // The margin (a scrollbar, < 20 px) spans at most two 20 px steps.
+      const runs: number[][] = [];
+      for (const [width] of differ.sort(([a], [b]) => a - b)) {
+        const last = runs.at(-1);
+        if (last && width - (last.at(-1) ?? 0) === 20) last.push(width);
+        else runs.push([width]);
+      }
       expect(
-        order.indexOf(up ?? "") - order.indexOf(down ?? ""),
-        `${width} px: ${up} up, ${down} down`,
-      ).toBe(1);
-    }
-    // The margin (24 px) spans at most two 20 px steps per boundary.
-    const runs: number[][] = [];
-    for (const [width] of differ.sort(([a], [b]) => a - b)) {
-      const last = runs.at(-1);
-      if (last && width - (last.at(-1) ?? 0) === 20) last.push(width);
-      else runs.push([width]);
-    }
-    expect(
-      runs.filter((run) => run.length > 2),
-      "widths that differ by direction",
-    ).toEqual([]);
-  });
+        runs.filter((run) => run.length > 2),
+        "widths that differ by direction",
+      ).toEqual([]);
+      // A reload at such a width always shows the narrower layout (N1).
+      for (const [width, [, down]] of differ) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.reload();
+        await expectLayout(page, down ?? "");
+      }
+    });
+  }
 
   test("beside the step column at 800 and 900 px the list is no wrapping table (U13)", async ({
     page,
@@ -213,6 +276,24 @@ test.describe("007 lead list widths", () => {
       hasText: /^\d{2}\.\d{2}\.\d{4}$/,
     });
     await expect(activity).toHaveCount(3);
+    // The appointment is short and on one line in tables, long in cards
+    // (FR-005, review S1).
+    await addInterview(page, "Muster AG");
+    const next = table.locator('td[data-label="Nächster Termin"]').filter({
+      hasText: "2099",
+    });
+    await expect(next).toHaveText("14.01.2099, 10:30");
+    expect(
+      await next.evaluate((cell) => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        return new Set(Array.from(range.getClientRects(), (r) => r.top)).size;
+      }),
+    ).toBe(1);
+    await setWidth(page, 480);
+    await expectLayout(page, "cards");
+    await expect(next).toHaveText("14. Januar 2099 um 10:30");
+    await setWidth(page, 1280);
     // The date stands on one line (FR-005).
     const lines = await activity.first().evaluate((cell) => {
       const range = document.createRange();
@@ -223,7 +304,8 @@ test.describe("007 lead list widths", () => {
     const order = await table.getByRole("link").allTextContents();
     await expectNoViolations(page, "table");
 
-    await setWidth(page, 640);
+    // With the appointment, the compact table needs about 662 px.
+    await setWidth(page, 760);
     await expectLayout(page, "compact");
     await expect(table.getByRole("columnheader")).toHaveText(
       COLUMNS.filter((c) => c !== "Letzte Aktivität"),

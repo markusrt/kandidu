@@ -27,8 +27,20 @@ import { localNow } from "../time";
 const LAYOUTS = ["table", "compact", "cards"] as const;
 type Layout = (typeof LAYOUTS)[number];
 type ElementRef = RefObject<HTMLElement | null>;
-/** Pixels beyond the needed width before a wider layout returns. */
-const RETURN_SLACK = 24;
+
+/** Width of a classic page scrollbar (0 where scrollbars overlay). */
+let scrollbar: number | undefined;
+function scrollbarWidth(): number {
+  if (scrollbar === undefined) {
+    const probe = document.createElement("div");
+    probe.style.cssText =
+      "position:absolute;visibility:hidden;overflow:scroll;width:100px";
+    document.body.append(probe);
+    scrollbar = probe.offsetWidth - probe.clientWidth;
+    probe.remove();
+  }
+  return scrollbar;
+}
 
 function useFittingLayout(
   box: ElementRef,
@@ -97,14 +109,14 @@ function choose(
     if (width > room + 0.5) needed.set(current, width);
     else needed.delete(current);
   }
-  // A wider layout comes back only with some room to spare, so a page
-  // scrollbar that appears or goes with the layout cannot make it flip.
+  // A wider layout comes back only with a page scrollbar's width to spare,
+  // so a scrollbar that appears or goes with the layout cannot make it flip.
   const rank = LAYOUTS.indexOf(current);
+  const slack = scrollbarWidth();
   return (
     LAYOUTS.find(
       (l, i) =>
-        l === "cards" ||
-        (needed.get(l) ?? 0) + (i < rank ? RETURN_SLACK : 0) <= room,
+        l === "cards" || (needed.get(l) ?? 0) + (i < rank ? slack : 0) <= room,
     ) ?? "cards"
   );
 }
@@ -244,8 +256,12 @@ export function LeadList({ project }: { project: Project }) {
                           </span>
                         </td>
                         <td data-label={columns.next}>
+                          {/* Tables show the short form on one line (007
+                              FR-005); cards keep the long form. */}
                           {next
-                            ? m.format.dateTime(next.dateTime)
+                            ? layout === "cards"
+                              ? m.format.dateTime(next.dateTime)
+                              : m.leads.nextShort(next.dateTime)
                             : m.leads.none}
                         </td>
                         <td data-label={columns.activity}>
