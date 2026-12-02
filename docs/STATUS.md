@@ -1,6 +1,6 @@
 # Current handoff
 
-## UX review 2026-12-02 and features 005–008 (specified, not planned)
+## UX review 2026-12-02 and features 005–008 (specified; coordination)
 
 - Owner brief (chat 2026-12-02, shortened): a further UX review of the whole
   app in the role of a UX designer, with the owner's own points on
@@ -31,37 +31,76 @@
   `application.postalAddress` replaces the company address in the letter
   (`letterAddress`) and the prompt asks for it without "only if different".
 - Specs (spec.md and checklists/requirements.md each, spec language de-DE,
-  status Draft; no plan, tasks or delivery mode yet):
+  status Draft; plan, tasks and delivery mode come from the feature threads):
   - `specs/005-lead-pruefen-lesen` (U01–U06, U09): read-first review page,
     one-line links and sources, rendered Markdown, postal address only when
     it differs, read view after the release. Checklist complete.
-  - `specs/006-lead-ablauf` (U07–U12): stepper by real state, a step after
-    "Paket", status and history outside the stepper, lead opens where work
-    continues, notices cleared on route change. One open marker.
+  - `specs/006-lead-ablauf` (U07–U12): stepper by real state, interview
+    preparation after "Paket", status and history outside the stepper, lead
+    opens where work continues, notices cleared on route change, marking as
+    sent in the package step. Checklist complete.
   - `specs/007-lead-liste-breiten` (U13, U14): cards by available width, date
     without time, column dropped when tight. Checklist complete.
   - `specs/008-einstieg-einrichtung` (U15–U20): introduction on the home page,
     truthful setup checklist that leaves the home page when done, tidy
-    templates page. One open marker.
+    templates page, first run with the demo templates. Checklist complete.
   - U21 and U22 have no feature (backlog in the review document).
 - Assumptions made without asking (owner may veto): saving per section in 005
   instead of one button for the page; a stored postal address equal to the
   company address counts as not differing, nothing is deleted; "Platzhalter"
   leaves the main navigation in 008 (address stays valid); the review document
   lives in `docs/ux-review/` in German.
-- Questions for the owner (asked in chat 2026-12-02, unanswered):
-  1. 006 US2: does "Vorbereitung" mean a step for sending (assumed:
-     "Versenden"), a page to prepare for an interview, or both?
-  2. 008: should demo templates generate PDFs too (changes 003 FR-014/FR-015)?
-     Assumed: no.
-  3. Which feature first? Recommended order: 007, 005, 006, 008.
+- **Owner answers (chat 2026-12-02, verbatim):** "Q1: Ich meinte
+  \"Vorbereitung für ein Vorstellungespräch\". D.h. die wesentlichen Infos zum
+  Unternehmen aus der \"Prüfen\" phase, Adresse für das Gespräch, ggf. eigene
+  Notizen. Q2: Ja. Q3: Empfohlene Reihenfolge aber gerne in mehren Amp-Threads
+  wenn möglich. Für die Threads würde ich dann aber das Model OPUS 5.5 Medium
+  nehmen, alternativ auch mit subagenten. Dieser Thread bleibt Koordinator und
+  UX-Reviewer". Recorded in `## Clarifications` of 006 and 008; no marker
+  remains in any of the four specs.
+  - Q1 → 006 US2 is now "Vorbereitung auf das Vorstellungsgespräch" (company
+    essentials from the review step, next appointment with place or link, own
+    notes; FR-004–FR-006, FR-017). The assumed step "Versenden" is gone;
+    where the application goes and "Als versendet markieren" moved into the
+    package step as US6 (a review proposal, not an owner request). New stored
+    data: one optional note per lead.
+  - Q2 → 008 US5: demo templates generate PDFs at release and in the package
+    (FR-017–FR-020, changes 003 FR-014/FR-015/FR-017). Design call for the
+    owner to veto: the demo CV carries example text, so it does not count as
+    done in the setup checklist and release/package warn about it.
+  - Q3 → parallel Amp threads on `anthropic/claude-opus-5-5`, effort medium;
+    this thread coordinates and reviews UX.
+- Coordination (this thread is the coordinator):
+  - Each feature thread works on its own branch from `origin/main` and takes
+    only its own `specs/NNN-*` directory from this thread's changes
+    (`amp.download_thread_changes`); that directory then ships with the
+    feature. Nothing of this branch is pushed.
+  - This branch keeps `docs/ux-review/`, this section and
+    `specs/006-lead-ablauf/`. Before it ships, drop the spec directories that
+    already reached `main` through a feature branch.
+  - 007, 005 and 008 run in parallel: 007 owns the lead list
+    (`LeadList.tsx`, `.lead-table` styles); 005 owns the review step
+    (`ReviewStep.tsx`, `LeadLinks.tsx`, `leadForm.ts`, the prompt sentence
+    on the postal address); 008 owns home, setup, navigation, the prompt-step
+    hint and the demo-PDF path through `GateStep.tsx`, `PackageStep.tsx`,
+    `CvStep.tsx` and the gate domain. Shared files (`de.ts`, `style.css`,
+    `e2e/flows.ts`, this file) are edited in the feature's own sections;
+    whoever ships second rebases.
+  - 006 starts after 005 is on `main` (it reuses the read view) and after
+    008's demo-PDF story, because both touch `PackageStep.tsx`.
+  - Before each gate handoff the feature thread asks this thread for a UX
+    review of the running preview.
+  - Threads started 2026-12-02 (orb, `anthropic/claude-opus-5-5`, effort
+    medium): 007 T-01a235d7-52d8-70a1-813f-fbd1a24c5fa5, 005
+    T-01a235d7-5cb9-71cc-9aed-e2a66f6062d7, 008
+    T-01a235d7-6436-7430-b23f-2f6e0da68feb. 006 not started.
 - Checks: none of `pnpm verify` ran; the branch changes documents only.
   `pnpm install --frozen-lockfile` and `pnpm build` ran on Node 24.21.0 for the
   preview. Model routing: Amp session, `pnpm models:check` does not apply.
   Context size not measured.
-- Next action: record the owner's answers in the specs' `## Clarifications`
-  (`/speckit-clarify` for 006 and 008), then `/speckit-plan` for the chosen
-  feature on its own branch.
+- Next action: UX-review the previews the feature threads send; start the
+  006 thread once 005 and 008 US5 are on `main`; ask the owner whether this
+  branch (review document) ships to `main`.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 

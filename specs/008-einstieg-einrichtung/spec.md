@@ -25,8 +25,15 @@ vollständig.“ stehen. Die Seite „Vorlagen“ bietet bis zu vier gleich gewi
 Schaltflächen je Dokument ohne erkennbare Reihenfolge.
 
 Dieses Feature erklärt Kandidu beim ersten Besuch, macht die Einrichtungsliste
-wahr und handlungsleitend und räumt die Einrichtungsseiten auf. Was Kandidu
-kann, bleibt gleich.
+wahr und handlungsleitend und räumt die Einrichtungsseiten auf. Neu ist, dass
+Kandidu PDFs auch aus den Demo-Vorlagen erzeugt, damit ein erster Durchlauf
+ohne Word oder LibreOffice gelingt.
+
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: Sollen auch Demo-Vorlagen PDFs erzeugen, damit ein erster Durchlauf ohne Word oder LibreOffice möglich ist? → A: Ja (Owner, Chat 2026-12-02: „Q2: Ja“). Das ändert 003 FR-014, FR-015 und FR-017: Wo dort eine eigene Vorlage verlangt ist, genügt die aktive Vorlage, also auch die Demo-Vorlage (US5).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -82,12 +89,13 @@ Lebenslauf-PDF.
    kann, **When** die Person die Liste ansieht, **Then** gilt der Lebenslauf
    als erledigt, auch ohne hochgeladenes PDF.
 3. **Given** nur die Demo-Vorlage für den Lebenslauf und kein hochgeladenes
-   PDF, **When** die Person den Punkt liest, **Then** nennt er beide Wege:
-   eigene Vorlage hochladen (Kandidu erzeugt das PDF) oder fertiges PDF
-   hochladen.
-4. **Given** nur Demo-Vorlagen, **When** die Person die Liste ansieht, **Then**
-   gilt „Vorlagen“ nicht als erledigt, sondern als „Demo aktiv, eigene Vorlage
-   empfohlen“, und blockiert nichts.
+   PDF, **When** die Person den Punkt liest, **Then** gilt der Lebenslauf nicht
+   als erledigt: Der Punkt sagt, dass der Demo-Lebenslauf Beispieltext enthält
+   und nur zum Ausprobieren reicht, und nennt beide Wege: eigene Vorlage
+   hochladen (Kandidu erzeugt das PDF) oder fertiges PDF hochladen.
+4. **Given** nur die Demo-Vorlage für das Anschreiben, **When** die Person die
+   Liste ansieht, **Then** steht dort „Demo-Vorlage aktiv, eigene Vorlage
+   empfohlen“; der Punkt blockiert nichts.
 5. **Given** alle nötigen Punkte sind erledigt, **When** die Person die
    Startseite öffnet, **Then** erscheint die Einrichtung dort nicht mehr; sie
    bleibt über die Navigation erreichbar.
@@ -154,10 +162,54 @@ hervorgehobenen Schaltfläche durchlaufen.
    kopiert hat, **Then** steht dort in einem Satz, was sie jetzt im
    Sprachmodell tut und was sie zurückbringt.
 
+---
+
+### User Story 5 - Erster Durchlauf nur mit den Demo-Vorlagen (Priority: P1)
+
+Eine neue Person füllt die persönlichen Daten aus und kommt ohne Word oder
+LibreOffice bis zum Paket: Kandidu erzeugt Anschreiben und Lebenslauf als PDF
+auch aus den Demo-Vorlagen.
+
+**Why this priority**: Entscheidung des Owners (Clarification 2026-12-02).
+Heute braucht die Freigabe eine eigene Vorlage oder ein selbst erstelltes PDF;
+das ist die größte Hürde vor dem ersten Ergebnis und macht die Einführung (US1)
+und die Einrichtungsliste (US2) komplizierter.
+
+**Independent Test**: Kandidu ohne Daten in einem Desktop-Browser öffnen;
+persönliche Daten ausfüllen; ein Projekt mit einem Lead anlegen; ohne Upload
+freigeben; Paket herunterladen. Das Paket-PDF enthält Anschreiben und
+Lebenslauf aus den Demo-Vorlagen mit dem Datum des Tages.
+
+**Acceptance Scenarios**:
+
+1. **Given** nur Demo-Vorlagen, ausgefüllte persönliche Daten und ein Browser,
+   der PDFs erzeugen kann, **When** die Person einen Lead freigeben will,
+   **Then** geht das ohne hochgeladenes PDF, sobald alle Platzhalter des
+   Demo-Anschreibens gefüllt sind und sie die Freigabe bestätigt.
+2. **Given** ein so freigegebener Lead, **When** die Person das Paket
+   herunterlädt, **Then** enthält es Anschreiben und Lebenslauf aus den
+   Demo-Vorlagen mit dem Datum des Tages.
+3. **Given** der Lebenslauf käme aus der Demo-Vorlage, **When** die Person
+   Freigabe oder Paket ansieht, **Then** steht dort deutlich, dass der
+   Demo-Lebenslauf Beispieltext enthält und vor einer echten Bewerbung ersetzt
+   werden muss, mit einem Link zu den Vorlagen.
+4. **Given** ein hochgeladenes PDF oder eine eigene Vorlage für ein Dokument,
+   **When** Kandidu das Paket erzeugt, **Then** gilt die Reihenfolge:
+   hochgeladenes PDF vor eigener Vorlage vor Demo-Vorlage.
+5. **Given** ein Browser, der keine PDFs erzeugen kann, **When** die Person
+   freigeben will, **Then** braucht sie wie bisher hochgeladene PDFs, und die
+   Seite sagt das.
+6. **Given** ein Lead, der vor dem Update freigegeben wurde, **When** die
+   Person ihn öffnet, **Then** verhalten sich Freigabe und Paket wie vorher.
+
 ### Edge Cases
 
 - Browser, der keine PDFs erzeugen kann (z. B. Handy): Der Lebenslauf gilt nur
   mit hochgeladenem PDF als erledigt; der Punkt sagt warum.
+- Demo-Vorlagen und unvollständige persönliche Daten: Fehlende Pflichtangaben
+  verhindern die Freigabe wie bei einer eigenen Vorlage und werden genannt.
+- Mit Demo-Vorlage freigegeben, danach eigene Vorlage hochgeladen: Das Paket
+  verwendet die eigene Vorlage und weist auf den Wechsel hin.
 - Sicherung aus einer älteren Version importiert: Die Liste zeigt den Stand
   nach denselben Regeln, ohne Umstellung von Daten.
 - Alle Daten zurückgesetzt: Die Einführung erscheint wieder.
@@ -184,9 +236,11 @@ hervorgehobenen Schaltfläche durchlaufen.
 - **FR-005** (US2): Der Lebenslauf MUST als erledigt gelten, wenn ein
   Lebenslauf-PDF hochgeladen ist oder eine eigene Lebenslauf-Vorlage aktiv ist
   und dieser Browser PDFs erzeugen kann (003 FR-015).
-- **FR-006** (US2): „Vorlagen“ MUST zwischen „Demo aktiv“ und „eigene Vorlage
-  aktiv“ unterscheiden; Demo-Vorlagen gelten als Empfehlung offen, nicht als
-  Hindernis.
+- **FR-006** (US2): Die Einrichtungsliste MUST je Dokument (Lebenslauf,
+  Anschreiben) sagen, woraus es entsteht: hochgeladenes PDF, eigene Vorlage
+  oder Demo-Vorlage. Die Demo-Vorlage des Anschreibens gilt als Empfehlung
+  offen, nicht als Hindernis; der Demo-Lebenslauf gilt wegen seines
+  Beispieltexts nicht als erledigt.
 - **FR-007** (US2): Sind alle nötigen Punkte erledigt, MUST die Einrichtung von
   der Startseite verschwinden und wieder erscheinen, sobald ein nötiger Punkt
   offen ist.
@@ -213,6 +267,19 @@ hervorgehobenen Schaltfläche durchlaufen.
 - **FR-016**: Neue und geänderte Seiten MUST per Tastatur bedienbar sein, bei
   360 px ohne seitliches Scrollen auskommen und ihren Stand nicht nur durch
   Farbe zeigen.
+- **FR-017** (US5, ändert 003 FR-014, FR-015, FR-017): Bei der Freigabe und im
+  Paket MUST die aktive Vorlage genügen, wo 003 eine eigene Vorlage verlangt;
+  ohne eigene Vorlage ist das die Demo-Vorlage. Die übrigen Bedingungen
+  (gefüllte Platzhalter, Bestätigung, Browser kann PDFs erzeugen) gelten
+  unverändert.
+- **FR-018** (US5): Für jedes Dokument MUST gelten: hochgeladenes PDF vor
+  eigener Vorlage vor Demo-Vorlage.
+- **FR-019** (US5): Entsteht der Lebenslauf aus der Demo-Vorlage, MUST Kandidu
+  bei Freigabe und Paket darauf hinweisen, dass er Beispieltext enthält, und zu
+  den Vorlagen führen; Freigabe und Paket bleiben möglich.
+- **FR-020** (US5): Ändert sich nach der Freigabe, woraus ein Dokument entsteht
+  (Demo-Vorlage, eigene Vorlage), MUST Kandidu bei Freigabe und Paket darauf
+  hinweisen wie bei einer geänderten Vorlage (003 FR-017).
 
 ### Key Entities
 
@@ -237,18 +304,22 @@ Lebenslauf-PDF, Projekte).
   angelegten Projekt nur mit den jeweils hervorgehobenen Handlungen.
 - **SC-006**: Die automatische Barrierefreiheitsprüfung findet auf Startseite
   und Einrichtung in allen genannten Zuständen keinen Befund.
+- **SC-007**: Mit ausgefüllten persönlichen Daten und den Demo-Vorlagen kommt
+  eine Person in einem Desktop-Browser bis zum heruntergeladenen Paket, ohne
+  außer dem Sprachmodell ein anderes Programm zu benutzen.
 
 ## Assumptions
 
 - Nötig für eine abgeschlossene Einrichtung sind persönliche Daten und ein
-  Lebenslauf nach FR-005. Eigene Vorlagen sind empfohlen, nicht nötig.
-- Demo-Vorlagen erzeugen weiterhin keine PDFs (003 FR-014, FR-015); die
-  Einrichtung erklärt das, statt es zu ändern.
-  [NEEDS CLARIFICATION: Sollen auch Demo-Vorlagen PDFs erzeugen, damit ein
-  erster Durchlauf ohne Word oder LibreOffice möglich ist? Das würde 003
-  FR-014 und FR-015 ändern und die Einführung deutlich vereinfachen.]
+  eigener Lebenslauf nach FR-005. Eine eigene Anschreiben-Vorlage ist
+  empfohlen, nicht nötig.
+- Der Demo-Lebenslauf enthält Beispieltext (Schulbildung, Praktika,
+  Kenntnisse) und taugt deshalb nur zum Ausprobieren; das Demo-Anschreiben
+  besteht nur aus Platzhaltern und ist für echte Bewerbungen brauchbar.
+- Ein Probelauf mit Demo-Vorlagen wird nicht gesperrt, nur gekennzeichnet
+  (FR-019); die Person bestätigt die Freigabe wie bisher selbst.
 - SC-001 prüft der Owner mit Testpersonen am Gate; automatisch prüfbar sind
-  SC-002 bis SC-006.
+  SC-002 bis SC-007.
 - Die Einführung braucht keinen eigenen gespeicherten Zustand; sie richtet sich
   danach, ob es Projekte gibt.
 - Texte bleiben deutsch und in der Du-Form.

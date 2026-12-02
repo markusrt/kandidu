@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Ablauf im Lead: echter Stand, Versenden, Verlauf
+# Specification Quality Checklist: Ablauf im Lead: echter Stand, Vorbereitung, Verlauf
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-02
@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,7 @@
 
 ## Notes
 
-- Validated on 2026-12-02. One marker remains (US2): what the owner means by
-  „Vorbereitung“. The spec assumes a step „Versenden“; resolve with
-  `/speckit-clarify` before `/speckit-plan`.
+- Validated on 2026-12-02. The marker on „Vorbereitung“ is resolved (spec
+  `## Clarifications`, session 2026-12-02): interview preparation, not a
+  sending step. Owner may veto US6 (sending inside „Paket“), which comes from
+  the review, and the new stored note (FR-006, FR-017).
