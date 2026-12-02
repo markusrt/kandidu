@@ -1097,12 +1097,15 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
   padding: var(--space-1) 0;
   min-width: 0;
 }
-/* Label (or title) and host. The host gives way first; the label is cut
-   only when it alone is wider than the row. */
+/* Label (or title) and host. The host is never cut (it names the domain to
+   check): when it does not fit beside the label it moves under it, and
+   breaks there if it is still too long. The label is cut only when it
+   alone is wider than the row. */
 .link-main {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
 }
@@ -1118,11 +1121,10 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
 .link-host {
   flex: 0 1 auto;
   min-width: 0;
+  max-width: 100%;
   color: var(--muted);
   font-size: var(--text-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 /* Narrow sections (phones, 200 % text): the host goes under the label, and
    a label may wrap instead of being cut; raw addresses keep the ellipsis. */
@@ -1134,9 +1136,6 @@ fieldset:has(> legend):has(+ :not(fieldset)) {
   }
   .link-value:not(.is-url) {
     white-space: normal;
-  }
-  .link-host {
-    max-width: 100%;
   }
 }
 .link-row > .icon-button {

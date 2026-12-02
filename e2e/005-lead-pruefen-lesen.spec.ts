@@ -447,8 +447,8 @@ test("005 review findings: missing address, heading levels, Escape (S2, S4, N4)"
 async function expectLinkRows(page: Page, oneLine: boolean, view: string) {
   for (const row of await region(page, "Links").getByRole("listitem").all()) {
     const facts = await row.evaluate((li) => {
-      const main = li.querySelector(".link-main");
       const value = li.querySelector(".link-value");
+      const host = li.querySelector(".link-host");
       const line = Number.parseFloat(getComputedStyle(li).lineHeight);
       return {
         text: value?.textContent ?? "",
@@ -456,11 +456,20 @@ async function expectLinkRows(page: Page, oneLine: boolean, view: string) {
           value !== null &&
           !value.classList.contains("is-url") &&
           value.scrollWidth > value.clientWidth + 1,
-        height: main?.getBoundingClientRect().height ?? 0,
+        // The host names the domain to check: never cut (review S1).
+        hostCut:
+          host !== null &&
+          (host.scrollWidth > host.clientWidth + 1 ||
+            host.getBoundingClientRect().right >
+              li.getBoundingClientRect().right + 1),
+        height: value?.getBoundingClientRect().height ?? 0,
         line,
       };
     });
     expect(facts.cut, `${view}: "${facts.text}" cut off`).toBe(false);
+    expect(facts.hostCut, `${view}: host of "${facts.text}" cut off`).toBe(
+      false,
+    );
     if (oneLine) {
       expect(facts.height, `${view}: "${facts.text}" on one line`).toBeLessThan(
         facts.line * 1.6,
@@ -470,7 +479,7 @@ async function expectLinkRows(page: Page, oneLine: boolean, view: string) {
   await expectNoHorizontalScroll(page, view);
 }
 
-for (const width of [1400, 1280, 960, 800, 560, 360, 320]) {
+for (const width of [1400, 1280, 960, 800, 780, 560, 460, 360, 320]) {
   test(`005 C3 feedback: link rows at ${width} px (FR-002, SC-006)`, async ({
     page,
   }) => {
@@ -480,8 +489,8 @@ for (const width of [1400, 1280, 960, 800, 560, 360, 320]) {
       // The whole address stays reachable.
       await expect(link).toHaveAttribute("title", /^https?:\/\//);
     }
-    // From 560 px label, host and pencil share one line; narrower the host
-    // sits under the label.
+    // From 560 px every label stays on one line; the host follows it or,
+    // when it does not fit, sits under it.
     await expectLinkRows(page, width >= 560, `links at ${width} px`);
   });
 }
@@ -513,4 +522,18 @@ test("005 C3 feedback: an empty fixed link says so and offers the pencil (FR-002
   });
   await expect(pencil).toBeFocused();
   await expectNoSeriousViolations(page, "links with an empty fixed link");
+});
+
+test("005 review S1: a long host breaks under the label instead of being cut", async ({
+  page,
+}) => {
+  const long = `https://ein-sehr-langer-hostname-der-ausbildung-${"x".repeat(40)}.example.org/stellen`;
+  await openReviewLead(page);
+  const row = await editReviewSection(page, "Website des Unternehmens");
+  await row.getByLabel("Website des Unternehmens").fill(long);
+  await saveReviewSection(row);
+  for (const width of [1280, 800, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectLinkRows(page, false, `long host at ${width} px`);
+  }
 });
