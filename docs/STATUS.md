@@ -137,6 +137,45 @@
     Not checked: sorting by activity with the column hidden (all leads share
     one date, as the thread said), keyboard order, screen readers, Firefox,
     Safari, real phones, the code.
+    Follow-up (`53625a1`, reported by the thread, its screenshots seen, not
+    retested): the table shows the appointment as "14.01.2027, 10:30"; cards
+    put the label above the value below 25rem list width; `hyphens: auto` was
+    left out because Chromium then hyphenated words that fit, which is
+    accepted. Its new measurement: with a 34-letter job title the list stays
+    cards at every width up to 1600 px, because the compact table needs 889
+    px and the content column has 752 px. That limit is on its gate page.
+  - 008 C1 follow-up (`3c02411`, reported by the thread, its four screenshots
+    seen, not retested): B1 solved as recommended (`{Referenznummer}` and
+    `{Ansprechpartner}` left the demo cover letter), S1–S4 and N1 worked in,
+    N2–N5 named as limits on its gate page. No second review. C1 waits for
+    the owner.
+  - 005 C3 (branch `005-lead-pruefen-lesen` at `7c5422b`, delivery mode Light),
+    2026-12-02: 1 blocker, 5 should-fix, 6 nits sent to the 005 thread. Its
+    portal did not respond ("Portal on port 21970 isn't responding"), so the
+    check ran on a local build of `97145d4` plus its changes capture, in
+    Chromium, with its fixture `valid-review-lead` and `valid-minimal`.
+    Confirmed: 2879 px page height at 1280 px (SC-001) and 4366 px at 360 px;
+    no sideways scroll from 320 to 1400 px; links open in a new tab; Enter
+    saves a link row, an invalid link keeps the input with an inline error;
+    focus returns to "Bearbeiten" after save and discard; an equal postal
+    address stays hidden; the own-address warning fires despite different case
+    and a trailing space; a differing address shows "Anschreiben an
+    (abweichende Postanschrift)"; leaving with an open change asks first; the
+    released lead has no button and no field.
+    Blocker: between 500 and 600 px and between 780 and 860 px (iPad portrait)
+    the link column shrinks to about 50 px and a link breaks into four to nine
+    lines of a few letters (page 3727 px at 780 px against 3016 px at 760 px);
+    with a doubled default font size it is one letter per line (17 918 px).
+    The row stacks by window width (480 px), not by its own room.
+    Should-fix: two of four fixed links take two lines at 1280 px although
+    FR-002 asks for one; Markdown headings render as h2 beside the section
+    headings ("Unternehmen" twice on one level); "Abweichende Postanschrift
+    hinzufügen" and "Postanschrift entfernen" drop the keyboard focus to the
+    page start; a missing company address is invisible ("Anschreiben an:
+    Muster AG") although the hint asks to check it; "Entfernen" deletes and
+    saves a source at once without question or undo.
+    Not checked: its portal, 20 sources, a failing save, Markdown with HTML,
+    screen readers, Firefox, Safari, real devices, the code.
 - Checks: none of `pnpm verify` ran; the branch changes documents only.
   `pnpm install --frozen-lockfile` and `pnpm build` ran on Node 24.21.0 for the
   preview. Model routing: Amp session, `pnpm models:check` does not apply.
