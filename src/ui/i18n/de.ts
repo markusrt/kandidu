@@ -21,6 +21,9 @@ const timestampFormat = new Intl.DateTimeFormat("de-DE", {
   dateStyle: "medium",
   timeStyle: "short",
 });
+const activityDateFormat = new Intl.DateTimeFormat("de-DE", {
+  dateStyle: "medium",
+});
 const dateTimeFormat = new Intl.DateTimeFormat("de-DE", {
   day: "numeric",
   month: "long",
@@ -720,6 +723,8 @@ export const de = {
       actions: "Aktionen",
     },
     none: "–",
+    /** Local date of the last activity, without time (007 FR-005). */
+    activityDate: (iso: string) => activityDateFormat.format(new Date(iso)),
     filterLabel: "Status anzeigen",
     filterAll: "Alle",
     sortLabel: "Sortieren nach",
