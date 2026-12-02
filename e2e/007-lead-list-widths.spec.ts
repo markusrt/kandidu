@@ -138,6 +138,29 @@ async function addInterview(page: Page, company: string) {
   await expect(page.locator(".lead-list")).toBeVisible();
 }
 
+/** After a load the list may still switch once its fonts and observers
+ * settle (009 UX review S1); waits until `data-layout` stays the same for
+ * 800 ms and returns it. */
+async function settledLayout(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  let last = await layout(page);
+  let since = Date.now();
+  await expect
+    .poll(
+      async () => {
+        const now = await layout(page);
+        if (now !== last) {
+          last = now;
+          since = Date.now();
+        }
+        return Date.now() - since;
+      },
+      { intervals: [100], timeout: 15_000 },
+    )
+    .toBeGreaterThanOrEqual(800);
+  return last;
+}
+
 async function setWidth(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
   // ResizeObserver callbacks run after the next layout.
@@ -232,7 +255,10 @@ test.describe("007 lead list widths", () => {
       for (const [width, [, down]] of differ) {
         await page.setViewportSize({ width, height: 900 });
         await page.reload();
-        await expectLayout(page, down ?? "");
+        await expect(page.locator(".lead-list")).toBeVisible();
+        expect(await settledLayout(page), `${width} px after reload`).toBe(
+          down,
+        );
       }
     });
   }
@@ -377,8 +403,7 @@ test.describe("009 lead list full width", () => {
     await page.setViewportSize({ width, height: 900 });
     await page.reload();
     await expect(page.locator(".lead-list")).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
-    await setWidth(page, width);
+    return settledLayout(page);
   }
 
   test("the bar stands above the heading and the list spans the content (US1 AS1, AS5)", async ({
@@ -431,12 +456,12 @@ test.describe("009 lead list full width", () => {
     [
       "valid-long-titles",
       "Stadtwerke Musterstadt Verkehrs- und Versorgungsgesellschaft mbH",
-      // SC-002: a table from 900 px on; all columns measured from 1000 px
-      // (the spec's sketch said 980, one 20 px step earlier).
+      // SC-002: a table from 900 px on, all columns from 1000 px. Between
+      // 970 and 990 px the boundary depends on the pixel ratio (UX N1).
       [
         [880, "cards"],
         [900, "compact"],
-        [980, "compact"],
+        [960, "compact"],
         [1000, "table"],
         [1600, "table"],
       ],
@@ -448,8 +473,7 @@ test.describe("009 lead list full width", () => {
       await createProjectWithLeads(page, fixture);
       await addInterview(page, company);
       for (const [width, name] of expected) {
-        await reloadAt(page, width);
-        await expectLayout(page, name);
+        expect(await reloadAt(page, width), `${width} px`).toBe(name);
       }
     });
   }

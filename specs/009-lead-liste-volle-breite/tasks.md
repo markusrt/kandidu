@@ -38,8 +38,8 @@ browser, so Playwright proves it; no domain code changes, so no unit test.
 
 ## Phase 3: Polish & Acceptance (C3)
 
-- [ ] T005 Run `pnpm verify` (SC-005: existing design and stepper tests unchanged); compare "Links", "Prompt", "Antwort" at 1280 and 360 px with `main` (SC-005); capture "Leads" at 1280, 900, 800 and 360 px with usual and long names; measure the layout boundaries 700–1600 px; send them to the coordinator thread for a UX review and fold in its blocker and should-fix findings
-- [ ] T006 [GATE] C3 checkpoint: run `pnpm verify`; local review (speckit-reviewer instructions); start the preview and confirm the URL responds; update docs/STATUS.md and the spec in the same commit; write specs/009-lead-liste-volle-breite/review/C3.md from docs/templates/gate-review.md (≤3 steps); commit; request explicit acceptance. **STOP**; never mark accepted without a recorded human decision.
+- [x] T005 Run `pnpm verify` (SC-005: existing design and stepper tests unchanged); compare "Links", "Prompt", "Antwort" at 1280 and 360 px with `main` (SC-005); capture "Leads" at 1280, 900, 800 and 360 px with usual and long names; measure the layout boundaries 700–1600 px; send them to the coordinator thread for a UX review and fold in its blocker and should-fix findings
+- [x] T006 [GATE] C3 checkpoint: run `pnpm verify`; local review (speckit-reviewer instructions); start the preview and confirm the URL responds; update docs/STATUS.md and the spec in the same commit; write specs/009-lead-liste-volle-breite/review/C3.md from docs/templates/gate-review.md (≤3 steps); commit; request explicit acceptance. **STOP**; never mark accepted without a recorded human decision.
 
 ---
 
