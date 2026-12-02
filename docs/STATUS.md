@@ -85,8 +85,22 @@
   `pdf-generation.spec.ts` "review to ZIP" timing out at 90 s (LibreOffice
   WASM under the parallel load); rerun alone it passed in 10 s. It does not
   touch the lead list. 007 spec alone: 6/6 passed.
-- Next action: report to the coordinator, then GATE T008 to the owner
-  (gate page `specs/007-lead-liste-breiten/review/C3.md`).
+- Gate C3 handed to the owner through the coordinator thread (gate page
+  `specs/007-lead-liste-breiten/review/C3.md`, with screenshots).
+- **C3 decision (owner, relayed verbatim by the coordinator thread
+  T-01a23578-c538-731b-9580-20ee32e62c08, 2026-12-02; its first part
+  concerns 005 only and is left out there):** "Alle anderen gezeigten Punkte
+  passen so und können koordiniert gemerged werden. Beim mergen sollten die
+  einzelnen Threads auf mögliche Konflikte und Regressionen achten." For
+  007 this accepts C3, the short appointment form in tables (FR-005, FR-009
+  exception) and the limits on the gate page. GATE T008 ticked. Ship mode
+  for 007: **`auto-merge`**. Merge order set by the coordinator: 007 first,
+  then 008 C1, then 005. No feedback file.
+- Next action (state after the merge): 007 is live on `main` and GitHub
+  Pages; the feature is complete. The ship result goes into STATUS as the
+  first commit of the next branch. Feature 009 (step bar on top for
+  "Leads", full-width list) changes the same page in its own thread; this
+  thread does no further work on the lead list.
 
 ## UX review 2026-12-02 and features 005–008 (specified; coordination)
 
