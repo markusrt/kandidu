@@ -614,34 +614,35 @@ ol.item-list {
   color: var(--accent-ink);
 }
 /* Wide screens: the steps form a left column, a vertical path whose done
-   steps are joined by an accent line. */
+   steps are joined by an accent line. A .stepper-top bar (the project step
+   "Leads", 009) stays a row above the content, as on narrow screens. */
 @media (min-width: 48rem) {
   main:has(> .stepper) {
     max-width: var(--content-width-wide);
     display: flow-root;
   }
-  .stepper {
+  .stepper:not(.stepper-top) {
     float: left;
     width: 13rem;
     margin-top: var(--space-5);
   }
   /* Specific enough to beat margin shorthands of content rules. */
-  main:has(> .stepper) > .stepper ~ * {
+  main:has(> .stepper) > .stepper:not(.stepper-top) ~ * {
     margin-left: 15rem;
   }
   /* A table keeps width: 100% next to its margin; fit it into the column. */
-  main:has(> .stepper) > .stepper ~ table {
+  main:has(> .stepper) > .stepper:not(.stepper-top) ~ table {
     width: calc(100% - 15rem);
   }
-  .stepper ol {
+  .stepper:not(.stepper-top) ol {
     flex-direction: column;
     flex-wrap: nowrap;
     gap: var(--space-2);
   }
-  .stepper li {
+  .stepper:not(.stepper-top) li {
     position: relative;
   }
-  .stepper li + li::before {
+  .stepper:not(.stepper-top) li + li::before {
     content: "";
     position: absolute;
     left: calc(var(--space-1) + 0.8rem - 1px);
@@ -649,16 +650,18 @@ ol.item-list {
     height: calc(var(--space-2) + 0.8rem);
     border-left: 2px solid var(--line);
   }
-  .stepper li.done + li::before {
+  .stepper:not(.stepper-top) li.done + li::before {
     border-left-color: var(--accent);
   }
 }
-/* Narrow screens: a wrapped row in which every step shows its name, so
-   speech input finds it by what is visible (FR-010, WCAG 2.5.3). */
+/* Narrow screens and a .stepper-top bar: a wrapped row in which every step
+   shows its name, so speech input finds it by what is visible (FR-010,
+   WCAG 2.5.3). The row's gap is the base rule's. */
+.stepper.stepper-top a {
+  padding-right: var(--space-2);
+  overflow-wrap: normal;
+}
 @media (max-width: 47.99rem) {
-  .stepper ol {
-    gap: 0 var(--space-1);
-  }
   .stepper a {
     padding-right: var(--space-2);
     overflow-wrap: normal;

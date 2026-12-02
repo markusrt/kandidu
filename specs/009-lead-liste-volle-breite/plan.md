@@ -29,8 +29,10 @@ more room.
 
 **Storage**: none touched
 
-**Testing**: Playwright e2e; new file `e2e/009-lead-list-full-width.spec.ts`;
-`e2e/007-lead-list-widths.spec.ts` adjusted where 009 moves its boundaries
+**Testing**: Playwright e2e: a `009 lead list full width` block in
+`e2e/007-lead-list-widths.spec.ts` (it reuses that file's interview, measure
+and width helpers, so `e2e/flows.ts`, shared with 005 and 008, stays
+untouched); the 007 expectations adjusted where 009 moves its boundaries
 
 **Target Platform**: Browser SPA, GitHub Pages
 
@@ -42,7 +44,7 @@ more room.
 keyboard and screen reader order do not change (FR-004, US2 AS3)
 
 **Scale/Scope**: `src/ui/Stepper.tsx`, `src/ui/project/ProjectView.tsx`, the
-stepper rules in `src/ui/style.css`, two e2e files
+stepper rules in `src/ui/style.css`, one e2e file
 
 ## Research and decisions
 
@@ -72,9 +74,9 @@ column beside the list:
 - "beside the step column at 800 and 900 px …" checked that the list is no
   wrapping table there; the check itself stays valid, only the name changes.
 - The cards/delete test forced cards at 800 px; at 800 px the list is now a
-  table (SC-001). It uses a width under 48rem where cards remain.
-- The compact test expected `compact` at 760 px; kept if the measurement
-  confirms it, else moved to a measured compact width.
+  table (SC-001). It uses 480 px, where cards remain.
+- The compact test expects `compact` at 760 px; measured with 009 it still
+  is (compact 720–800 px), so it stays.
 
 Each change follows from FR-001/FR-002; the 007 rules (FR-003) are unchanged.
 
@@ -83,7 +85,7 @@ Each change follows from FR-001/FR-002; the 007 rules (FR-003) are unchanged.
 - Boundaries: UI only; domain, storage, files untouched. Pass.
 - No new dependency, schema or backup change. Pass.
 - Text in catalog (XII): no new text. Pass.
-- Tests mandatory: the new e2e file proves SC-001–SC-004 and US2; the
+- Tests mandatory: the 009 e2e block proves SC-001–SC-004 and US2; the
   unchanged design tests and a screenshot comparison prove SC-005; axe proves
   SC-006. Pass.
 
@@ -100,8 +102,7 @@ specs/009-lead-liste-volle-breite/
 src/ui/Stepper.tsx                 # `top` option → class stepper-top
 src/ui/project/ProjectView.tsx     # top on step "leads"
 src/ui/style.css                   # stepper rules only
-e2e/009-lead-list-full-width.spec.ts
-e2e/007-lead-list-widths.spec.ts   # expectations moved by 009
+e2e/007-lead-list-widths.spec.ts   # 009 block; 007 expectations moved
 ```
 
 **Structure Decision**: existing layout; no new module. data-model.md and
