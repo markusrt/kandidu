@@ -1,5 +1,25 @@
 # Current handoff
 
+## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
+
+- Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (UX
+  review 2026-12-02, findings U13/U14); spec written there, copied unchanged
+  to this branch. Amp thread T-01a235d7-52d8-70a1-813f-fbd1a24c5fa5.
+- Branch: **`007-lead-liste-breiten`** (local, from `origin/main` `97145d4`).
+  Parallel: 005 (ReviewStep, LeadLinks, leadForm) and 008 (Gate, Package,
+  CvStep); 007 touches only LeadList.tsx, the lead list rules in style.css,
+  `leads` in de.ts, `e2e/007-lead-list-widths.spec.ts` and this section.
+- **Delivery Mode: Light** (one C3 gate). Reason: presentation-only change to
+  the proven lead list; all risks are measurable in Playwright.
+- Analyze (by hand, 2026-12-02): FR-001–FR-009 and SC-001–SC-004 covered by
+  T001–T007; no gaps; no constitution conflict; no dependency, schema or
+  backup change.
+- Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked), pnpm
+  10.34.7 via corepack, Playwright Chromium installed.
+- Model routing: Amp session; `pnpm models:check` does not apply; no
+  `[ROUTINE]` tasks.
+- Next action: implement US1 (T001–T003).
+
 ## UX review 2026-12-02 and features 005–008 (specified; coordination)
 
 - Owner brief (chat 2026-12-02, shortened): a further UX review of the whole
