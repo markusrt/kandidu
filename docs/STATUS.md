@@ -5,7 +5,8 @@
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (UX
   review 2026-12-02, findings U13/U14); spec written there, copied unchanged
   to this branch. Amp thread T-01a235d7-52d8-70a1-813f-fbd1a24c5fa5.
-- Branch: **`007-lead-liste-breiten`** (local, from `origin/main` `97145d4`).
+- Branch: **`007-lead-liste-breiten`** (local, from `origin/main` `97145d4`,
+  rebased onto `44bf0c1` on 2026-12-02; main brought docs only).
   Parallel: 005 (ReviewStep, LeadLinks, leadForm) and 008 (Gate, Package,
   CvStep); 007 touches only LeadList.tsx, the lead list rules in style.css,
   `leads` in de.ts, `e2e/007-lead-list-widths.spec.ts` and this section.
