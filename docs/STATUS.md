@@ -112,6 +112,31 @@
     The thread's own code review fixes (`7d35b31`: release rejected while
     demo placeholders loaded, a flaky e2e, a contradictory package line without
     the PDF engine) crossed with this review; they do not touch its findings.
+  - 007 C3 (branch `007-lead-liste-breiten` at `1ce445f`, delivery mode Light),
+    2026-12-02: no blocker, 2 should-fix, 4 nits sent to the 007 thread.
+    Checked on its portal in Chromium with two data sets, each swept from 320
+    to 1600 px in 20 px steps in both directions: (a) its fixture plus one
+    on-site interview, (b) a long company name, a 26-letter job title and the
+    same interview. Confirmed: no sideways scroll at any width; the three
+    displays switch by available room; the delete question works in all three;
+    the filtered-empty state is unchanged; a doubled root font size gives cards
+    without overflow.
+    Should-fix: the next appointment wraps over three to four lines in the
+    table ("14. / Januar / 2027 um / 10:30", row 107 px high at 1280 px with
+    data set b), recommended short form "14.01.2027, 10:30" that does not break;
+    in cards at 380 px and narrower a long compound breaks inside the word
+    ("Verwaltungsfachangestell|te" at 360 px) because the label column takes
+    half the card, recommended label above value on narrow cards.
+    Nits: the display at the same width depends on the resize direction (1040
+    px with b; 680, 760, 920, 1000 and 1020 px with a); with data set b the
+    full table never appears up to 1600 px because the content column ends at
+    752 px, so "Letzte Aktivität" is visible only in cards, to be named as a
+    limit on the gate page; a wrapped status pill looks like a blob; cards
+    beside the stepper (780–1040 px) need 245 px per lead against 53–107 px
+    per table row (backlog, outside 007).
+    Not checked: sorting by activity with the column hidden (all leads share
+    one date, as the thread said), keyboard order, screen readers, Firefox,
+    Safari, real phones, the code.
 - Checks: none of `pnpm verify` ran; the branch changes documents only.
   `pnpm install --frozen-lockfile` and `pnpm build` ran on Node 24.21.0 for the
   preview. Model routing: Amp session, `pnpm models:check` does not apply.
