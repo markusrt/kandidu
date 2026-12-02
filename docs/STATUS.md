@@ -353,13 +353,21 @@
   1.4 KB files). Both portals: header-less reload then CV PDF in ~23 s,
   zero foreign requests. Not done: the owner's own CV template (only his
   PDFs exist here, not the DOCX).
-- **Exact next action (state after the merge):** US2/US3 are live on
-  <https://markusrt.github.io/kandidu/>. Feature 003 is done except the
-  engine swap: when the mini-runner thread reports, integrate the
-  self-built LibreOffice WASM on a new branch from `main` (update
-  `scripts/fetch-office-engine.mjs` or check in the binaries, decide Git
-  LFS, update ADR 012), and record the ship result of this PR there. Node
-  24.21.0: put `~/.local/node/bin` first on `PATH`.
+- Engine ship (owner, chat 2026-12-02, verbatim): "Okay aber ich denke es
+  passt gerade so. Du kannst den aktuellen Stand mit auto-merge freigeben
+  wenn nichts mehr offen ist." Shipped with `pnpm ship --mode auto-merge`
+  from `003-pdf-generation-engine`. Discussed, not decided (possible
+  follow-up feature): hosting on Cloudflare Workers/Pages with a `_headers`
+  file for COOP/COEP (no reload needed) is blocked by the 25 MiB per-asset
+  limit unless the engine is served in parts; targeted background preload of
+  the engine on the gate/package step. Still open: byte-level drift warning
+  question (behavior stays); owner's own CV template not re-tested with the
+  self-built engine (only fixtures A–C and the demo CV).
+- **Exact next action (state after the merge):** Feature 003 is done and
+  live on <https://markusrt.github.io/kandidu/> with the self-built engine.
+  Record this PR's ship result as the first commit of the next branch from
+  `main`. No further 003 work is planned. Node 24.21.0: put
+  `~/.local/node/bin` first on `PATH`.
 
 ## 002-visual-design (done and shipped 2026-11-27)
 
