@@ -22,6 +22,15 @@ function fatal(reason, detail) {
 if (!self.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
   fatal("unsupported", "not cross-origin isolated");
 } else {
+  // Decoded size of soffice.data for the progress bar. soffice.js reads the
+  // same 140 kB file, so this is usually an HTTP-cache hit.
+  let packageSize = 0;
+  fetch(new URL("soffice.data.js.metadata", lo))
+    .then((response) => response.json())
+    .then((metadata) => {
+      packageSize = Number(metadata.remote_package_size) || 0;
+    })
+    .catch(() => {});
   self.Module = {
     // Runs inside LibreOffice's main thread once UNO is up.
     uno_scripts: [new URL("uno.js", base).href],
@@ -32,10 +41,17 @@ if (!self.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
     print: () => {},
     printErr: (text) => console.debug("[soffice]", text),
     setStatus: (text) => {
-      // Emscripten reports "Downloading data... (loaded/total)".
+      // Emscripten reports "Downloading data... (loaded/total)". It counts
+      // decoded bytes but takes total from Content-Length, which is the
+      // compressed size when the host gzips (GitHub Pages: ~351 %). The
+      // metadata's package size is the decoded size.
       const match = /\((\d+)\/(\d+)\)/.exec(text || "");
-      if (match && Number(match[2]) > 0) {
-        const percent = Math.floor((Number(match[1]) / Number(match[2])) * 100);
+      const total = packageSize || Number(match?.[2]);
+      if (match && total > 0) {
+        const percent = Math.min(
+          100,
+          Math.floor((Number(match[1]) / total) * 100),
+        );
         self.postMessage({ type: "progress", percent });
       }
     },
