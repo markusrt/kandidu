@@ -103,12 +103,13 @@ test("005 US1/US2/US4: the lead reads first, compact and formatted (FR-001, FR-0
 
   await expectNoSeriousViolations(page, "review, reading");
 
-  // SC-001: at most half of the 6481 px measured before 005 at 1280 px.
+  // SC-001: at most half of the 6250 px in the UX review (6481 px for this
+  // fixture before 005) at 1280 px.
   if ((page.viewportSize()?.width ?? 0) >= 1280) {
     const height = await page.evaluate(
       () => document.documentElement.scrollHeight,
     );
-    expect(height).toBeLessThanOrEqual(3240);
+    expect(height).toBeLessThanOrEqual(3125);
   }
   await expectNoHorizontalScroll(page, "review, reading");
 });
@@ -219,16 +220,26 @@ test("005 US3: a postal address shows only when it differs, and goes into the le
   // The stored postal address equals the company address: not shown as differing.
   await expect(application).toContainText("Anschreiben an");
   await expect(application).not.toContainText("abweichende Postanschrift");
+  // Saving the section with the hidden, equal address keeps it (FR-008).
+  const first = await editReviewSection(page, "Bewerbungsweg");
+  await expect(first.getByLabel("Straße und Hausnummer")).toHaveCount(0);
+  await first.getByLabel("Frist").fill("30. April 2027");
+  await saveReviewSection(first);
+  await expect(application).toContainText("30. April 2027");
+
   const form = await editReviewSection(page, "Bewerbungsweg");
-  await expect(form.getByLabel("Straße und Hausnummer")).toHaveCount(0);
   const add = form.getByRole("button", {
     name: "Abweichende Postanschrift hinzufügen",
   });
   await expect(add).toHaveAccessibleDescription(/Nicht deine eigene Adresse/);
   await expectNoSeriousViolations(page, "review, editing application");
-
-  // The own address asks before it is saved.
   await add.click();
+  await expect(form.getByLabel("Straße und Hausnummer")).toHaveValue(
+    "Hauptstraße 5",
+  );
+  await expect(form.getByLabel("Ort")).toHaveValue("Beispielstadt");
+
+  // The own address asks before it is saved (FR-011).
   await form
     .getByLabel("Straße und Hausnummer")
     .fill(PROFILE["Straße und Hausnummer"]);
@@ -237,12 +248,19 @@ test("005 US3: a postal address shows only when it differs, and goes into the le
   await form.getByRole("button", { name: "Speichern" }).click();
   await expect(form.getByRole("alert")).toContainText("deine eigene Anschrift");
   await expect(form).toBeVisible();
+  await form.getByRole("button", { name: "Trotzdem speichern" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(application).toContainText(
+    "Anschreiben an (abweichende Postanschrift)",
+  );
+  await expect(application).toContainText(PROFILE["Straße und Hausnummer"]);
 
   // A real differing address is shown with the letter hint.
-  await form.getByLabel("Straße und Hausnummer").fill("Postfach 10 20");
-  await form.getByLabel("PLZ").fill("54320");
-  await form.getByLabel("Ort").fill("Beispielstadt");
-  await saveReviewSection(form);
+  const real = await editReviewSection(page, "Bewerbungsweg");
+  await real.getByLabel("Straße und Hausnummer").fill("Postfach 10 20");
+  await real.getByLabel("PLZ").fill("54320");
+  await real.getByLabel("Ort").fill("Beispielstadt");
+  await saveReviewSection(real);
   await expect(application).toContainText(
     "Anschreiben an (abweichende Postanschrift)",
   );
@@ -294,4 +312,51 @@ test("005 US5: a released lead reads the same, without anything to edit (FR-014,
   await expect(region(page, "Links").getByRole("link")).toHaveCount(8);
   await expectNoSeriousViolations(page, "review, released");
   await expectNoHorizontalScroll(page, "review, released");
+});
+
+test("005 US1: an open source editor keeps its source when another is removed (FR-003)", async ({
+  page,
+}) => {
+  await openReviewLead(page);
+  const third = await editReviewSection(page, "Quelle 3");
+  await third
+    .getByLabel("Titel der Quelle 3 (optional)")
+    .fill("Über uns – Werte");
+
+  const first = await editReviewSection(page, "Quelle 1");
+  await first.getByRole("button", { name: "Entfernen: Quelle 1" }).click();
+  await expect(first).toHaveCount(0);
+
+  // The edited row moved up to position 2 and still holds its input.
+  const moved = page.getByRole("form", { name: "Bearbeiten: Quelle 2" });
+  await expect(moved.getByLabel("Titel der Quelle 2 (optional)")).toHaveValue(
+    "Über uns – Werte",
+  );
+  await saveReviewSection(moved);
+
+  await page.reload();
+  const sources = page.getByRole("list", { name: "Quellen der Recherche" });
+  await expect(sources.getByRole("link")).toHaveText([
+    "Impressum (neuer Tab)",
+    "Über uns – Werte (neuer Tab)",
+    "https://example.org/presse/ausbildung-2027-ausgezeichnet-als-top-ausbildungsbetrieb-in-der-region (neuer Tab)",
+  ]);
+  await expect(sources.getByRole("link").nth(1)).toHaveAttribute(
+    "href",
+    "https://example.org/ueber-uns",
+  );
+});
+
+test("005 US1: a duplicate source names the problem (FR-003)", async ({
+  page,
+}) => {
+  await openReviewLead(page);
+  const first = await editReviewSection(page, "Quelle 1");
+  await first
+    .getByLabel("Link der Quelle 1")
+    .fill("https://example.org/impressum");
+  await first.getByRole("button", { name: "Speichern" }).click();
+  await expect(first.getByRole("alert")).toHaveText(
+    "Diese Quelle steht schon in der Liste.",
+  );
 });

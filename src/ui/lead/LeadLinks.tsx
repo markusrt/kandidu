@@ -7,6 +7,7 @@ import {
 } from "../../domain/lead";
 import { isHttpUrl } from "../../domain/profile";
 import { useMessages } from "../i18n";
+import { useApp } from "../state";
 import {
   draftFromForm,
   formFromLead,
@@ -38,17 +39,31 @@ function useLinkIssue(lead: Lead) {
     field: LeadLinkField | number,
   ): EditIssue | undefined => {
     const draft = draftFromForm({ ...formFromLead(lead), ...patch });
-    const issue = leadLinkIssues(draft).find((candidate) =>
-      typeof field === "number"
-        ? typeof candidate.field === "object" &&
-          candidate.field.source === field
-        : candidate.field === field,
-    );
+    const sources = draft.sources ?? [];
+    const edited = typeof field === "number" ? sources[field]?.url : undefined;
+    const issue = leadLinkIssues(draft).find((candidate) => {
+      if (typeof field !== "number") return candidate.field === field;
+      if (typeof candidate.field !== "object") return false;
+      if (candidate.field.source === field) return true;
+      // A duplicate is reported on the later row; it concerns this one too.
+      return (
+        candidate.code === "link-duplicate" &&
+        sources[candidate.field.source]?.url === edited
+      );
+    });
     return issue ? { message: t.errors[issue.code] } : undefined;
   };
 }
 
-function ExternalLink({ url, text }: { url: string; text: string }) {
+function ExternalLink({
+  url,
+  text,
+  describedBy,
+}: {
+  url: string;
+  text: string;
+  describedBy?: string | undefined;
+}) {
   const t = useMessages().review.links;
   if (!isHttpUrl(url)) {
     return (
@@ -61,6 +76,7 @@ function ExternalLink({ url, text }: { url: string; text: string }) {
   return (
     <a
       className="link-value"
+      aria-describedby={describedBy}
       href={url}
       target="_blank"
       rel="noopener noreferrer"
@@ -142,8 +158,12 @@ function FixedRow({
   }
   return (
     <li className="link-row">
-      <span className="link-label">{label}</span>
-      {value && <ExternalLink url={value} text={value} />}
+      <span className="link-label" id={`${id}-label`}>
+        {label}
+      </span>
+      {value && (
+        <ExternalLink url={value} text={value} describedBy={`${id}-label`} />
+      )}
       {edit && (
         <button
           type="button"
@@ -185,6 +205,7 @@ function SourceEditor({
 }) {
   const m = useMessages();
   const t = m.review.links;
+  const { busy } = useApp();
   const id = useId();
   const n = index + 1;
   return (
@@ -216,6 +237,7 @@ function SourceEditor({
           type="button"
           className="secondary small"
           aria-label={t.removeSource(n)}
+          disabled={busy}
           onClick={onRemove}
         >
           {t.remove}
@@ -322,6 +344,16 @@ function NewSource({ lead, onDone }: { lead: Lead; onDone: () => void }) {
   );
 }
 
+/** The URL, plus its occurrence for (legacy) duplicates. */
+function sourceKey(
+  sources: readonly { url: string }[],
+  index: number,
+  url: string,
+): string {
+  const before = sources.slice(0, index).filter((s) => s.url === url).length;
+  return `${url}#${before}`;
+}
+
 export function LeadLinks({ lead }: { lead: Lead }) {
   const m = useMessages();
   const t = m.review.links;
@@ -392,10 +424,11 @@ export function LeadLinks({ lead }: { lead: Lead }) {
             <p className="hint">{t.noSources}</p>
           )}
           <ol className="link-list" aria-labelledby={sourcesId}>
-            {sources.map((_source, index) => (
+            {sources.map((source, index) => (
               <SourceItem
-                // biome-ignore lint/suspicious/noArrayIndexKey: a row edits the source at its position
-                key={index}
+                // An open editor stays with its source when another row is
+                // removed; its index is read at save time (005 review B1).
+                key={sourceKey(sources, index, source.url)}
                 lead={lead}
                 index={index}
                 onRemove={remove}

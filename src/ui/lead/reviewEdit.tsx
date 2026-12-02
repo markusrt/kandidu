@@ -255,7 +255,12 @@ export function EditorForm<T>({
         <button type="submit" disabled={busy}>
           {m.review.saveSection}
         </button>
-        <button type="button" className="secondary" onClick={editor.cancel}>
+        <button
+          type="button"
+          className="secondary"
+          disabled={busy}
+          onClick={editor.cancel}
+        >
           {m.review.discard}
         </button>
       </div>

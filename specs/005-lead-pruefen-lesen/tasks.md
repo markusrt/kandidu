@@ -30,7 +30,7 @@ with axe in read and edit state; existing journeys follow the new interaction.
 
 - [x] T003 [US1] Rewrite `src/ui/lead/LeadLinks.tsx`: one row per fixed link (label + link in a new tab, "hinzufügen" when empty, invalid value as text with error) and per source (title as link, else the URL); per-row edit/save/discard; add and remove sources; 20-source limit with reason (FR-002, FR-003)
 - [x] T004 [US1] Catalog keys in the `review.links` section of `src/ui/i18n/de.ts`; styles in a 005 block of `src/ui/style.css` (one line, wrap inside the card)
-- [x] T005 [US1] e2e `e2e/005-lead-pruefen-lesen.spec.ts`: links open in a new tab by click and keyboard; edit a link and a source title, add and remove a source, reload; invalid link error; update `e2e/c3-feedback.spec.ts`, `e2e/c2-a11y.spec.ts`, `e2e/c2-mobile.spec.ts` to the row interaction
+- [x] T005 [US1] e2e: links open in a new tab by click and keyboard, a source title edit that survives removing another source, duplicate source message (`e2e/005-lead-pruefen-lesen.spec.ts`); edit a link, add and remove a source, reload, invalid link error (`e2e/c3-feedback.spec.ts`); update `e2e/c2-a11y.spec.ts`, `e2e/c2-mobile.spec.ts` to the row interaction
 
 ---
 
@@ -53,7 +53,7 @@ with axe in read and edit state; existing journeys follow the new interaction.
 ## Phase 5: User Story 4 - Übrige Angaben abschnittsweise (P2)
 
 - [x] T012 [US4] `PositionSection`, `CompanySection`, `ContactSection`, `SalutationSection`; ReviewStep composes all sections; required-field messages (FR-012, FR-013)
-- [x] T013 [US4] e2e: empty optional values take no space; edit a section, clear a required field, message names it; unsaved guard with an open section; SC-001 height; update `e2e/c3-feedback.spec.ts` (Stelle), `e2e/c2-backup.spec.ts`, `e2e/c3-manage.spec.ts`, `e2e/design.spec.ts`
+- [x] T013 [US4] e2e: empty optional values take no space; edit a section, clear a required field, message names it; unsaved guard with an open section; SC-001 height; update `e2e/c3-feedback.spec.ts` (Stelle), `e2e/c2-backup.spec.ts`, `e2e/design.spec.ts` (`e2e/c3-manage.spec.ts` needed no change: heading unchanged)
 
 ---
 
@@ -65,8 +65,8 @@ with axe in read and edit state; existing journeys follow the new interaction.
 
 ## Phase 7: Polish & Acceptance (C3)
 
-- [ ] T015 Accessibility and 360 px: keyboard-only edit of a link and a text, focus return, axe in read and edit state, no horizontal scroll (FR-016, SC-006)
-- [ ] T016 Run quickstart.md validation; record limits in docs/STATUS.md
+- [x] T015 Accessibility and 360 px: keyboard-only edit of a link and a text, focus return, axe in read and edit state, no horizontal scroll (FR-016, SC-006)
+- [x] T016 Run quickstart.md validation; record limits in docs/STATUS.md
 - [ ] T017 [GATE] C3 checkpoint: run `pnpm verify`; start the preview and confirm the URL responds; update docs/STATUS.md (checkpoint, spec IDs, commands and outcomes, URL and who can reach it, questions, next action) and the spec in the same commit; write the human gate page specs/005-lead-pruefen-lesen/review/C3.md from docs/templates/gate-review.md (≤3 review steps); commit; request explicit acceptance. **STOP**; never mark accepted without a recorded human decision.
 
 ---
