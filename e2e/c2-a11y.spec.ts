@@ -14,6 +14,7 @@ import {
 import {
   activate,
   createProjectWithLeads,
+  editReviewSection,
   openLead,
   PORTAL_LINK,
   profileLabel,
@@ -213,16 +214,24 @@ test("C3 a11y: the links block of the lead review, also with errors", async ({
     PORTAL_LINK,
   );
   await openLead(page, "Beispiel GmbH");
-  await expect(page.getByRole("group", { name: "Links" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Links" })).toBeVisible();
   await expectNoSeriousViolations(page, "links block");
 
-  await page
+  const original = await editReviewSection(
+    page,
+    "Original-Ausschreibung des Unternehmens",
+  );
+  await original
     .getByLabel("Original-Ausschreibung des Unternehmens", { exact: true })
     .fill("kaputt");
+  await original.getByRole("button", { name: "Speichern" }).click();
   await page.getByRole("button", { name: "Quelle hinzufügen" }).click();
   await page.getByLabel("Link der Quelle 4").fill("auch kaputt");
-  await page.getByRole("button", { name: "Lead speichern" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await page
+    .getByRole("form", { name: "Neue Quelle" })
+    .getByRole("button", { name: "Speichern" })
+    .click();
+  await expect(page.getByRole("alert")).toHaveCount(2);
   await expectNoSeriousViolations(page, "links block with errors");
 });
 

@@ -101,9 +101,12 @@ async function snapshotReleasedLead(page: Page): Promise<LeadSnapshot> {
     .click();
   await gotoProjectStep(page, "Leads");
   await openLead(page, "Beispiel GmbH");
-  const title = page.getByLabel(/^Stellenbezeichnung/);
-  await expect(title).not.toHaveValue("");
-  const positionTitle = await title.inputValue();
+  const title = page
+    .getByRole("region", { name: "Stelle" })
+    .locator("dd")
+    .first();
+  await expect(title).not.toHaveText("");
+  const positionTitle = (await title.textContent()) ?? "";
 
   await gotoLeadStep(page, "Freigabe");
   await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();

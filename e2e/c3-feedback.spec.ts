@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import {
   captureDownload,
   docxText,
@@ -11,12 +11,14 @@ import {
   addProjectLink,
   createProject,
   createProjectWithLeads,
+  editReviewSection,
   fillProfile,
   gotoLeadStep,
   gotoProjectStep,
   openLead,
   PORTAL_LINK,
   releaseLead,
+  saveReviewSection,
   uploadCvPdf,
 } from "./flows";
 
@@ -66,13 +68,18 @@ test("C3 feedback: Stelle from the project, overridden per lead (R4)", async ({
   // One lead gets its own value; the hint names what applies otherwise.
   await projectStep(page, "Leads");
   await openLead(page, "Muster AG");
-  const leadField = page.getByLabel("Stelle im Anschreiben ({Stelle})");
+  const position = page.getByRole("region", { name: "Stelle" });
+  await expect(
+    position.getByText("Industriekaufmann", { exact: true }),
+  ).toBeVisible();
+  const form = await editReviewSection(page, "Stelle");
+  const leadField = form.getByLabel("Stelle im Anschreiben ({Stelle})");
   await expect(leadField).toHaveValue("");
   await expect(leadField).toHaveAccessibleDescription(
     /Leer gelassen steht im Anschreiben: „Industriekaufmann“/,
   );
   await leadField.fill("Kaufmann für Büromanagement");
-  await page.getByRole("button", { name: "Lead speichern" }).click();
+  await saveReviewSection(form);
   await expect(page.getByRole("status")).toContainText("Gespeichert.");
 
   const other = await coverLetterText(page, "Beispiel GmbH");
@@ -83,7 +90,7 @@ test("C3 feedback: Stelle from the project, overridden per lead (R4)", async ({
   // Both values survive a reload.
   await page.reload();
   await gotoLeadStep(page, "Prüfen");
-  await expect(page.getByLabel("Stelle im Anschreiben ({Stelle})")).toHaveValue(
+  await expect(page.getByRole("region", { name: "Stelle" })).toContainText(
     "Kaufmann für Büromanagement",
   );
   await projectStep(page, "Links");
@@ -121,13 +128,15 @@ test("C3 feedback: the project's only link is the entered link; the LLM's other 
   // The project link differs from the one the LLM answered with.
   await createProjectWithLeads(page, "valid-original-sources");
   await openLead(page, "Beispiel GmbH");
-  const links = page.getByRole("group", { name: "Links", exact: true });
+  const links = page.getByRole("region", { name: "Links", exact: true });
   await expect(
-    links.getByLabel("Eingegebener Link zur Anzeige", { exact: true }),
-  ).toHaveValue("https://example.org/stellen/123");
+    links.getByRole("link", { name: "https://example.org/stellen/123" }),
+  ).toHaveAttribute("href", "https://example.org/stellen/123");
   await expect(
-    links.getByLabel("Link der Quelle 4", { exact: true }),
-  ).toHaveValue(PORTAL_LINK);
+    page
+      .getByRole("list", { name: "Quellen der Recherche" })
+      .getByRole("link", { name: PORTAL_LINK }),
+  ).toHaveAttribute("href", PORTAL_LINK);
 });
 
 test("C3 feedback: the prompt carries the original-posting and source rules (R2, R3)", async ({
@@ -149,138 +158,137 @@ test("C3 feedback: the prompt carries the original-posting and source rules (R2,
   }
 });
 
-test("C3 feedback: pasted links fill the Links block with working open links (R1-R3)", async ({
+/** Link targets in the order shown in the Links block. */
+async function hrefs(links: Locator): Promise<string[]> {
+  return links
+    .getByRole("link")
+    .evaluateAll((all) => all.map((link) => link.getAttribute("href") ?? ""));
+}
+
+const EXPECTED_SOURCES = [
+  [
+    "Original-Ausschreibung",
+    "https://karriere.example.org/stellen/industriekaufmann-2027",
+  ],
+  ["Impressum", "https://example.org/impressum"],
+  ["https://example.org/ueber-uns", "https://example.org/ueber-uns"],
+] as const;
+
+test("C3 feedback: pasted links fill the Links block with working open links (R1-R3; 005 FR-002)", async ({
   page,
 }) => {
   await openSourcesLead(page);
-  const links = page.getByRole("group", { name: "Links", exact: true });
+  const links = page.getByRole("region", { name: "Links", exact: true });
   await expect(links).toBeVisible();
 
-  // The Links block comes before all other groups of the review form.
-  const groupNames = await page
-    .locator("form fieldset")
-    .evaluateAll((sets) =>
-      sets.map((set) => set.querySelector("legend")?.textContent ?? ""),
-    );
-  expect(groupNames[0]).toBe("Links");
-  expect(groupNames).toContain("Stelle");
-  expect(groupNames.indexOf("Links")).toBeLessThan(
-    groupNames.indexOf("Stelle"),
-  );
+  // The Links block comes before all other sections of the review.
+  const sections = await page.locator(".review-section h2").allTextContents();
+  expect(sections[0]).toBe("Links");
+  expect(sections).toContain("Stelle");
 
+  // One row per link: its label and the address, opening in a new tab.
   for (const [label, value] of Object.entries(LINK_FIELDS)) {
-    await expect(links.getByLabel(label, { exact: true })).toHaveValue(value);
+    const row = links.getByRole("listitem").filter({ hasText: label });
+    await expect(row.getByRole("link")).toHaveAttribute("href", value);
   }
-  const expectedSources = [
-    "https://karriere.example.org/stellen/industriekaufmann-2027",
-    "https://example.org/impressum",
-    "https://example.org/ueber-uns",
-  ];
-  for (const [index, url] of expectedSources.entries()) {
+  // Sources: the title is the link text, without a title the address.
+  const sources = page.getByRole("list", { name: "Quellen der Recherche" });
+  for (const [text, url] of EXPECTED_SOURCES) {
     await expect(
-      links.getByLabel(`Link der Quelle ${index + 1}`, { exact: true }),
-    ).toHaveValue(url);
-    await expect(
-      links.getByLabel(`Titel der Quelle ${index + 1} (optional)`, {
-        exact: true,
-      }),
-    ).toBeVisible();
+      sources.getByRole("link", { name: `${text} (neuer Tab)`, exact: true }),
+    ).toHaveAttribute("href", url);
   }
-  await expect(
-    links.getByLabel("Link der Quelle 4", { exact: true }),
-  ).toHaveCount(0);
+  await expect(sources.getByRole("listitem")).toHaveCount(3);
 
-  // Every "Öffnen" link opens the field's value in a new, isolated tab.
-  const openLinks = links.getByRole("link", { name: /^Öffnen: / });
-  await expect(openLinks).toHaveCount(
-    Object.keys(LINK_FIELDS).length + expectedSources.length,
-  );
-  const hrefs: string[] = [];
-  for (const link of await openLinks.all()) {
+  for (const link of await links.getByRole("link").all()) {
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", /noopener/);
-    hrefs.push((await link.getAttribute("href")) ?? "");
   }
-  expect(hrefs).toEqual([...Object.values(LINK_FIELDS), ...expectedSources]);
+  expect(await hrefs(links)).toEqual([
+    ...Object.values(LINK_FIELDS),
+    ...EXPECTED_SOURCES.map(([, url]) => url),
+  ]);
 });
 
-test("C3 feedback: links can be edited, extended and removed, and survive a reload (R1)", async ({
+test("C3 feedback: links can be edited, extended and removed, and survive a reload (R1; 005 FR-003)", async ({
   page,
 }) => {
   await openSourcesLead(page);
-  const links = page.getByRole("group", { name: "Links", exact: true });
+  const links = page.getByRole("region", { name: "Links", exact: true });
   const portal = "https://karriere.example.org/bewerben/neu";
-  await links.getByLabel("Bewerbungsportal", { exact: true }).fill(portal);
-
-  await links.getByRole("button", { name: "Quelle hinzufügen" }).click();
-  const newUrl = links.getByLabel("Link der Quelle 4", { exact: true });
-  await expect(newUrl).toBeFocused();
-  await newUrl.fill("https://example.org/karriere");
-  await links
-    .getByLabel("Titel der Quelle 4 (optional)", { exact: true })
-    .fill("Karriere");
-
-  await links.getByRole("button", { name: "Entfernen: Quelle 2" }).click();
-  await expect(
-    links.getByRole("button", { name: "Quelle hinzufügen" }),
-  ).toBeFocused();
-  await expect(
-    links.getByLabel("Link der Quelle 4", { exact: true }),
-  ).toHaveCount(0);
-  await expect(page.getByText("Ungespeicherte Änderungen")).toBeVisible();
-
-  await page.getByRole("button", { name: "Lead speichern" }).click();
+  const row = await editReviewSection(page, "Bewerbungsportal");
+  await expect(row.getByLabel("Bewerbungsportal")).toBeFocused();
+  await row.getByLabel("Bewerbungsportal").fill(portal);
+  await saveReviewSection(row);
   await expect(page.getByRole("status")).toContainText("Gespeichert.");
-  // After saving nothing is pending, also with added and removed rows.
+  await expect(
+    page.getByRole("button", { name: "Bearbeiten: Bewerbungsportal" }),
+  ).toBeFocused();
+
+  const add = links.getByRole("button", { name: "Quelle hinzufügen" });
+  await add.click();
+  const added = page.getByRole("form", { name: "Neue Quelle" });
+  await expect(added.getByLabel("Titel der Quelle 4 (optional)")).toBeFocused();
+  await added.getByLabel("Titel der Quelle 4 (optional)").fill("Karriere");
+  await added
+    .getByLabel("Link der Quelle 4")
+    .fill("https://example.org/karriere");
+  await saveReviewSection(added);
+  await expect(add).toBeFocused();
+
+  const second = await editReviewSection(page, "Quelle 2");
+  await second.getByRole("button", { name: "Entfernen: Quelle 2" }).click();
+  await expect(second).toHaveCount(0);
+  await expect(add).toBeFocused();
   await expect(page.getByText("Ungespeicherte Änderungen")).toHaveCount(0);
 
   await page.reload();
   await gotoLeadStep(page, "Prüfen");
-  const again = page.getByRole("group", { name: "Links", exact: true });
-  await expect(
-    again.getByLabel("Bewerbungsportal", { exact: true }),
-  ).toHaveValue(portal);
-  const order = [
+  const again = page.getByRole("region", { name: "Links", exact: true });
+  expect(await hrefs(again)).toEqual([
+    LINK_FIELDS["Eingegebener Link zur Anzeige"],
+    LINK_FIELDS["Original-Ausschreibung des Unternehmens"],
+    portal,
+    LINK_FIELDS["Website des Unternehmens"],
     "https://karriere.example.org/stellen/industriekaufmann-2027",
     "https://example.org/ueber-uns",
     "https://example.org/karriere",
-  ];
-  for (const [index, url] of order.entries()) {
-    await expect(
-      again.getByLabel(`Link der Quelle ${index + 1}`, { exact: true }),
-    ).toHaveValue(url);
-  }
-  await expect(
-    again.getByLabel("Link der Quelle 4", { exact: true }),
-  ).toHaveCount(0);
+  ]);
 });
 
 test("C3 feedback: an invalid link is reported and nothing is saved (FR-050)", async ({
   page,
 }) => {
   await openSourcesLead(page);
-  const links = page.getByRole("group", { name: "Links", exact: true });
-  const field = links.getByLabel("Original-Ausschreibung des Unternehmens", {
-    exact: true,
-  });
+  const form = await editReviewSection(
+    page,
+    "Original-Ausschreibung des Unternehmens",
+  );
+  const field = form.getByLabel("Original-Ausschreibung des Unternehmens");
   await field.fill("kaputt");
-  await page.getByRole("button", { name: "Lead speichern" }).click();
+  await form.getByRole("button", { name: "Speichern" }).click();
 
   await expect(field).toHaveAttribute("aria-invalid", "true");
-  const error = links.getByText(INVALID_URL_MESSAGE);
-  await expect(error).toBeVisible();
+  const error = form.getByRole("alert");
+  await expect(error).toContainText(INVALID_URL_MESSAGE);
   const errorId = await error.getAttribute("id");
   expect(errorId).toBeTruthy();
   await expect(field).toHaveAttribute("aria-describedby", errorId ?? "");
-  await expect(page.getByRole("alert")).toBeVisible();
+  // The section stays open with the input (005 edge case).
+  await expect(field).toHaveValue("kaputt");
 
   await page.reload();
   await gotoLeadStep(page, "Prüfen");
   await expect(
     page
-      .getByRole("group", { name: "Links", exact: true })
-      .getByLabel("Original-Ausschreibung des Unternehmens", { exact: true }),
-  ).toHaveValue(LINK_FIELDS["Original-Ausschreibung des Unternehmens"]);
+      .getByRole("region", { name: "Links", exact: true })
+      .getByRole("listitem")
+      .filter({ hasText: "Original-Ausschreibung des Unternehmens" })
+      .getByRole("link"),
+  ).toHaveAttribute(
+    "href",
+    LINK_FIELDS["Original-Ausschreibung des Unternehmens"],
+  );
 });
 
 test("C3 feedback: a released lead shows its links read-only (R1)", async ({
@@ -298,12 +306,15 @@ test("C3 feedback: a released lead shows its links read-only (R1)", async ({
   await releaseLead(page, await pdfFile("Anschreiben.pdf", 1, { width: 500 }));
   await gotoLeadStep(page, "Prüfen");
 
-  const links = page.getByRole("group", { name: "Links", exact: true });
+  const links = page.getByRole("region", { name: "Links", exact: true });
   await expect(links).toBeVisible();
   await expect(links.getByRole("textbox")).toHaveCount(0);
-  const openLinks = links.getByRole("link", { name: /^Öffnen: / });
-  await expect(openLinks).toHaveCount(7);
-  await expect(openLinks.first()).toHaveAttribute("target", "_blank");
+  await expect(links.getByRole("button")).toHaveCount(0);
+  await expect(links.getByRole("link")).toHaveCount(7);
+  await expect(links.getByRole("link").first()).toHaveAttribute(
+    "target",
+    "_blank",
+  );
 });
 
 test("C3 feedback: data from version 1 opens and is upgraded to version 2 (FR-053)", async ({
@@ -387,9 +398,11 @@ test("C3 feedback: data from version 1 opens and is upgraded to version 2 (FR-05
   await gotoLeadStep(page, "Prüfen");
   await expect(
     page
-      .getByRole("group", { name: "Links", exact: true })
-      .getByLabel("Bewerbungsportal", { exact: true }),
-  ).toHaveValue("https://jobs.example.org/bewerben/123");
+      .getByRole("region", { name: "Links", exact: true })
+      .getByRole("listitem")
+      .filter({ hasText: "Bewerbungsportal" })
+      .getByRole("link"),
+  ).toHaveAttribute("href", "https://jobs.example.org/bewerben/123");
 
   const upgraded = await page.evaluate(
     () =>

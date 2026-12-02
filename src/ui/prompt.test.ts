@@ -45,6 +45,14 @@ describe("buildPrompt (FR-013, FR-014)", () => {
     expect(prompt).toContain('"originalPostingUrl"');
   });
 
+  it("asks for a postal address only when it differs from the company's (005 FR-010)", () => {
+    const prompt = buildPrompt(project, de);
+    expect(prompt).toContain(
+      'Gib "postalAddress" nur an, wenn die Bewerbung an eine andere Anschrift geht als die Firmenanschrift',
+    );
+    expect(prompt).not.toContain("E-Mail-Adresse oder Postanschrift");
+  });
+
   it("does not put the project's Stelle into the prompt (FR-014)", () => {
     expect(
       buildPrompt({ ...project, position: "Geheimtipp-Stelle" }, de),

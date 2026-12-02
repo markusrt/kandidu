@@ -46,6 +46,39 @@ function hasAddress(address: Address | undefined): address is Address {
   );
 }
 
+function addressKey(address: Address | undefined): string[] {
+  const part = (text: string | undefined) =>
+    (text ?? "").toLowerCase().replace(/\s+/g, "");
+  return [
+    part(address?.street),
+    part(address?.postalCode),
+    part(address?.city),
+  ];
+}
+
+/**
+ * Same street, postal code and city, ignoring case and whitespace; the country
+ * is not compared (005 FR-008, FR-011).
+ */
+export function sameAddress(
+  a: Address | undefined,
+  b: Address | undefined,
+): boolean {
+  const [x, y] = [addressKey(a), addressKey(b)];
+  return x.every((part, index) => part === y[index]);
+}
+
+/**
+ * A postal address with content that is not the company address (005
+ * FR-007, FR-008). The letter still uses any stored one (`letterAddress`).
+ */
+export function hasDifferingPostalAddress(
+  lead: Pick<Lead, "company" | "application">,
+): boolean {
+  const postal = lead.application.postalAddress;
+  return hasAddress(postal) && !sameAddress(postal, lead.company.address);
+}
+
 /** The postal address of the application channel wins over the company address. */
 export function letterAddress(lead: Lead): Address {
   if (hasAddress(lead.application.postalAddress)) {

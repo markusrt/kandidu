@@ -1,14 +1,27 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   LEAD_LIMITS,
+  type Lead,
   type LeadLinkField,
-  type LeadLinkIssue,
+  leadLinkIssues,
 } from "../../domain/lead";
 import { isHttpUrl } from "../../domain/profile";
 import { useMessages } from "../i18n";
-import type { LeadForm, SourceRow } from "./leadForm";
+import {
+  draftFromForm,
+  formFromLead,
+  type LeadForm,
+  type SourceRow,
+} from "./leadForm";
+import {
+  type EditIssue,
+  EditorForm,
+  useEditor,
+  useReviewEdit,
+} from "./reviewEdit";
 
-// "Links" block at the top of the lead review (FR-050, C2 feedback R1).
+// "Links" block at the top of the lead (FR-050; 005 FR-002, FR-003): one row
+// per link, each opens in a new tab and, in review, edits on its own.
 
 const FIXED: readonly LeadLinkField[] = [
   "sourceUrl",
@@ -17,53 +30,311 @@ const FIXED: readonly LeadLinkField[] = [
   "companyWebsite",
 ];
 
-let rowCounter = 0;
-
-/** Row index in the form for the n-th source of the draft (empty rows are skipped there). */
-function rowOfSource(rows: readonly SourceRow[], source: number): number {
-  let seen = -1;
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i];
-    if (row && (row.title.trim() || row.url.trim())) seen += 1;
-    if (seen === source) return i;
-  }
-  return -1;
+/** The first link problem of one field or source after applying `patch`. */
+function useLinkIssue(lead: Lead) {
+  const t = useMessages().review.links;
+  return (
+    patch: Partial<LeadForm>,
+    field: LeadLinkField | number,
+  ): EditIssue | undefined => {
+    const draft = draftFromForm({ ...formFromLead(lead), ...patch });
+    const issue = leadLinkIssues(draft).find((candidate) =>
+      typeof field === "number"
+        ? typeof candidate.field === "object" &&
+          candidate.field.source === field
+        : candidate.field === field,
+    );
+    return issue ? { message: t.errors[issue.code] } : undefined;
+  };
 }
 
-function OpenLink({ url, label }: { url: string; label: string }) {
-  const m = useMessages();
-  if (!isHttpUrl(url.trim())) return null;
+function ExternalLink({ url, text }: { url: string; text: string }) {
+  const t = useMessages().review.links;
+  if (!isHttpUrl(url)) {
+    return (
+      <span className="link-value">
+        <span className="url">{url}</span>{" "}
+        <span className="field-error">{t.notLink}</span>
+      </span>
+    );
+  }
   return (
     <a
-      href={url.trim()}
+      className="link-value"
+      href={url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={m.review.links.openLabel(label)}
     >
-      {m.review.links.open}
+      {text}
+      <span className="visually-hidden"> {t.newTab}</span>
     </a>
   );
 }
 
-export function LeadLinks({
-  form,
-  locked,
-  issues,
-  showIssues,
+function UrlField({
+  id,
+  label,
+  value,
+  issueId,
+  invalid,
   onChange,
 }: {
-  form: LeadForm;
-  locked: boolean;
-  issues: readonly LeadLinkIssue[];
-  /** Field errors are shown once a save was attempted. */
-  showIssues: boolean;
-  onChange: (patch: Partial<LeadForm>) => void;
+  id: string;
+  label: string;
+  value: string;
+  issueId: string;
+  invalid: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        type="url"
+        inputMode="url"
+        value={value}
+        maxLength={LEAD_LIMITS.url}
+        placeholder="https://"
+        aria-invalid={invalid ? true : undefined}
+        aria-describedby={invalid ? issueId : undefined}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
+  );
+}
+
+function FixedRow({
+  lead,
+  field,
+  label,
+}: {
+  lead: Lead;
+  field: LeadLinkField;
+  label: string;
+}) {
+  const m = useMessages();
+  const edit = useReviewEdit();
+  const id = useId();
+  const linkIssue = useLinkIssue(lead);
+  const value = formFromLead(lead)[field].trim();
+  const editor = useEditor<{ url: string }>({
+    initial: () => ({ url: formFromLead(lead)[field] }),
+    toPatch: ({ url }) => ({ [field]: url }),
+    validate: ({ url }) => linkIssue({ [field]: url }, field),
+  });
+  if (!value && !edit) return null;
+  if (editor.open) {
+    return (
+      <li className="link-row editing">
+        <EditorForm editor={editor} label={m.review.editSection(label)}>
+          <UrlField
+            id={id}
+            label={label}
+            value={editor.values.url}
+            issueId={editor.issueId}
+            invalid={editor.issue !== undefined}
+            onChange={(url) => editor.set({ url })}
+          />
+        </EditorForm>
+      </li>
+    );
+  }
+  return (
+    <li className="link-row">
+      <span className="link-label">{label}</span>
+      {value && <ExternalLink url={value} text={value} />}
+      {edit && (
+        <button
+          type="button"
+          className="secondary small"
+          ref={editor.opener}
+          aria-label={
+            value ? m.review.editSection(label) : m.review.addTo(label)
+          }
+          onClick={editor.start}
+        >
+          {value ? m.review.edit : m.review.add}
+        </button>
+      )}
+    </li>
+  );
+}
+
+function withSource(
+  rows: readonly SourceRow[],
+  index: number,
+  row: SourceRow | undefined,
+): SourceRow[] {
+  const next = [...rows];
+  if (row) next[index] = row;
+  else next.splice(index, 1);
+  return next;
+}
+
+function SourceEditor({
+  lead,
+  index,
+  editor,
+  onRemove,
+}: {
+  lead: Lead;
+  index: number;
+  editor: ReturnType<typeof useSourceEditor>;
+  onRemove?: (() => void) | undefined;
 }) {
   const m = useMessages();
   const t = m.review.links;
+  const id = useId();
+  const n = index + 1;
+  return (
+    <EditorForm
+      editor={editor}
+      label={
+        index < (lead.sources?.length ?? 0) ? t.editSource(n) : t.newSource
+      }
+    >
+      <div className="field">
+        <label htmlFor={`${id}-title`}>{t.sourceTitle(n)}</label>
+        <input
+          id={`${id}-title`}
+          value={editor.values.title}
+          maxLength={LEAD_LIMITS.sourceTitle}
+          onChange={(event) => editor.set({ title: event.target.value })}
+        />
+      </div>
+      <UrlField
+        id={`${id}-url`}
+        label={t.sourceRowUrl(n)}
+        value={editor.values.url}
+        issueId={editor.issueId}
+        invalid={editor.issue !== undefined}
+        onChange={(url) => editor.set({ url })}
+      />
+      {onRemove && (
+        <button
+          type="button"
+          className="secondary small"
+          aria-label={t.removeSource(n)}
+          onClick={onRemove}
+        >
+          {t.remove}
+        </button>
+      )}
+    </EditorForm>
+  );
+}
+
+function useSourceEditor(lead: Lead, index: number, onClosed?: () => boolean) {
+  const linkIssue = useLinkIssue(lead);
+  const t = useMessages().review.links;
+  const rows = () => formFromLead(lead).sources;
+  return useEditor<{ title: string; url: string }>({
+    initial: () => {
+      const row = rows()[index];
+      return { title: row?.title ?? "", url: row?.url ?? "" };
+    },
+    toPatch: ({ title, url }) => ({
+      sources: withSource(rows(), index, { key: `row-${index}`, title, url }),
+    }),
+    validate: ({ title, url }) => {
+      if (!title.trim() && !url.trim()) {
+        return { message: t.errors["link-invalid"] };
+      }
+      return linkIssue(
+        {
+          sources: withSource(rows(), index, {
+            key: `row-${index}`,
+            title,
+            url,
+          }),
+        },
+        index,
+      );
+    },
+    onClosed,
+  });
+}
+
+function SourceItem({
+  lead,
+  index,
+  onRemove,
+}: {
+  lead: Lead;
+  index: number;
+  onRemove: (index: number) => Promise<boolean>;
+}) {
+  const m = useMessages();
+  const t = m.review.links;
+  const edit = useReviewEdit();
+  const editor = useSourceEditor(lead, index);
+  const source = lead.sources?.[index];
+  if (!source) return null;
+  const n = index + 1;
+  if (editor.open) {
+    return (
+      <li className="link-row editing">
+        <SourceEditor
+          lead={lead}
+          index={index}
+          editor={editor}
+          onRemove={() =>
+            void onRemove(index).then((removed) => {
+              if (removed) editor.dismiss();
+            })
+          }
+        />
+      </li>
+    );
+  }
+  return (
+    <li className="link-row source">
+      <ExternalLink url={source.url} text={source.title || source.url} />
+      {edit && (
+        <button
+          type="button"
+          className="secondary small"
+          ref={editor.opener}
+          aria-label={t.editSource(n)}
+          onClick={editor.start}
+        >
+          {m.review.edit}
+        </button>
+      )}
+    </li>
+  );
+}
+
+function NewSource({ lead, onDone }: { lead: Lead; onDone: () => void }) {
+  const index = lead.sources?.length ?? 0;
+  const editor = useSourceEditor(lead, index, () => {
+    onDone();
+    return true;
+  });
+  const start = useRef(editor.start);
+  useEffect(() => start.current(), []);
+  if (!editor.open) return null;
+  return (
+    <li className="link-row editing">
+      <SourceEditor lead={lead} index={index} editor={editor} />
+    </li>
+  );
+}
+
+export function LeadLinks({ lead }: { lead: Lead }) {
+  const m = useMessages();
+  const t = m.review.links;
+  const edit = useReviewEdit();
   const idBase = useId();
+  const headingId = `${idBase}-heading`;
+  const sourcesId = `${idBase}-sources`;
   const addButton = useRef<HTMLButtonElement>(null);
-  const focusRow = useRef<string>(undefined);
+  const sourcesHeading = useRef<HTMLHeadingElement>(null);
+  const [adding, setAdding] = useState(false);
+  const [focusAdd, setFocusAdd] = useState(false);
+  const sources = lead.sources ?? [];
+  const full = sources.length >= LEAD_LIMITS.sources;
 
   const labels: Record<LeadLinkField, string> = {
     sourceUrl: t.sourceUrl,
@@ -72,193 +343,95 @@ export function LeadLinks({
     companyWebsite: t.companyWebsite,
   };
 
-  function issueFor(field: LeadLinkField | number): string | undefined {
-    if (!showIssues) return undefined;
-    const issue = issues.find((candidate) =>
-      typeof field === "number"
-        ? typeof candidate.field === "object" &&
-          rowOfSource(form.sources, candidate.field.source) === field
-        : candidate.field === field,
-    );
-    return issue ? t.errors[issue.code] : undefined;
-  }
-
-  function setRow(index: number, patch: Partial<SourceRow>) {
-    onChange({
-      sources: form.sources.map((row, i) =>
-        i === index ? { ...row, ...patch } : row,
-      ),
-    });
-  }
-
-  function addRow() {
-    rowCounter += 1;
-    const key = `new-${rowCounter}`;
-    focusRow.current = key;
-    onChange({ sources: [...form.sources, { key, title: "", url: "" }] });
-  }
-
-  // The removed row's button is gone; after the re-render focus goes to
-  // "Quelle hinzufügen" (enabled again by then) or to the sources group.
-  const focusAfterRemove = useRef(false);
-  const sourcesGroup = useRef<HTMLFieldSetElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs after a removal re-rendered the rows
+  // After adding, cancelling or removing a source, focus goes to "Quelle
+  // hinzufügen", or to the sources heading when the list is full.
   useEffect(() => {
-    if (!focusAfterRemove.current) return;
-    focusAfterRemove.current = false;
+    if (!focusAdd || adding) return;
+    setFocusAdd(false);
     const add = addButton.current;
-    (add && !add.disabled ? add : sourcesGroup.current)?.focus();
-  }, [form.sources.length]);
+    (add && !add.disabled ? add : sourcesHeading.current)?.focus();
+  }, [focusAdd, adding]);
 
-  function removeRow(index: number) {
-    focusAfterRemove.current = true;
-    onChange({ sources: form.sources.filter((_, i) => i !== index) });
+  async function remove(index: number): Promise<boolean> {
+    if (!edit) return false;
+    const rows = withSource(formFromLead(lead).sources, index, undefined);
+    const saved = (await edit.save({ sources: rows })) === "saved";
+    if (saved) setFocusAdd(true);
+    return saved;
   }
 
-  if (locked) {
-    const fixed = FIXED.map((field) => [field, form[field].trim()] as const)
-      .filter(([, url]) => url)
-      .map(([field, url]) => ({ label: labels[field], url }));
-    const sources = form.sources
-      .filter((row) => row.url.trim())
-      .map((row) => ({
-        label: row.title.trim() || row.url.trim(),
-        url: row.url,
-      }));
+  const fixedShown = FIXED.some((field) => formFromLead(lead)[field].trim());
+  if (!edit && !fixedShown && sources.length === 0) {
     return (
-      <fieldset className="lead-links">
-        <legend>{t.heading}</legend>
-        {fixed.length + sources.length === 0 ? (
-          <p>{t.none}</p>
-        ) : (
-          <ul className="item-list">
-            {[...fixed, ...sources].map(({ label, url }) => (
-              <li key={`${label}-${url}`}>
-                <span>
-                  {label}
-                  <br />
-                  <span className="url">{url}</span>
-                </span>
-                <OpenLink url={url} label={label} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </fieldset>
+      <section className="review-section" aria-labelledby={headingId}>
+        <h2 id={headingId}>{t.heading}</h2>
+        <p className="hint">{t.none}</p>
+      </section>
     );
   }
 
   return (
-    <fieldset className="lead-links">
-      <legend>{t.heading}</legend>
-      <p className="warning">{t.checkNotice}</p>
-      {FIXED.map((field) => {
-        const id = `${idBase}-${field}`;
-        const error = issueFor(field);
-        return (
-          <div className="field" key={field}>
-            <label htmlFor={id}>{labels[field]}</label>
-            <input
-              id={id}
-              type="url"
-              inputMode="url"
-              value={form[field]}
-              maxLength={LEAD_LIMITS.url}
-              placeholder="https://"
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? `${id}-error` : undefined}
-              onChange={(event) => onChange({ [field]: event.target.value })}
-            />
-            {error && (
-              <p id={`${id}-error`} className="field-error">
-                {error}
-              </p>
+    <section className="review-section" aria-labelledby={headingId}>
+      <h2 id={headingId}>{t.heading}</h2>
+      <ul className="link-list">
+        {FIXED.map((field) => (
+          <FixedRow
+            key={field}
+            lead={lead}
+            field={field}
+            label={labels[field]}
+          />
+        ))}
+      </ul>
+      {(edit || sources.length > 0) && (
+        <>
+          <h3 id={sourcesId} ref={sourcesHeading} tabIndex={-1}>
+            {t.sourcesHeading}
+          </h3>
+          {sources.length === 0 && !adding && (
+            <p className="hint">{t.noSources}</p>
+          )}
+          <ol className="link-list" aria-labelledby={sourcesId}>
+            {sources.map((_source, index) => (
+              <SourceItem
+                // biome-ignore lint/suspicious/noArrayIndexKey: a row edits the source at its position
+                key={index}
+                lead={lead}
+                index={index}
+                onRemove={remove}
+              />
+            ))}
+            {adding && (
+              <NewSource
+                lead={lead}
+                onDone={() => {
+                  setFocusAdd(true);
+                  setAdding(false);
+                }}
+              />
             )}
-            <OpenLink url={form[field]} label={labels[field]} />
-          </div>
-        );
-      })}
-
-      <fieldset ref={sourcesGroup} tabIndex={-1}>
-        <legend>{t.sourcesHeading}</legend>
-        {form.sources.length === 0 && <p>{t.noSources}</p>}
-        <ol className="source-list">
-          {form.sources.map((row, index) => {
-            const id = `${idBase}-source-${row.key}`;
-            const n = index + 1;
-            const error = issueFor(index);
-            return (
-              <li key={row.key}>
-                <div className="field">
-                  <label htmlFor={`${id}-title`}>{t.sourceTitle(n)}</label>
-                  <input
-                    id={`${id}-title`}
-                    value={row.title}
-                    maxLength={LEAD_LIMITS.sourceTitle}
-                    onChange={(event) =>
-                      setRow(index, { title: event.target.value })
-                    }
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor={`${id}-url`}>{t.sourceRowUrl(n)}</label>
-                  <input
-                    id={`${id}-url`}
-                    type="url"
-                    inputMode="url"
-                    value={row.url}
-                    maxLength={LEAD_LIMITS.url}
-                    placeholder="https://"
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby={error ? `${id}-error` : undefined}
-                    ref={(element) => {
-                      if (element && focusRow.current === row.key) {
-                        focusRow.current = undefined;
-                        element.focus();
-                      }
-                    }}
-                    onChange={(event) =>
-                      setRow(index, { url: event.target.value })
-                    }
-                  />
-                  {error && (
-                    <p id={`${id}-error`} className="field-error">
-                      {error}
-                    </p>
-                  )}
-                </div>
-                <span className="actions compact">
-                  <OpenLink
-                    url={row.url}
-                    label={row.title || t.sourceLabel(n)}
-                  />
-                  <button
-                    type="button"
-                    className="secondary small"
-                    aria-label={t.removeSource(n)}
-                    onClick={() => removeRow(index)}
-                  >
-                    {t.remove}
-                  </button>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        <button
-          type="button"
-          className="secondary"
-          ref={addButton}
-          disabled={form.sources.length >= LEAD_LIMITS.sources}
-          aria-describedby={`${idBase}-sources-hint`}
-          onClick={addRow}
-        >
-          {t.addSource}
-        </button>
-        <p id={`${idBase}-sources-hint`} className="hint">
-          {t.sourcesHint(LEAD_LIMITS.sources)}
-        </p>
-      </fieldset>
-    </fieldset>
+          </ol>
+          {edit && !adding && (
+            <div className="actions">
+              <button
+                type="button"
+                className="secondary small"
+                ref={addButton}
+                disabled={full}
+                aria-describedby={`${idBase}-sources-hint`}
+                onClick={() => setAdding(true)}
+              >
+                {t.addSource}
+              </button>
+              <p id={`${idBase}-sources-hint`} className="hint">
+                {full
+                  ? t.sourcesFull(LEAD_LIMITS.sources)
+                  : t.sourcesHint(LEAD_LIMITS.sources)}
+              </p>
+            </div>
+          )}
+        </>
+      )}
+    </section>
   );
 }

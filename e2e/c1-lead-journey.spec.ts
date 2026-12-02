@@ -16,11 +16,13 @@ import {
 import {
   copyPrompt,
   createProjectWithLeads,
+  editReviewSection,
   fillProfile,
   gotoLeadStep,
   openHome,
   openLead,
   profileLabel,
+  saveReviewSection,
   uploadCvPdf,
 } from "./flows";
 
@@ -156,13 +158,16 @@ test("C1 journey: profile → templates → CV → project → prompt → answer
   // Review: edit the motivation, persist across reload.
   await openLead(page, "Beispiel GmbH");
   const newMotivation = "Erster neuer Absatz.\n\nZweiter neuer Absatz.";
-  await page.getByLabel("Motivationsteil", { exact: true }).fill(newMotivation);
-  await page.getByRole("button", { name: "Lead speichern" }).click();
+  const motivation = await editReviewSection(page, "Motivationsteil");
+  await motivation
+    .getByLabel("Motivationsteil", { exact: true })
+    .fill(newMotivation);
+  await saveReviewSection(motivation);
   await expect(page.getByRole("status")).toContainText("Gespeichert.");
   await page.reload();
-  await expect(page.getByLabel("Motivationsteil", { exact: true })).toHaveValue(
-    newMotivation,
-  );
+  const saved = page.getByRole("region", { name: "Motivationsteil" });
+  await expect(saved.getByText("Erster neuer Absatz.")).toBeVisible();
+  await expect(saved.getByText("Zweiter neuer Absatz.")).toBeVisible();
 
   // Cover letter DOCX.
   await gotoLeadStep(page, "Anschreiben");

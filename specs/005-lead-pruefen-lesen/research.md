@@ -65,6 +65,7 @@ No `NEEDS CLARIFICATION` in the spec. Decisions on the open design points:
 
 ## R8 Heading
 
-- **Decision**: h1 "Lead prüfen" in review and "Angaben zum Lead" outside it
-  (U09: the page no longer says "bearbeiten" when nothing can be edited). Step
-  names stay as they are (006).
+- **Decision**: the h1 stays "Lead prüfen und bearbeiten" in 005. Naming the
+  read-only view and the step (U09) belongs to 006, which renames steps and
+  reuses these sections on "Vorbereitung"; changing the heading here would
+  collide with that work. Raised as a gate question.

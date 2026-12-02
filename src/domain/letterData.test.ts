@@ -3,11 +3,13 @@ import type { Lead } from "./lead";
 import {
   buildCoverLetterData,
   buildCvData,
+  hasDifferingPostalAddress,
   type LetterFormatter,
   letterAddress,
   letterPosition,
   missingValues,
   salutationKind,
+  sameAddress,
 } from "./letterData";
 import { sampleLead, sampleProfile } from "./testing";
 
@@ -151,5 +153,64 @@ describe("missingValues", () => {
         data,
       ),
     ).toEqual(["AnsprechpartnerNachname", "Motivation"]);
+  });
+});
+
+describe("sameAddress and hasDifferingPostalAddress (005 FR-008)", () => {
+  const company = {
+    street: "Hauptstraße 5",
+    postalCode: "54321",
+    city: "Beispielstadt",
+  };
+
+  it("ignores case, whitespace and the country", () => {
+    expect(
+      sameAddress(company, {
+        street: " hauptstraße  5",
+        postalCode: "54 321",
+        city: "BEISPIELSTADT",
+        country: "Deutschland",
+      }),
+    ).toBe(true);
+  });
+
+  it("differs on any of street, postal code or city, also a missing part", () => {
+    expect(sameAddress(company, { ...company, street: "Hauptstraße 7" })).toBe(
+      false,
+    );
+    expect(sameAddress(company, { ...company, postalCode: "54322" })).toBe(
+      false,
+    );
+    expect(
+      sameAddress(company, { street: company.street, city: company.city }),
+    ).toBe(false);
+    expect(sameAddress(undefined, {})).toBe(true);
+  });
+
+  it("counts only a postal address with content that is not the company's", () => {
+    const lead = (postalAddress?: object) =>
+      sampleLead({
+        application: {
+          channel: "post",
+          ...(postalAddress ? { postalAddress } : {}),
+        },
+      });
+    expect(hasDifferingPostalAddress(lead())).toBe(false);
+    expect(hasDifferingPostalAddress(lead({ country: "Deutschland" }))).toBe(
+      false,
+    );
+    expect(
+      hasDifferingPostalAddress(lead({ ...company, city: "beispielstadt " })),
+    ).toBe(false);
+    const other = lead({
+      street: "Postfach 1",
+      postalCode: "54321",
+      city: "Beispielstadt",
+    });
+    expect(hasDifferingPostalAddress(other)).toBe(true);
+    // The letter keeps using a stored postal address (SC-007).
+    expect(
+      letterAddress(lead({ ...company, street: "hauptstraße 5" })).street,
+    ).toBe("hauptstraße 5");
   });
 });

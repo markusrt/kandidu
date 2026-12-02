@@ -5,6 +5,7 @@ import {
   createProjectWithLeads,
   openLead,
   PORTAL_LINK,
+  saveReviewSection,
   setupReleasedLead,
 } from "./flows";
 
@@ -84,12 +85,14 @@ test("C3 mobile: the links block fits 360 px with a long URL", async ({
     PORTAL_LINK,
   );
   await openLead(page, "Beispiel GmbH");
+  const long = `https://example.org/quellen/${"sehr-lange-kennung-".repeat(8)}ende`;
   await page.getByRole("button", { name: "Quelle hinzufügen" }).click();
-  await page
-    .getByLabel("Link der Quelle 4")
-    .fill(`https://example.org/quellen/${"sehr-lange-kennung-".repeat(8)}ende`);
-  await page.getByLabel("Titel der Quelle 4 (optional)").fill("Lange Quelle");
-  await page.getByRole("button", { name: "Lead speichern" }).click();
+  const added = page.getByRole("form", { name: "Neue Quelle" });
+  await added.getByLabel("Link der Quelle 4").fill(long);
+  await expectNoHorizontalScroll(page, "links block while editing");
+  await saveReviewSection(added);
   await expect(page.getByRole("status")).toContainText("Gespeichert.");
+  // Without a title the row shows the whole address as its link.
+  await expect(page.getByRole("link", { name: long })).toBeVisible();
   await expectNoHorizontalScroll(page, "links block");
 });
