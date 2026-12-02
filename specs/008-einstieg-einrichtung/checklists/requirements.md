@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,8 @@
 
 ## Notes
 
-- Validated on 2026-12-02. One marker remains (Assumptions): whether demo
-  templates should generate PDFs too (would change 003 FR-014/FR-015). The
-  spec assumes no change. SC-001 needs test persons at the gate.
+- Validated on 2026-12-02. The marker on demo templates is resolved (spec
+  `## Clarifications`, session 2026-12-02): they generate PDFs too (US5,
+  changes 003 FR-014/FR-015/FR-017). Owner may veto that the demo CV does not
+  count as done because of its example text. SC-001 needs test persons at the
+  gate.
