@@ -89,8 +89,12 @@
   finding of the first S1 version (current-page link without underline) was
   fixed before commit. Checks: `006-lead-ablauf`, `c2-a11y`, `design` 44
   passed; with `c3-manage`, `c3-lifecycle`, `c2-mobile` all passed.
-- Next action: full `pnpm verify`, then report S1 to the coordinator with
-  360 px images; then T017 (C1 gate) with the owner's answer. Model routing:
+- `KANDIDU_E2E_PORT=4196 pnpm verify` on `2ebf2f3` (2026-12-08): exit 0 —
+  lint (warnings only), typecheck, architecture, unit 34 files / 441 tests,
+  build, e2e 222 passed / 18 skipped.
+- Next action: S1 reported to the coordinator with 360 px images; wait for
+  the owner's answer (questions: "als Nächstes", ship mode, names kept on
+  phones), then T017 (C1 gate). Model routing:
   no delegated `[ROUTINE]` tasks; the review ran as an Amp subagent.
 
 ## 005-lead-pruefen-lesen (parallel feature, started 2026-12-02)
