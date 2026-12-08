@@ -1315,4 +1315,9 @@ button.icon-button {
   .stepper .stepper-extra a[aria-current="page"] {
     border: var(--border-width) solid CanvasText;
   }
+  /* Box shadows vanish here; the next step keeps its ring as an outline. */
+  .stepper .next .stepper-number {
+    outline: 2px solid CanvasText;
+    outline-offset: 1px;
+  }
 }

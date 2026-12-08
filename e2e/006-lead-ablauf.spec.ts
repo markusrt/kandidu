@@ -317,6 +317,18 @@ test("006 US2: a lead in review can take notes; the appointment comes after send
   await notes(page).getByRole("button", { name: "Speichern" }).click();
   await expect(notes(page)).toContainText("Anfahrt prüfen");
 
+  // Saving without a change closes the editor and announces nothing.
+  await page.reload();
+  await notes(page)
+    .getByRole("button", { name: "Bearbeiten: Deine Notizen" })
+    .click();
+  await notes(page).getByRole("button", { name: "Speichern" }).click();
+  await expect(
+    notes(page).getByRole("textbox", { name: "Deine Notizen" }),
+  ).toHaveCount(0);
+  // The live region is hidden while empty.
+  await expect(page.locator("main > .live")).toBeEmpty();
+
   // Unsaved change: leaving asks first (edge case).
   await notes(page)
     .getByRole("button", { name: "Bearbeiten: Deine Notizen" })
