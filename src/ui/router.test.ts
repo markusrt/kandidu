@@ -26,6 +26,15 @@ describe("router", () => {
       "#/projekte/p1/leads/l1/paket",
       { name: "lead", projectId: "p1", leadId: "l1", step: "paket" },
     ],
+    [
+      "#/projekte/p1/leads/l1/vorbereitung",
+      { name: "lead", projectId: "p1", leadId: "l1", step: "vorbereitung" },
+    ],
+    // 006 FR-008: old bookmarks of the history page keep working.
+    [
+      "#/projekte/p1/leads/l1/verlauf",
+      { name: "lead", projectId: "p1", leadId: "l1", step: "verlauf" },
+    ],
     ["#/projekte/p1/unbekannt", { name: "notFound" }],
     ["#/einrichtung/nachweise/x", { name: "notFound" }],
     ["#/projekte/%E0", { name: "notFound" }],

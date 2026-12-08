@@ -12,6 +12,7 @@ import {
   leadLinkIssues,
   reviseLead,
   setCoverLetterPdf,
+  setPreparationNote,
   validateLeadDraft,
 } from "./lead";
 import { sampleLead } from "./testing";
@@ -428,6 +429,40 @@ describe("comments (FR-035)", () => {
     ).toBe("comment-not-found");
     expect(code(() => deleteComment(lead, "nope", NOW))).toBe(
       "comment-not-found",
+    );
+  });
+});
+
+describe("setPreparationNote (006 FR-006)", () => {
+  it("writes, trims and replaces the note in any status", () => {
+    for (const status of ["review", "ready", "sent", "rejected"] as const) {
+      const lead = setPreparationNote(
+        sampleLead({ status }),
+        "  Fragen zur Ausbildung  ",
+        NOW,
+      );
+      expect(lead.preparationNote).toBe("Fragen zur Ausbildung");
+      expect(lead.updatedAt).toBe(NOW);
+      expect(setPreparationNote(lead, "Neu", NOW).preparationNote).toBe("Neu");
+    }
+  });
+
+  it("removes the field for an empty text", () => {
+    const lead = setPreparationNote(
+      sampleLead({ preparationNote: "Alt" }),
+      "   ",
+      NOW,
+    );
+    expect("preparationNote" in lead).toBe(false);
+  });
+
+  it("accepts 5 000 characters after trimming and refuses 5 001", () => {
+    const lead = sampleLead();
+    expect(
+      setPreparationNote(lead, ` ${"x".repeat(5000)} `, NOW).preparationNote,
+    ).toHaveLength(5000);
+    expect(code(() => setPreparationNote(lead, "x".repeat(5001), NOW))).toBe(
+      "lead-invalid",
     );
   });
 });

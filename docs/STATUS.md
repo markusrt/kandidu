@@ -24,8 +24,15 @@
 - Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked), pnpm
   10.34.7 via corepack, Playwright Chromium installed.
 - Model routing: Amp session; `pnpm models:check` not applicable.
-- Next action: implement Phase 1 (T001–T004), then US2, US1, US3; stop at
-  T016/T017 (C1 gate).
+- Phase 1 and US2 done 2026-12-08 (T001–T008): `leadStepStates`,
+  `landingStep` (`src/domain/leadSteps.ts`), `setPreparationNote`, optional
+  `preparationNote` in the schema, route `vorbereitung`, new
+  `PreparationStep.tsx`. Checks: unit `src/domain src/storage
+  src/ui/router.test.ts` 17 files / 265 passed; typecheck, lint (no errors),
+  build; `e2e/006-lead-ablauf.spec.ts` 6 passed (desktop + Pixel 7).
+  Interim: the stepper lists six steps until US1; `design.spec.ts` (five
+  lead steps) is updated with US1.
+- Next action: US1 (T009–T013), then US3; stop at T016/T017 (C1 gate).
 
 ## 005-lead-pruefen-lesen (parallel feature, started 2026-12-02)
 

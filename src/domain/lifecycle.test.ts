@@ -433,3 +433,22 @@ describe("packages", () => {
     expect(code(() => setPackages(ready, [], NOW))).toBe("lead-invalid");
   });
 });
+
+describe("preparation note across status changes (006 edge case)", () => {
+  it("survives undo of sent and back to review", () => {
+    const ready = confirmGate(
+      sampleLead({ coverLetterPdf: pdf, preparationNote: "Notiz" }),
+      ok,
+      "h2",
+      NOW,
+    );
+    const sent = applyTransition(
+      ready,
+      { status: "sent", date: "2026-10-18" },
+      "h3",
+      NOW,
+    );
+    expect(undoLast(sent, NOW).preparationNote).toBe("Notiz");
+    expect(backToReview(ready, NOW).preparationNote).toBe("Notiz");
+  });
+});

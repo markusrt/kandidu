@@ -201,6 +201,12 @@ export const leadSchema = z.strictObject({
   history: z.array(statusEntry).min(1).refine(uniqueIds),
   comments: z.array(comment).refine(uniqueIds),
   packages: z.array(packageDef).refine(uniqueIds),
+  // 006 FR-017: optional, so records and backups without it stay valid.
+  preparationNote: z
+    .string()
+    .min(1)
+    .max(LEAD_LIMITS.preparationNote)
+    .optional(),
   createdAt: timestamp,
   updatedAt: timestamp,
 });

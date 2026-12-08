@@ -151,6 +151,8 @@ export interface Lead extends LeadDraft {
   readonly history: readonly StatusEntry[];
   readonly comments: readonly Comment[];
   readonly packages: readonly PackageDef[];
+  /** The person's own notes for the interview (006 FR-006); never in a prompt. */
+  readonly preparationNote?: string;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -168,6 +170,7 @@ export const LEAD_LIMITS = {
   sources: 20,
   sourceTitle: 200,
   letterPosition: 200,
+  preparationNote: 5_000,
 } as const;
 
 export type LeadErrorCode =
@@ -421,6 +424,25 @@ export function clearCoverLetterPdf(lead: Lead, now: string): Lead {
   assertReview(lead);
   const { coverLetterPdf: _pdf, ...rest } = lead;
   return { ...rest, updatedAt: now };
+}
+
+/**
+ * Writes the preparation note in any status (006 FR-006). The text is
+ * trimmed; an empty text removes the note.
+ */
+export function setPreparationNote(
+  lead: Lead,
+  text: string,
+  now: string,
+): Lead {
+  const note = text.trim();
+  if (note.length > LEAD_LIMITS.preparationNote) invalid();
+  const { preparationNote: _old, ...rest } = lead;
+  return {
+    ...rest,
+    ...(note ? { preparationNote: note } : {}),
+    updatedAt: now,
+  };
 }
 
 export const COMMENT_MAX = 2000;

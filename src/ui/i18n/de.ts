@@ -853,6 +853,7 @@ export const de = {
       coverLetter: "Anschreiben",
       gate: "Freigabe",
       package: "Paket",
+      preparation: "Vorbereitung",
       history: "Verlauf",
     },
     headingFallback: "Lead",
@@ -1204,6 +1205,35 @@ export const de = {
     deleteLabel: (n: number) => `Kommentar ${n} löschen`,
     deletePrompt: "Diesen Kommentar wirklich löschen?",
     deleteConfirm: "Ja, löschen",
+  },
+
+  preparation: {
+    heading: "Vorbereitung auf das Gespräch",
+    appointmentHeading: "Nächster Termin",
+    when: "Wann",
+    mode: "Art",
+    place: "Ort",
+    companyAddress: "Firmenanschrift",
+    companyAddressHint: "Für den Termin ist kein Ort eingetragen.",
+    noPlace: "Kein Ort bekannt",
+    link: "Link",
+    openLink: "Gespräch öffnen (neuer Tab)",
+    noLink: "Kein Link eingetragen",
+    noAppointment: "Kein kommender Termin eingetragen.",
+    addInvitation: "Einladung eintragen",
+    afterSending:
+      "Einen Gesprächstermin trägst du ein, sobald die Bewerbung versendet ist.",
+    notesHeading: "Deine Notizen",
+    noNotes: "Noch keine Notizen.",
+    writeNote: "Notiz schreiben",
+    edit: "Bearbeiten",
+    editNotes: "Bearbeiten: Deine Notizen",
+    noteCount: (used: number, max: number) =>
+      `${numberFormat.format(used)} von ${numberFormat.format(max)} Zeichen`,
+    noteSaved: "Notiz gespeichert.",
+    noteCleared: "Notiz gelöscht.",
+    noteTooLong: "Die Notiz ist zu lang (höchstens 5.000 Zeichen).",
+    factsIntro: "Die Angaben aus „Prüfen“ zum Nachlesen:",
   },
 
   markdown: {

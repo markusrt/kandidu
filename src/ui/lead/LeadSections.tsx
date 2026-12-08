@@ -58,7 +58,8 @@ function Facts({ items }: { items: readonly [string, ReactNode][] }) {
   );
 }
 
-function addressLines(address: Address | undefined): string[] {
+/** Street, postal code with city, country; empty parts left out. */
+export function addressLines(address: Address | undefined): string[] {
   const place = [address?.postalCode, address?.city]
     .map((part) => part?.trim())
     .filter(Boolean)
