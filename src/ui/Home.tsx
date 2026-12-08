@@ -80,6 +80,7 @@ export function Home() {
       project = createProject(title, newId(), nowIso());
     } catch (cause) {
       setError(errorMessage(cause, m));
+      document.getElementById(inputId)?.focus();
       return;
     }
     const ok = await commit(

@@ -465,8 +465,21 @@
   navigation belong to 006 US5.
 - After the fixes: unit 424; `e2e/008-start.spec.ts` plus design, c2-a11y,
   c3-manage, c2-mobile, c2-recovery 74 passed.
-- Next action: coordinator shows the 360 px states to the owner; then the
-  C2 gate (T024).
+- Coordinator re-check of `dd154ac` at 360 px (2026-12-02): S1–S3 and N1
+  hold; UX review for C2 done. Its last nit is fixed: an empty title now
+  moves focus to the title field (e2e asserts it).
+- `KANDIDU_E2E_PORT=4191 pnpm verify` on the final C2 tree: exit 0 (lint
+  warnings pre-existing only, typecheck, architecture, unit 424, build, e2e
+  218 passed / 18 skipped). Branch based on `origin/main` `1f07aa2`, still
+  current.
+- Preview: orb service `kandidu-008-preview`, portal
+  <https://t-03hcc7n1333ilri5d9tiydgq3-p27317.onamp.dev/> (Amp sign-in, only
+  while this orb runs). Gate page: `specs/008-einstieg-einrichtung/review/C2.md`.
+  Ship mode `auto-merge` (recorded at C1).
+- Worktree: branch `008-einstieg-einrichtung-c2`, local, not pushed.
+- **GATE T024 (C2) awaiting the owner.** Next action: record the owner's C2
+  decision; on approval rebase onto `main`, verify, ship, then C3 (US3,
+  US4) on a new branch.
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 
