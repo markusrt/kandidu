@@ -95,6 +95,7 @@ test("with setup done and no project, creating the project is the one primary ac
     "aria-invalid",
     "true",
   );
+  await expect(page.getByLabel("Titel des Projekts")).toBeFocused();
 });
 
 test("with projects they come first and the intro is a link; deleting the last brings it back (US1, FR-003)", async ({
