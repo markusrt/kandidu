@@ -164,11 +164,25 @@
   answer to "Ich empfehle ihn am Link und nur auf dem Handy rechts."): „Ja
   empfehlung passt.“ → the pencil sits right after the link and its host;
   below 24rem section width (phones) it stays at the right edge. FR-003
-  updated. e2e: pencil 12–40 px after the text from 560 px, at the row's
-  right edge at 360/320 px.
-- Next action: coordinator check of the pencil position, then the owner's C3
-  decision; merge only on the owner's word, after a rebase on the then
-  current `origin/main` (007, 008 C1).
+  updated. e2e: pencil 12–14 px after the text in wide sections, at the
+  row's right edge below 24rem section width (required at 360/320 px).
+  Coordinator re-check 320–1400 px and 200 % text: nothing open.
+- Rebase (2026-12-02) on `origin/main` `83eb292` (007, 008 C1, 009): only
+  conflict this STATUS file (sections kept side by side); `style.css`,
+  `de.ts`, `e2e/flows.ts` merged cleanly. `KANDIDU_E2E_PORT=4191 pnpm verify`
+  exit 0 — unit 33 files / 414 tests, e2e 208 passed / 18 skipped. By hand
+  on the preview: lead list table at 1280 px, cards at 360 px, no side
+  scroll; release with demo templates (after filling the profile, 008 rule);
+  released lead's review step at 1280/360 px with 0 pencils, 0 fields.
+- **C3 decision (owner, relayed verbatim by the coordinator, 2026-12-02,
+  answer to „Darf 005 jetzt per `auto-merge` nach `main`?“):** „Ja sieht
+  gut aus“ → C3 accepted, ship mode for 005: **`auto-merge`**. GATE T017
+  ticked.
+- Next action (state after the merge): 005 is live on `main` and GitHub
+  Pages; the coordinator starts 006, which reuses `LeadSections.tsx` and
+  `reviewEdit.tsx` read-only (contract in
+  `specs/005-lead-pruefen-lesen/contracts/review-sections.md`). The ship
+  result (PR, CI, live URL) is recorded on the next 005 branch.
 
 ## 009-lead-liste-volle-breite (parallel feature, started 2026-12-02)
 
