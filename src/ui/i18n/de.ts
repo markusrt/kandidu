@@ -195,7 +195,7 @@ export const de = {
     heading: "Deine Bewerbungen",
     setupHeading: "Einrichtung",
     setupOpen:
-      "Ausprobieren kannst du sofort. Für echte Bewerbungen fehlt noch:",
+      "Ausprobieren kannst du sofort. Für echte Bewerbungen brauchst du:",
     setupLabels: {
       profile: "Persönliche Daten",
       cv: "Lebenslauf",
@@ -231,7 +231,7 @@ export const de = {
       cv: "Zum Lebenslauf",
       coverLetter: "Zu den Vorlagen",
     },
-    toSetup: "Zur Einrichtung",
+    continueWith: (item: string) => `Weiter mit: ${item}`,
     projectsHeading: "Projekte",
     noProjects: "Noch keine Projekte. Lege dein erstes Bewerbungs-Projekt an.",
     newProjectHeading: "Neues Projekt",
@@ -293,8 +293,7 @@ export const de = {
     privacy:
       "In den Prompt gehen nie deine persönlichen Daten, dein Lebenslauf oder deine Nachweise – nur der Projekttitel, die Links und, wenn du willst, ein zusätzlicher Kontext.",
     startSetup: "Einrichtung starten",
-    firstProjectHint:
-      "Die Einrichtung ist fertig. Lege unten dein erstes Projekt an.",
+    more: "Begriffe und mehr",
     link: "So funktioniert Kandidu",
     backHome: "Zurück zur Startseite",
   },

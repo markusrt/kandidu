@@ -93,10 +93,12 @@ export function Home() {
     }
   }
 
-  // Exactly one primary action (008 FR-001): without projects the intro
-  // leads; open setup comes before the first project.
+  // Exactly one primary action (008 FR-001): while setup is open it leads to
+  // the first open required item and names it (UX review C2 S1); otherwise
+  // creating a project is the main action.
   const hasProjects = projects.length > 0;
-  const setupPrimary = hasProjects && !setupDone;
+  const firstOpen = setup.items.find((item) => item.state === "open");
+  const nothingDone = setup.items.every((item) => item.state !== "done");
   // Hidden once the required items are done; back when one opens (FR-007).
   const setupCard = !setupDone && (
     <section className="card" aria-labelledby="setup-heading">
@@ -115,47 +117,39 @@ export function Home() {
                     item.state === "done" ? "done" : "open"
                   ]
                 : m.home.setupText[item.key][item.source ?? "none"]}{" "}
-              <Link to={{ name: "setup", step: SETUP_STEP[item.key] }}>
-                {item.key === "profile" && item.state === "done"
-                  ? m.home.setupLinks.profileDone
-                  : m.home.setupLinks[item.key]}
-              </Link>
+              {/* Without the engine a template cannot help the cover letter. */}
+              {!(item.key === "coverLetter" && item.source === "none") && (
+                <Link to={{ name: "setup", step: SETUP_STEP[item.key] }}>
+                  {item.key === "profile" && item.state === "done"
+                    ? m.home.setupLinks.profileDone
+                    : m.home.setupLinks[item.key]}
+                </Link>
+              )}
             </p>
           </li>
         ))}
       </ul>
-      <Link
-        to={{ name: "setup", step: "profil" }}
-        className={setupPrimary ? "button" : "button secondary"}
-      >
-        {m.home.toSetup}
-      </Link>
+      {firstOpen && (
+        <Link
+          to={{ name: "setup", step: SETUP_STEP[firstOpen.key] }}
+          className="button"
+        >
+          {nothingDone
+            ? m.intro.startSetup
+            : m.home.continueWith(m.home.setupLabels[firstOpen.key])}
+        </Link>
+      )}
     </section>
   );
-  const intro = (
-    <IntroContent
-      headingLevel="h2"
-      action={
-        setupDone ? (
-          <p>
-            <strong>{m.intro.firstProjectHint}</strong>
-          </p>
-        ) : (
-          <p>
-            <Link to={{ name: "setup", step: "profil" }} className="button">
-              {m.intro.startSetup}
-            </Link>
-          </p>
-        )
-      }
-    />
-  );
+  const intro = <IntroContent headingLevel="h2" compact />;
 
   return (
     <>
       <h1>{m.home.heading}</h1>
       <p className="lead-text">{m.common.tagline}</p>
-      {!hasProjects && intro}
+      {/* Without projects: open setup comes after the intro; once it is done
+          the project form moves up and the intro follows (C2 S3). */}
+      {!hasProjects && !setupDone && intro}
       {!hasProjects && setupCard}
       <section className="card" aria-labelledby="projects-heading">
         <h2 id="projects-heading" ref={projectsHeading} tabIndex={-1}>
@@ -286,13 +280,16 @@ export function Home() {
           <button
             type="submit"
             className={setupDone ? undefined : "secondary"}
-            disabled={busy || !title.trim()}
+            // Always enabled: an empty title gets the field error, and a
+            // greyed button would leave no visible main action (C2 review).
+            disabled={busy}
           >
             {m.home.createProject}
           </button>
         </form>
       </section>
       {hasProjects && setupCard}
+      {!hasProjects && setupDone && intro}
       {hasProjects && (
         <p>
           <Link to={{ name: "intro" }}>{m.intro.link}</Link>
