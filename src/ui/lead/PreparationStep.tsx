@@ -58,7 +58,7 @@ function Appointment({ lead }: { lead: Lead }) {
   const canInvite = allowedTransitions(lead.status).includes("interview");
   const beforeSending = lead.status === "review" || lead.status === "ready";
   return (
-    <section className="card" aria-labelledby={headingId}>
+    <section className="card review-section" aria-labelledby={headingId}>
       <h2 id={headingId}>{t.appointmentHeading}</h2>
       {upcoming ? (
         <AppointmentFacts lead={lead} interview={upcoming} />
@@ -192,7 +192,7 @@ function Notes({ lead }: { lead: Lead }) {
   }
 
   return (
-    <section className="card" aria-labelledby={`${id}-heading`}>
+    <section className="card review-section" aria-labelledby={`${id}-heading`}>
       <div className="section-head">
         <h2 id={`${id}-heading`}>{t.notesHeading}</h2>
         {!open && (

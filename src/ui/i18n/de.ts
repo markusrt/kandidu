@@ -849,13 +849,19 @@ export const de = {
   lead: {
     stepsLabel: "Schritte des Leads",
     steps: {
-      review: "Prüfen",
-      coverLetter: "Anschreiben",
-      gate: "Freigabe",
-      package: "Paket",
-      preparation: "Vorbereitung",
-      history: "Verlauf",
+      pruefen: "Prüfen",
+      anschreiben: "Anschreiben",
+      freigabe: "Freigabe",
+      paket: "Paket",
+      vorbereitung: "Vorbereitung",
     },
+    /** Read after each step name (006 FR-002); "aktuell" is the open page. */
+    stepState: {
+      done: "erledigt",
+      current: "als Nächstes",
+      open: "offen",
+    },
+    statusAndHistory: "Status und Verlauf",
     headingFallback: "Lead",
     eyebrow: (project: string, company: string) => `${project} · ${company}`,
     backToProject: (project: string) => `Zurück zu den Leads von „${project}“`,

@@ -32,7 +32,16 @@
   build; `e2e/006-lead-ablauf.spec.ts` 6 passed (desktop + Pixel 7).
   Interim: the stepper lists six steps until US1; `design.spec.ts` (five
   lead steps) is updated with US1.
-- Next action: US1 (T009–T013), then US3; stop at T016/T017 (C1 gate).
+- US1 done 2026-12-08 (T009–T013): `Stepper` takes an optional `state` per
+  step (class `done`/`next`, check mark, hidden state word) and an `extra`
+  link; lead steps Prüfen–Vorbereitung by `leadStepStates`, "Status und
+  Verlauf" as unnumbered link; Paket in review shows the reason and a button
+  to the gate. Setup and project steppers unchanged (no `state`).
+  Checks: `e2e/006-lead-ablauf.spec.ts` 10 passed, `e2e/design.spec.ts`
+  passed (both projects). Lint: one new `noDescendingSpecificity` warning in
+  the 006 block, on purpose (the open step's style must win over the next
+  step's ring).
+- Next action: US3 (T014–T015); then T016/T017 (C1 gate).
 
 ## 005-lead-pruefen-lesen (parallel feature, started 2026-12-02)
 

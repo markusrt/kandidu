@@ -47,6 +47,124 @@ async function addInterview(
   );
 }
 
+/** The lead's work steps as read out: "Paket (als Nächstes)". */
+async function stepStates(page: Page): Promise<string[]> {
+  const texts = await page
+    .getByRole("navigation", { name: "Schritte des Leads" })
+    .getByRole("list")
+    .getByRole("link")
+    .allTextContents();
+  return texts.map((text) => text.replace(/^[\d✓]+/, "").trim());
+}
+
+const PAGES = [
+  "pruefen",
+  "anschreiben",
+  "freigabe",
+  "paket",
+  "vorbereitung",
+  "verlauf",
+];
+
+/** Every lead page shows the same step states (SC-001). */
+async function expectStatesEverywhere(
+  page: Page,
+  expected: string[],
+): Promise<void> {
+  for (const step of PAGES) {
+    await openLeadPage(page, step);
+    expect(await stepStates(page), step).toEqual(expected);
+  }
+}
+
+test("006 US1: the stepper shows the lead's state, not the opened page", async ({
+  page,
+}) => {
+  await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
+  const released = [
+    "Prüfen (erledigt)",
+    "Anschreiben (erledigt)",
+    "Freigabe (erledigt)",
+    "Paket (als Nächstes)",
+    "Vorbereitung (offen)",
+  ];
+  await expectStatesEverywhere(page, released);
+  await expectNoSeriousViolations(page, "Status und Verlauf, released");
+
+  // On "Status und Verlauf" no numbered step is the open page.
+  const nav = page.getByRole("navigation", { name: "Schritte des Leads" });
+  await expect(nav.locator('[aria-current="step"]')).toHaveCount(0);
+  await expect(nav.getByText(/^Schritt \d von 5$/)).toHaveCount(0);
+  await expect(
+    nav.getByRole("link", { name: "Status und Verlauf" }),
+  ).toHaveAttribute("aria-current", "page");
+
+  // Sent: Paket is done, Vorbereitung is next.
+  await markSent(page);
+  await expectStatesEverywhere(page, [
+    "Prüfen (erledigt)",
+    "Anschreiben (erledigt)",
+    "Freigabe (erledigt)",
+    "Paket (erledigt)",
+    "Vorbereitung (als Nächstes)",
+  ]);
+
+  // Undo of "Versendet": Paket is next again (edge case).
+  await page
+    .getByRole("button", { name: "Letzten Statuswechsel rückgängig machen" })
+    .click();
+  await page.getByRole("button", { name: "Ja, rückgängig machen" }).click();
+  await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
+  expect(await stepStates(page)).toEqual(released);
+
+  // Back to review: Freigabe is open again (US1 scenario 4).
+  await openLeadPage(page, "freigabe");
+  await page.getByRole("button", { name: "Zurück in den Review …" }).click();
+  await page.getByRole("button", { name: "Ja, zurück in den Review" }).click();
+  await expect(page.getByText("Status: Review (Entwurf)")).toBeVisible();
+  expect(await stepStates(page)).toEqual([
+    "Prüfen (als Nächstes)",
+    "Anschreiben (offen)",
+    "Freigabe (offen)",
+    "Paket (offen)",
+    "Vorbereitung (offen)",
+  ]);
+});
+
+test("006 US1: a lead in review never shows Freigabe as done; Paket leads to it", async ({
+  page,
+}) => {
+  await createProjectWithLeads(page, "valid-plain");
+  await openLead(page, "Beispiel GmbH");
+  await expectStatesEverywhere(page, [
+    "Prüfen (als Nächstes)",
+    "Anschreiben (offen)",
+    "Freigabe (offen)",
+    "Paket (offen)",
+    "Vorbereitung (offen)",
+  ]);
+
+  await openLeadPage(page, "paket");
+  const nav = page.getByRole("navigation", { name: "Schritte des Leads" });
+  await expect(nav.getByRole("link", { name: /^Paket/ })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await expect(nav.getByText("Schritt 4 von 5")).toBeVisible();
+  // FR-003: the reason, and a button right below it to the missing step.
+  await expect(
+    page.getByText(
+      "Erst nach der Freigabe kannst du ein Paket zusammenstellen.",
+    ),
+  ).toBeVisible();
+  await expectNoSeriousViolations(page, "Paket in review");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Zur Freigabe" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Freigabe");
+});
+
 const appointment = (page: Page) =>
   page.getByRole("region", { name: "Nächster Termin" });
 const notes = (page: Page) =>
