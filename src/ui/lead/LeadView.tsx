@@ -69,7 +69,8 @@ export function LeadView({
       {step === "anschreiben" && <CoverLetterStep lead={lead} />}
       {step === "freigabe" && <GateStep lead={lead} />}
       {step === "paket" && <PackageStep lead={lead} />}
-      {step === "vorbereitung" && <PreparationStep lead={lead} />}
+      {/* Keyed: an open note draft must never be saved into another lead. */}
+      {step === "vorbereitung" && <PreparationStep key={lead.id} lead={lead} />}
       {step === "verlauf" && <HistoryView lead={lead} />}
     </>
   );

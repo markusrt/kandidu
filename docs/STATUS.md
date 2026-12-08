@@ -44,8 +44,37 @@
 - US3 done 2026-12-08 (T014–T015): page heading "Status und Verlauf";
   rules unchanged. Checks: `e2e/006-lead-ablauf.spec.ts` +
   `e2e/c3-lifecycle.spec.ts` 26 passed.
-- Next action: `pnpm verify`, screenshots, UX review request (T016), then
-  T017 (C1 gate).
+- `KANDIDU_E2E_PORT=4196 pnpm verify` on `14670fd` (2026-12-08): exit 0 —
+  lint (warnings only), typecheck, architecture, unit 34 files / 441 tests,
+  build, e2e 220 passed / 18 skipped. A first run had 2 failures
+  (`007-lead-list-widths` reload layout, `008-demo-pdf` release to ZIP) with
+  `ENOENT` on trace files because a screenshot run of mine used Playwright at
+  the same time; both passed alone and in the clean rerun.
+- Local review (Amp subagent with `.claude/agents/speckit-reviewer.md`,
+  fresh context): no blocker, 3 should-fix, 4 nits. Fixed: S1 T012 text and
+  contract said `gotoLeadStep` changed (it did not); "als Nächstes" instead
+  of the spec's "aktuell" is now a recorded gate question. S2 forced colors
+  hid the next step's ring → outline in forced-colors mode. S3 an open note
+  draft could be saved into another lead after browser Back →
+  `PreparationStep` keyed by lead. N1 saving an unchanged note announced
+  success → closes silently (e2e). N2 the note write no longer re-creates a
+  lead deleted by an earlier queued write. N3 the lead delete prompt names
+  the preparation note (project delete text in `home` left alone: 008 C2
+  owns that section). Open: N4 `noteTooLong` is unreachable behind
+  `maxLength` (defensive). Accepted risk (reviewer agreed): an old bundle
+  that re-reads a lead with a note reports "beschädigt" instead of "neuere
+  Version", because `SCHEMA_VERSION` stays 2.
+  Checks after fixes: unit 441 passed; `e2e/006-lead-ablauf.spec.ts` 12
+  passed; `e2e/c3-manage.spec.ts` passed.
+- Preview: orb service `kandidu-006-preview` (vite preview, port 4185),
+  portal <https://t-03hdmg2epv1d65j9x45st9z3s-p25086.onamp.dev/> (Amp
+  sign-in, only while this orb runs). Restart locally: `pnpm build && pnpm
+  preview --host 127.0.0.1 --port 4173`.
+- Gate questions for the owner (C1): state word "als Nächstes" instead of
+  "aktuell"; ship mode for 006 (earlier features `auto-merge`).
+- Next action: UX review by the coordinator (T016, requested 2026-12-08),
+  then fold in its answer and do T017 (C1 gate). Model routing: no
+  delegated `[ROUTINE]` tasks; the review ran as an Amp subagent.
 
 ## 005-lead-pruefen-lesen (parallel feature, started 2026-12-02)
 

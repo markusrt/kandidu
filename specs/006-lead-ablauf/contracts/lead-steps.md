@@ -27,8 +27,9 @@
 - `navigation` "Schritte des Leads" with five links whose names start with
   Prüfen, Anschreiben, Freigabe, Paket, Vorbereitung, followed by the state
   word in parentheses, plus the link "Status und Verlauf".
-- `gotoLeadStep(page, name)` in `e2e/flows.ts` matches the step name as the
-  start of the link name.
+- `gotoLeadStep(page, name)` in `e2e/flows.ts` is unchanged: Playwright
+  matches link names by substring, so "Paket" finds "Paket (offen)" and
+  "Verlauf" finds "Status und Verlauf".
 
 ## Vorbereitung (`src/ui/lead/PreparationStep.tsx`)
 

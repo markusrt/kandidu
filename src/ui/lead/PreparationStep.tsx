@@ -168,6 +168,11 @@ function Notes({ lead }: { lead: Lead }) {
 
   async function save(text: string) {
     setError("");
+    // Nothing changed: nothing to write or to announce.
+    if (!dirty) {
+      close();
+      return;
+    }
     const now = nowIso();
     let next: Lead;
     try {
@@ -181,10 +186,13 @@ function Notes({ lead }: { lead: Lead }) {
     const apply = (current: Lead) =>
       current.id === lead.id ? setPreparationNote(current, text, now) : current;
     const ok = await commit(
+      // A lead deleted by an earlier queued write is not re-created.
       (store, snapshot) =>
-        store.saveLeads([
-          apply(snapshot?.leads.find((l) => l.id === lead.id) ?? lead),
-        ]),
+        store.saveLeads(
+          (snapshot?.leads ?? [lead])
+            .filter((l) => l.id === lead.id)
+            .map(apply),
+        ),
       (s) => ({ ...s, leads: s.leads.map(apply) }),
       next.preparationNote ? t.noteSaved : t.noteCleared,
     );
