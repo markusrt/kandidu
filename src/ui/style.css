@@ -1285,3 +1285,34 @@ button.icon-button {
   background: var(--paper);
   box-shadow: inset 0 0 0 var(--border-width) var(--line);
 }
+
+/* 006 lead flow: the lead stepper shows each step's own state (done: check
+   mark, next: thick accent ring) and ends with an unnumbered link to
+   "Status und Verlauf". The generic and 009 stepper rules stay as they are. */
+.stepper .next .stepper-number {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--accent);
+}
+.stepper-extra {
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--line);
+}
+.stepper .stepper-extra a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  padding-left: var(--space-2);
+}
+.stepper .stepper-extra a[aria-current="page"] {
+  background: var(--paper);
+  box-shadow: 0 0 0 var(--border-width) var(--line);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+@media (forced-colors: active) {
+  .stepper .stepper-extra a[aria-current="page"] {
+    border: var(--border-width) solid CanvasText;
+  }
+}

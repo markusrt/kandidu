@@ -1,3 +1,4 @@
+import { leadStepStates, WORK_STEPS } from "../../domain/leadSteps";
 import { useMessages } from "../i18n";
 import { NotFound } from "../NotFound";
 import { type LeadStep, Link } from "../router";
@@ -26,6 +27,7 @@ export function LeadView({
     (l) => l.id === leadId && l.projectId === projectId,
   );
   if (!project || !lead) return <NotFound />;
+  const states = leadStepStates(lead);
 
   const to = (s: LeadStep) => ({
     name: "lead" as const,
@@ -46,25 +48,22 @@ export function LeadView({
       <p className="status-line">
         {m.lead.statusLine(m.leads.status[lead.status])}
       </p>
+      {/* 006 FR-001: each step by the lead's state, the same on every page;
+          "Status und Verlauf" is reachable from every step, unnumbered. */}
       <Stepper
         label={m.lead.stepsLabel}
         current={step}
-        steps={[
-          { key: "pruefen", label: m.lead.steps.review, to: to("pruefen") },
-          {
-            key: "anschreiben",
-            label: m.lead.steps.coverLetter,
-            to: to("anschreiben"),
-          },
-          { key: "freigabe", label: m.lead.steps.gate, to: to("freigabe") },
-          { key: "paket", label: m.lead.steps.package, to: to("paket") },
-          {
-            key: "vorbereitung",
-            label: m.lead.steps.preparation,
-            to: to("vorbereitung"),
-          },
-          { key: "verlauf", label: m.lead.steps.history, to: to("verlauf") },
-        ]}
+        steps={WORK_STEPS.map((key) => ({
+          key,
+          label: m.lead.steps[key],
+          to: to(key),
+          state: states[key],
+        }))}
+        extra={{
+          key: "verlauf",
+          label: m.lead.statusAndHistory,
+          to: to("verlauf"),
+        }}
       />
       {step === "pruefen" && <ReviewStep lead={lead} />}
       {step === "anschreiben" && <CoverLetterStep lead={lead} />}

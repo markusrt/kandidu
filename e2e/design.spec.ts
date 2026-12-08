@@ -385,11 +385,18 @@ test("design: the stepper shows every step name at 360 px", async ({
         `/${new URL(page.url()).hash.replace(/\/leads\/.*$/, "/links")}`,
       );
     }
-    const links = page.getByRole("navigation", { name: nav }).getByRole("link");
+    const links = page
+      .getByRole("navigation", { name: nav })
+      .getByRole("list")
+      .getByRole("link");
     // Wait for the step navigation to render before reading its links.
     await expect(links, nav).toHaveCount(nav === "Schritte des Leads" ? 5 : 4);
     for (const link of await links.all()) {
-      const name = (await link.textContent())?.replace(/^\d+/, "").trim();
+      // Number or check mark first; a lead step ends with its hidden state.
+      const name = (await link.textContent())
+        ?.replace(/^[\d✓]+/, "")
+        .replace(/\s*\([^)]*\)$/, "")
+        .trim();
       expect(name, nav).toBeTruthy();
       await expect(
         link.getByText(name as string, { exact: true }),

@@ -51,11 +51,11 @@ to the new step page; US3 last, as the spec says it builds on US1 and US2.
 
 **Independent Test**: spec US1.
 
-- [ ] T009 [US1] `src/ui/Stepper.tsx`: optional `state` per step (class, check mark for done, visually hidden state word) and optional `extra` link; progress line only when the current key is a step; `top` and the `.stepper:not(.stepper-top)` rules unchanged (contracts/lead-steps.md, research R2, R3) (FR-001, FR-002)
-- [ ] T010 [US1] `LeadView.tsx`: steps Prüfen, Anschreiben, Freigabe, Paket, Vorbereitung with `leadStepStates`, "Status und Verlauf" as `extra`; catalog keys in `lead` (FR-001, FR-007)
-- [ ] T011 [US1] `PackageStep.tsx` in review: reason plus a button link "Zur Freigabe" right below it (FR-003)
-- [ ] T012 [US1] `gotoLeadStep` in `e2e/flows.ts` matches the step name as prefix; e2e in `e2e/006-lead-ablauf.spec.ts`: review lead opening Paket keeps Freigabe open; released lead marks the first three done and Paket next; back to review reopens Freigabe; same states on every page (SC-001); state words in the accessible names (FR-001–FR-003, SC-001)
-- [ ] T013 [US1] [ROUTINE] Update e2e that count five steps or open "Verlauf" as a step: `e2e/design.spec.ts`, `e2e/c2-a11y.spec.ts`, `e2e/c3-manage.spec.ts`, `e2e/c3-lifecycle.spec.ts` (link "Status und Verlauf")
+- [x] T009 [US1] `src/ui/Stepper.tsx`: optional `state` per step (class, check mark for done, visually hidden state word) and optional `extra` link; progress line only when the current key is a step; `top` and the `.stepper:not(.stepper-top)` rules unchanged (contracts/lead-steps.md, research R2, R3) (FR-001, FR-002)
+- [x] T010 [US1] `LeadView.tsx`: steps Prüfen, Anschreiben, Freigabe, Paket, Vorbereitung with `leadStepStates`, "Status und Verlauf" as `extra`; catalog keys in `lead` (FR-001, FR-007)
+- [x] T011 [US1] `PackageStep.tsx` in review: reason plus a button link "Zur Freigabe" right below it (FR-003)
+- [x] T012 [US1] `gotoLeadStep` in `e2e/flows.ts` matches the step name as prefix; e2e in `e2e/006-lead-ablauf.spec.ts`: review lead opening Paket keeps Freigabe open; released lead marks the first three done and Paket next; back to review reopens Freigabe; same states on every page (SC-001); state words in the accessible names (FR-001–FR-003, SC-001)
+- [x] T013 [US1] [ROUTINE] Update e2e that count five steps or open "Verlauf" as a step: `e2e/design.spec.ts`, `e2e/c2-a11y.spec.ts`, `e2e/c3-manage.spec.ts`, `e2e/c3-lifecycle.spec.ts` (link "Status und Verlauf"). Only `design.spec.ts` needed a change: Playwright matches link names by substring, so "Verlauf" finds "Status und Verlauf" and "Paket" finds "Paket (offen)"; `gotoLeadStep` stays unchanged. Done in the main session, not delegated.
 
 ---
 

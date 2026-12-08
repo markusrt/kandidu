@@ -102,17 +102,21 @@ export function PackageStep({ lead }: { lead: Lead }) {
     return (
       <>
         <h1>{m.package.heading}</h1>
+        {/* 006 FR-003: the reason, then the way to the missing step. */}
         <p>{m.package.notReleased}</p>
-        <Link
-          to={{
-            name: "lead",
-            projectId: lead.projectId,
-            leadId: lead.id,
-            step: "freigabe",
-          }}
-        >
-          {m.package.toGate}
-        </Link>
+        <p>
+          <Link
+            className="button"
+            to={{
+              name: "lead",
+              projectId: lead.projectId,
+              leadId: lead.id,
+              step: "freigabe",
+            }}
+          >
+            {m.package.toGate}
+          </Link>
+        </p>
       </>
     );
   }
