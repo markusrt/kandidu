@@ -4,6 +4,7 @@ import { BackupImport } from "./data/BackupImport";
 import { DataPage } from "./data/DataView";
 import { focusOnMount, useReturnFocus } from "./focus";
 import { Home } from "./Home";
+import { Intro } from "./Intro";
 import { errorMessage, useMessages } from "./i18n";
 import { LeadView } from "./lead/LeadView";
 import { NotFound } from "./NotFound";
@@ -214,6 +215,8 @@ function Page({ route }: { route: Route }) {
   switch (route.name) {
     case "home":
       return <Home />;
+    case "intro":
+      return <Intro />;
     case "setup":
       return <SetupView step={route.step} />;
     case "placeholders":

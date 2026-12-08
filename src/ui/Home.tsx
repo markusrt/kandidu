@@ -3,6 +3,7 @@ import { findCvDocument } from "../domain/documents";
 import { nextDate, statusCounts } from "../domain/overview";
 import { createProject, PROJECT_TITLE_MAX } from "../domain/project";
 import { focusOnMount } from "./focus";
+import { IntroContent } from "./Intro";
 import { errorMessage, useMessages } from "./i18n";
 import { Link, navigate } from "./router";
 import { useApp, useSnapshot } from "./state";
@@ -82,35 +83,63 @@ export function Home() {
     }
   }
 
+  // Exactly one primary action (008 FR-001): without projects the intro
+  // leads; open setup comes before the first project.
+  const hasProjects = projects.length > 0;
+  const setupPrimary = hasProjects && !setupDone;
+  const setupCard = (
+    <section className="card" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">{m.home.setupHeading}</h2>
+      {setupDone ? (
+        <p>{m.home.setupDone}</p>
+      ) : (
+        <>
+          <p>{m.home.setupOpen}</p>
+          <ul className="checklist">
+            {setupItems.map((item) => (
+              <li key={item.label} className={item.done ? "done" : "open"}>
+                {item.label}:{" "}
+                <strong>
+                  {item.done ? m.home.setupItemDone : m.home.setupItemOpen}
+                </strong>
+              </li>
+            ))}
+          </ul>
+          <Link
+            to={{ name: "setup", step: "profil" }}
+            className={setupPrimary ? "button" : "button secondary"}
+          >
+            {m.home.toSetup}
+          </Link>
+        </>
+      )}
+    </section>
+  );
+  const intro = (
+    <IntroContent
+      headingLevel="h2"
+      action={
+        setupDone ? (
+          <p>
+            <strong>{m.intro.firstProjectHint}</strong>
+          </p>
+        ) : (
+          <p>
+            <Link to={{ name: "setup", step: "profil" }} className="button">
+              {m.intro.startSetup}
+            </Link>
+          </p>
+        )
+      }
+    />
+  );
+
   return (
     <>
       <h1>{m.home.heading}</h1>
       <p className="lead-text">{m.common.tagline}</p>
-
-      <section className="card" aria-labelledby="setup-heading">
-        <h2 id="setup-heading">{m.home.setupHeading}</h2>
-        {setupDone ? (
-          <p>{m.home.setupDone}</p>
-        ) : (
-          <>
-            <p>{m.home.setupOpen}</p>
-            <ul className="checklist">
-              {setupItems.map((item) => (
-                <li key={item.label} className={item.done ? "done" : "open"}>
-                  {item.label}:{" "}
-                  <strong>
-                    {item.done ? m.home.setupItemDone : m.home.setupItemOpen}
-                  </strong>
-                </li>
-              ))}
-            </ul>
-            <Link to={{ name: "setup", step: "profil" }} className="button">
-              {m.home.toSetup}
-            </Link>
-          </>
-        )}
-      </section>
-
+      {!hasProjects && intro}
+      {!hasProjects && setupCard}
       <section className="card" aria-labelledby="projects-heading">
         <h2 id="projects-heading" ref={projectsHeading} tabIndex={-1}>
           {m.home.projectsHeading}
@@ -237,11 +266,21 @@ export function Home() {
               </p>
             )}
           </div>
-          <button type="submit" disabled={busy || !title.trim()}>
+          <button
+            type="submit"
+            className={setupDone ? undefined : "secondary"}
+            disabled={busy || !title.trim()}
+          >
             {m.home.createProject}
           </button>
         </form>
       </section>
+      {hasProjects && setupCard}
+      {hasProjects && (
+        <p>
+          <Link to={{ name: "intro" }}>{m.intro.link}</Link>
+        </p>
+      )}
     </>
   );
 }

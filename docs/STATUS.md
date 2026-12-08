@@ -419,8 +419,21 @@
   green. Coordinator told that 006 may start.
 - C2 (US1, US2, T016–T024) on branch `008-einstieg-einrichtung-c2` from
   `main` `b38faea`; this ship record is its first commit.
-- Next action: implement US1 (T016–T018), then US2 (T019–T022), then the C2
-  gate with a coordinator UX review (T023, T024).
+- Rebased C2 onto `origin/main` `1f07aa2` (005 shipped, PR #18) without
+  conflicts. C2 touches neither `state.tsx`, `Stepper.tsx` nor lead pages
+  (006's area); only `Home.tsx`, `Intro.tsx`, `router.tsx`/`App.tsx` (one
+  route) and, for US2, `src/domain/setup.ts`.
+- **US1 (T016–T018) implemented 2026-12-02.** `src/ui/Intro.tsx` (summary in
+  three sentences, four steps, terms Projekt/Lead/Sprachmodell, privacy
+  sentence), catalog section `intro`, route `#/so-funktionierts`. Start page:
+  without projects the intro leads; exactly one primary action (\"Einrichtung
+  starten\" while setup is open, else \"Projekt anlegen\"); with projects
+  they come first and the intro is a link. `.button.secondary` in the 008
+  block of `style.css`. New `e2e/008-start.spec.ts` (6 passed on chromium
+  and mobile); home-related suites (design, c2-a11y, c3-manage, c2-mobile,
+  c3-l10n, c1-lead-journey) 58 passed; unit 417.
+- Next action: US2 (T019–T022), then the C2 gate with a coordinator UX
+  review (T023, T024).
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 

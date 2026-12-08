@@ -1235,3 +1235,35 @@ button.icon-button {
     margin-bottom: var(--space-2);
   }
 }
+
+/* 008: start page intro and secondary links (FR-001, FR-016). */
+.button.secondary {
+  background: var(--paper);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+@media (hover: hover) {
+  .button.secondary:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-hover);
+  }
+}
+.intro .lead-text {
+  margin: 0 0 var(--space-4);
+}
+.intro-steps {
+  padding-left: var(--space-5);
+}
+.intro-steps li + li {
+  margin-top: var(--space-2);
+}
+.intro-terms div {
+  margin-bottom: var(--space-2);
+}
+.intro-terms dt {
+  font-weight: var(--weight-bold);
+}
+.intro-terms dd {
+  margin: 0;
+}

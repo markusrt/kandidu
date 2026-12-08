@@ -66,9 +66,9 @@ before the update behave as before.
 
 **Independent Test**: empty browser; intro, four steps, terms, privacy sentence, one primary action.
 
-- [ ] T016 [US1] src/ui/Intro.tsx with catalog section `intro` in src/ui/i18n/de.ts (FR-001, FR-002); route `#/so-funktionierts` in src/ui/router.tsx and src/ui/App.tsx
-- [ ] T017 [US1] src/ui/Home.tsx: order and primary action per data-model "Start page mode" (FR-001, FR-003)
-- [ ] T018 [US1] e2e/008-start.spec.ts: intro without projects (≤3 sentences, 4 steps, terms), exactly one primary action, projects first with the intro link, reset data shows the intro again; axe; 360 px
+- [x] T016 [US1] src/ui/Intro.tsx with catalog section `intro` in src/ui/i18n/de.ts (FR-001, FR-002); route `#/so-funktionierts` in src/ui/router.tsx and src/ui/App.tsx
+- [x] T017 [US1] src/ui/Home.tsx: order and primary action per data-model "Start page mode" (FR-001, FR-003)
+- [x] T018 [US1] e2e/008-start.spec.ts: intro without projects (≤3 sentences, 4 steps, terms), exactly one primary action, projects first with the intro link, reset data shows the intro again; axe; 360 px
 
 ## Phase 3: User Story 2 - Die Einrichtungsliste stimmt und sagt, was zu tun ist (Priority: P1) C2
 
