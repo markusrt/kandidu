@@ -223,6 +223,53 @@ export const de = {
     created: "Projekt angelegt.",
   },
 
+  intro: {
+    heading: "So funktioniert Kandidu",
+    summary:
+      "Kandidu bereitet deine Bewerbungen vor und behält den Überblick. Ein Sprachmodell deiner Wahl recherchiert passende Stellen und schreibt Entwürfe; Kandidu macht daraus Anschreiben und ein fertiges Bewerbungspaket als PDF. Alles bleibt in diesem Browser.",
+    stepsHeading: "In vier Schritten",
+    steps: [
+      [
+        "Einrichten:",
+        "Persönliche Daten eintragen, Lebenslauf und Vorlagen festlegen. Das machst du einmal.",
+      ],
+      [
+        "Stellen recherchieren lassen:",
+        "Links zu Stellenanzeigen sammeln, den Prompt kopieren und die Antwort des Sprachmodells einfügen.",
+      ],
+      [
+        "Prüfen und Anschreiben erzeugen:",
+        "Jede gefundene Stelle prüfen, das Anschreiben erzeugen und freigeben.",
+      ],
+      [
+        "Paket versenden und verfolgen:",
+        "Anschreiben, Lebenslauf und Nachweise als ein PDF herunterladen, versenden und den Stand festhalten.",
+      ],
+    ] as readonly (readonly [string, string])[],
+    termsHeading: "Begriffe",
+    terms: [
+      [
+        "Projekt",
+        "Eine Suche nach einer Art von Stelle, zum Beispiel „Ausbildung zum Industriekaufmann“.",
+      ],
+      [
+        "Lead",
+        "Eine konkrete Stelle bei einem Unternehmen, die das Sprachmodell gefunden hat und die du prüfst.",
+      ],
+      [
+        "Sprachmodell",
+        "Ein KI-Dienst wie ChatGPT, Claude oder Gemini, den du selbst öffnest; Kandidu ist nicht mit ihm verbunden.",
+      ],
+    ] as readonly (readonly [string, string])[],
+    privacy:
+      "In den Prompt gehen nie deine persönlichen Daten, dein Lebenslauf oder deine Nachweise – nur der Projekttitel, die Links und, wenn du willst, ein zusätzlicher Kontext.",
+    startSetup: "Einrichtung starten",
+    firstProjectHint:
+      "Die Einrichtung ist fertig. Lege unten dein erstes Projekt an.",
+    link: "So funktioniert Kandidu",
+    backHome: "Zurück zur Startseite",
+  },
+
   setup: {
     heading: "Einrichtung",
     stepsLabel: "Schritte der Einrichtung",

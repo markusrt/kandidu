@@ -13,6 +13,7 @@ export type LeadStep =
 
 export type Route =
   | { readonly name: "home" }
+  | { readonly name: "intro" }
   | { readonly name: "setup"; readonly step: SetupStep }
   | { readonly name: "placeholders" }
   | { readonly name: "data" }
@@ -80,6 +81,9 @@ export function parseRoute(hash: string): Route {
       return { name: "setup", step: second };
     }
   }
+  if (first === "so-funktionierts" && parts.length === 1) {
+    return { name: "intro" };
+  }
   if (first === "platzhalter" && parts.length === 1) {
     return { name: "placeholders" };
   }
@@ -115,6 +119,8 @@ export function href(route: Route): string {
       return "#/";
     case "setup":
       return `#/einrichtung/${route.step}`;
+    case "intro":
+      return "#/so-funktionierts";
     case "placeholders":
       return "#/platzhalter";
     case "data":
