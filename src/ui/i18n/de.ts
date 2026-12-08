@@ -1230,6 +1230,7 @@ export const de = {
     addInvitation: "Einladung eintragen",
     afterSending:
       "Einen Gesprächstermin trägst du ein, sobald die Bewerbung versendet ist.",
+    toPackage: "Zum Paket",
     notesHeading: "Deine Notizen",
     noNotes: "Noch keine Notizen.",
     writeNote: "Notiz schreiben",

@@ -16,6 +16,7 @@ import {
   createProjectWithLeads,
   editReviewSection,
   openLead,
+  openStatusAndHistory,
   PORTAL_LINK,
   profileLabel,
   releaseLead,
@@ -248,10 +249,7 @@ test("C3 keyboard: Verlauf, comments and every removal keep the focus", async ({
   const leadUrl = page.url();
 
   // Lifecycle and comments with the keyboard only.
-  await page
-    .getByRole("navigation", { name: "Schritte des Leads" })
-    .getByRole("link", { name: "Verlauf" })
-    .click();
+  await openStatusAndHistory(page);
   await activate(page, page.getByRole("button", { name: "Versendet" }));
   await expect(status(page)).toContainText("Status geändert: Versendet.");
   // The pressed button is not offered any more; focus is on the new state.

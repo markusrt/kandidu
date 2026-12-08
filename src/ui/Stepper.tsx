@@ -10,13 +10,6 @@ export interface Step {
   readonly state?: StepState;
 }
 
-/** An unnumbered page below the steps, e.g. "Status und Verlauf" (006). */
-export interface ExtraLink {
-  readonly key: string;
-  readonly label: string;
-  readonly to: Route;
-}
-
 const STATE_CLASS: Record<StepState, string | undefined> = {
   done: "done",
   current: "next",
@@ -30,18 +23,24 @@ export function Stepper({
   steps,
   current,
   top = false,
-  extra,
 }: {
   label: string;
   steps: readonly Step[];
   current: string;
   top?: boolean;
-  extra?: ExtraLink;
 }) {
   const m = useMessages();
   const index = steps.findIndex((step) => step.key === current);
+  // 006: steps with their own state get a compact row on phones.
+  const className = [
+    "stepper",
+    top && "stepper-top",
+    steps.some((step) => step.state) && "stepper-states",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <nav aria-label={label} className={top ? "stepper stepper-top" : "stepper"}>
+    <nav aria-label={label} className={className}>
       {index >= 0 && (
         <p className="stepper-progress">
           {m.common.stepOf(index + 1, steps.length)}
@@ -79,16 +78,6 @@ export function Stepper({
           </li>
         ))}
       </ol>
-      {extra && (
-        <p className="stepper-extra">
-          <a
-            href={href(extra.to)}
-            aria-current={extra.key === current ? "page" : undefined}
-          >
-            {extra.label}
-          </a>
-        </p>
-      )}
     </nav>
   );
 }

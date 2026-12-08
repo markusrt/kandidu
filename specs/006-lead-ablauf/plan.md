@@ -22,7 +22,7 @@ with 008 before editing) and polish.
 The lead stepper shows each step by the lead's state (done, next, open) instead
 of by the position of the opened page; the state comes from one pure domain
 function. "Verlauf" leaves the numbered steps and becomes "Status und Verlauf",
-a link that every lead page shows below the steps (same route `…/verlauf`, so
+a link that every lead page shows in its status line (same route `…/verlauf`, so
 bookmarks keep working). A new step "Vorbereitung" (`…/vorbereitung`) shows the
 next interview on top (place or link; company address as fallback), the
 preparation note, and the read-only 005 sections (company, position, contact,
@@ -92,11 +92,11 @@ UI contract in [contracts/lead-steps.md](contracts/lead-steps.md).
 - **Storage** (`src/storage/schema.ts`): `preparationNote` optional, max 5 000.
 - **Router** (`src/ui/router.tsx`): `LeadStep` gains `vorbereitung`;
   `verlauf` stays the route of "Status und Verlauf".
-- **Stepper** (`src/ui/Stepper.tsx`): optional `state` per step and optional
-  `extra` link below the list; without `state` the position rule stays
-  (setup, project). Progress line hidden when the current page is no step.
+- **Stepper** (`src/ui/Stepper.tsx`): optional `state` per step; without
+  `state` the position rule stays (setup, project). Progress line hidden when
+  the current page is no step; with states, compact two rows on phones.
 - **LeadView** (`src/ui/lead/LeadView.tsx`): five work steps with states,
-  "Status und Verlauf" as `extra`.
+  "Status und Verlauf" as a link in the status line.
 - **Vorbereitung** (`src/ui/lead/PreparationStep.tsx`, new): interview card,
   note section, read-only 005 sections without provider.
 - **Package in review** (`src/ui/lead/PackageStep.tsx`): reason and a button

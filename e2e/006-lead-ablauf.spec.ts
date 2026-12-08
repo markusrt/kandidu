@@ -96,7 +96,7 @@ test("006 US1: the stepper shows the lead's state, not the opened page", async (
   await expect(nav.locator('[aria-current="step"]')).toHaveCount(0);
   await expect(nav.getByText(/^Schritt \d von 5$/)).toHaveCount(0);
   await expect(
-    nav.getByRole("link", { name: "Status und Verlauf" }),
+    page.getByRole("link", { name: "Status und Verlauf", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 
   // Sent: Paket is done, Vorbereitung is next.
@@ -150,7 +150,8 @@ test("006 US1: a lead in review never shows Freigabe as done; Paket leads to it"
     "aria-current",
     "step",
   );
-  await expect(nav.getByText("Schritt 4 von 5")).toBeVisible();
+  // Shown on wide screens; phones hide it to keep the row short (UX S1).
+  await expect(nav.getByText("Schritt 4 von 5")).toBeAttached();
   // FR-003: the reason, and a button right below it to the missing step.
   await expect(
     page.getByText(
@@ -165,6 +166,26 @@ test("006 US1: a lead in review never shows Freigabe as done; Paket leads to it"
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Freigabe");
 });
 
+test("006 UX S1: at 360 px the lead steps keep their names in two rows", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await createProjectWithLeads(page, "valid-plain");
+  await openLead(page, "Beispiel GmbH");
+  await openLeadPage(page, "vorbereitung");
+  const nav = page.getByRole("navigation", { name: "Schritte des Leads" });
+  // Before the change the steps took three rows plus a link row: 219 px.
+  const box = await nav.boundingBox();
+  expect(box?.height ?? 999).toBeLessThanOrEqual(80);
+  for (const name of ["Prüfen", "Anschreiben", "Freigabe", "Paket"]) {
+    await expect(nav.getByText(name, { exact: true })).toBeVisible();
+  }
+  await expect(nav.getByText("Vorbereitung", { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+});
+
 test("006 US3: Status und Verlauf is reachable from every step, also in review", async ({
   page,
 }) => {
@@ -173,9 +194,10 @@ test("006 US3: Status und Verlauf is reachable from every step, also in review",
   const lead = page.url().replace(/\/[a-z]+$/, "");
   for (const step of PAGES.slice(0, 5)) {
     await page.goto(`${lead}/${step}`);
-    const link = page
-      .getByRole("navigation", { name: "Schritte des Leads" })
-      .getByRole("link", { name: "Status und Verlauf", exact: true });
+    const link = page.getByRole("link", {
+      name: "Status und Verlauf",
+      exact: true,
+    });
     await expect(link, step).toBeVisible();
     await expect(link, step).not.toHaveAttribute("aria-current", /.*/);
   }
@@ -298,7 +320,12 @@ test("006 US2: a lead in review can take notes; the appointment comes after send
   await expect(appointment(page)).toContainText(
     "Einen Gesprächstermin trägst du ein, sobald die Bewerbung versendet ist.",
   );
-  await expect(appointment(page).getByRole("link")).toHaveCount(0);
+  // UX N2: before sending, the way goes through Paket.
+  await appointment(page).getByRole("link", { name: "Zum Paket" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Paket zusammenstellen",
+  );
+  await openLeadPage(page, "vorbereitung");
 
   // Escape closes an unchanged editor; discard keeps the stored note.
   await notes(page).getByRole("button", { name: "Notiz schreiben" }).click();

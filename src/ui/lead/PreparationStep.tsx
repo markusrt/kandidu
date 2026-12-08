@@ -67,18 +67,19 @@ function Appointment({ lead }: { lead: Lead }) {
       ) : (
         <p>{t.noAppointment}</p>
       )}
-      {!upcoming && canInvite && (
+      {!upcoming && (canInvite || beforeSending) && (
         <p>
+          {/* Before sending, the way to an appointment goes through Paket. */}
           <Link
             className="button"
             to={{
               name: "lead",
               projectId: lead.projectId,
               leadId: lead.id,
-              step: "verlauf",
+              step: canInvite ? "verlauf" : "paket",
             }}
           >
-            {t.addInvitation}
+            {canInvite ? t.addInvitation : t.toPackage}
           </Link>
         </p>
       )}

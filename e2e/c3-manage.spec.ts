@@ -4,10 +4,10 @@ import { docxFile, expect, PROFILE, pdfFile, test } from "./fixtures";
 import {
   createProjectWithLeads,
   fillProfile,
-  gotoLeadStep,
   gotoProjectStep,
   openHome,
   openLead,
+  openStatusAndHistory,
   releaseLead,
   uploadCvPdf,
 } from "./flows";
@@ -139,7 +139,7 @@ async function releaseSendAndInvite(
 ): Promise<void> {
   await openLead(page, company);
   await releaseLead(page, await pdfFile("Anschreiben.pdf", 1, { width: 500 }));
-  await gotoLeadStep(page, "Verlauf");
+  await openStatusAndHistory(page);
   await changeStatus(page, "Versendet", "2027-03-01");
   await addOnsiteInterview(page, interview, "Hauptstraße 5");
   await backToLeads(page, project);
@@ -163,7 +163,7 @@ test("C3 manage: overview counts, filter and both sort orders (FR-036)", async (
   await openProjectLeads(page, "Projekt A");
   // Activity order: Probe KG first changed, Beispiel GmbH last.
   await openLead(page, "Probe KG");
-  await gotoLeadStep(page, "Verlauf");
+  await openStatusAndHistory(page);
   await changeStatus(page, "Zurückgezogen", "2027-03-05");
   await backToLeads(page, "Projekt A");
   await releaseSendAndInvite(
