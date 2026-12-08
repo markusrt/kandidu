@@ -65,8 +65,8 @@ to the new step page; US3 last, as the spec says it builds on US1 and US2.
 
 **Independent Test**: spec US3.
 
-- [ ] T014 [US3] `HistoryView.tsx` heading "Status und Verlauf"; rules unchanged (FR-007, FR-009)
-- [ ] T015 [US3] e2e: the link is on every step page and in review; a comment in review; old URL `…/verlauf` opens the page with no step current; invitation and undo as before (FR-007–FR-009)
+- [x] T014 [US3] `HistoryView.tsx` heading "Status und Verlauf"; rules unchanged (FR-007, FR-009)
+- [x] T015 [US3] e2e: the link is on every step page and in review; a comment in review; old URL `…/verlauf` opens the page with no step current; invitation and undo as before (FR-007–FR-009)
 
 ### C1 GATE
 

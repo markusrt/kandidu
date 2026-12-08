@@ -41,7 +41,11 @@
   passed (both projects). Lint: one new `noDescendingSpecificity` warning in
   the 006 block, on purpose (the open step's style must win over the next
   step's ring).
-- Next action: US3 (T014–T015); then T016/T017 (C1 gate).
+- US3 done 2026-12-08 (T014–T015): page heading "Status und Verlauf";
+  rules unchanged. Checks: `e2e/006-lead-ablauf.spec.ts` +
+  `e2e/c3-lifecycle.spec.ts` 26 passed.
+- Next action: `pnpm verify`, screenshots, UX review request (T016), then
+  T017 (C1 gate).
 
 ## 005-lead-pruefen-lesen (parallel feature, started 2026-12-02)
 

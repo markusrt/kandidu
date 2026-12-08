@@ -9,7 +9,7 @@ async function openHistory(page: Page): Promise<void> {
   await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
   await gotoLeadStep(page, "Verlauf");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Verlauf und Kommentare",
+    "Status und Verlauf",
   );
 }
 

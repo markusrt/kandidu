@@ -1152,7 +1152,8 @@ export const de = {
   },
 
   history: {
-    heading: "Verlauf und Kommentare",
+    /** 006 US3: its own area, no numbered step; status, history, comments. */
+    heading: "Status und Verlauf",
     currentHeading: "Aktueller Stand",
     current: (status: string) => `Aktuell: ${status}`,
     nextInterview: (when: string, where: string) =>
