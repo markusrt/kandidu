@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Draft
+**Status**: C1 implemented, gate pending
 
 **Spec Language**: de-DE
 

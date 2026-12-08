@@ -92,10 +92,24 @@
 - `KANDIDU_E2E_PORT=4196 pnpm verify` on `2ebf2f3` (2026-12-08): exit 0 —
   lint (warnings only), typecheck, architecture, unit 34 files / 441 tests,
   build, e2e 222 passed / 18 skipped.
-- Next action: S1 reported to the coordinator with 360 px images; wait for
-  the owner's answer (questions: "als Nächstes", ship mode, names kept on
-  phones), then T017 (C1 gate). Model routing:
-  no delegated `[ROUTINE]` tasks; the review ran as an Amp subagent.
+- Coordinator re-check of S1 (2026-12-08, 360 px with a notice): stepper
+  72 px, h1 at 439 px (review/Paket) and 490 px (released/Paket), both above
+  main's 494 px, no horizontal scroll; N2 done. UX review C1 closed. Names
+  on phones stay visible per 002 C3 T026; not an open owner question.
+- **C1 GATE T017 pending** (2026-12-08). Gate page:
+  `specs/006-lead-ablauf/review/C1.md`. Spec IDs delivered: US1–US3,
+  FR-001–FR-009, FR-014 (lead pages so far), FR-017, SC-001, SC-003, SC-007.
+  Evidence: `pnpm verify` on `2ebf2f3` exit 0 (above). Preview: orb service
+  `kandidu-006-preview`, portal above (Amp sign-in, only while this orb
+  runs). Worktree: branch `006-lead-ablauf`, local only, not pushed; clean
+  after the gate commit. Owner questions: (1) "als Nächstes" instead of
+  "aktuell" (with UX N1: in review the ring stays on Prüfen); (2) ship mode
+  for 006. Open limits: Chromium only, no real device or screen reader;
+  success notices persist across pages until US5 (C3).
+- Next action: wait for the owner's decision on C1 (relayed by the
+  coordinator, quoted verbatim here). Then C2: US4 and US6 (T018–T026).
+  Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
+  subagent; `pnpm models:check` not applicable (Amp session).
 
 ## 005-lead-pruefen-lesen (parallel feature, started 2026-12-02)
 
