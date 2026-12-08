@@ -77,6 +77,13 @@ export async function gotoLeadStep(page: Page, step: string): Promise<void> {
     .click();
 }
 
+/** 006: "Status und Verlauf" is a link next to the lead's status, no step. */
+export async function openStatusAndHistory(page: Page): Promise<void> {
+  await page
+    .getByRole("link", { name: "Status und Verlauf", exact: true })
+    .click();
+}
+
 const escapeRegExp = (text: string) =>
   text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

@@ -1,13 +1,13 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { gotoLeadStep, setupReleasedLead } from "./flows";
+import { gotoLeadStep, openStatusAndHistory, setupReleasedLead } from "./flows";
 
 // C3 lifecycle journey (User Story 6, FR-034, FR-035): status changes, undo,
 // the history and dated comments, all in the browser with synthetic data.
 
 async function openHistory(page: Page): Promise<void> {
   await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
-  await gotoLeadStep(page, "Verlauf");
+  await openStatusAndHistory(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Status und Verlauf",
   );

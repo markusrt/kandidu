@@ -17,19 +17,21 @@
   done steps, and each link ends with visually hidden text
   " (erledigt)", " (als Nächstes)", " (offen)". Without states (setup,
   project) the position rule stays.
-- `extra?: { label, to, current }`: an unnumbered link below the list, inside
-  the same `nav`; `aria-current="page"` when open.
+- Steps with a state add the class `stepper-states`: below 30rem the
+  progress line is hidden and the items are compact (two rows at 360 px).
 - The progress line shows only when the current key is a step.
+- "Status und Verlauf" is not part of the stepper: it is a link in the lead's
+  status line, `aria-current="page"` on its own page.
 - `top` and the `.stepper:not(.stepper-top)` rules are unchanged.
 
 ## Lead navigation (used by e2e)
 
 - `navigation` "Schritte des Leads" with five links whose names start with
   Prüfen, Anschreiben, Freigabe, Paket, Vorbereitung, followed by the state
-  word in parentheses, plus the link "Status und Verlauf".
+  word in parentheses. The link "Status und Verlauf" sits in the status line
+  (`openStatusAndHistory(page)` in `e2e/flows.ts`).
 - `gotoLeadStep(page, name)` in `e2e/flows.ts` is unchanged: Playwright
-  matches link names by substring, so "Paket" finds "Paket (offen)" and
-  "Verlauf" finds "Status und Verlauf".
+  matches link names by substring, so "Paket" finds "Paket (offen)".
 
 ## Vorbereitung (`src/ui/lead/PreparationStep.tsx`)
 

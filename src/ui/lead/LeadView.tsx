@@ -1,7 +1,7 @@
 import { leadStepStates, WORK_STEPS } from "../../domain/leadSteps";
 import { useMessages } from "../i18n";
 import { NotFound } from "../NotFound";
-import { type LeadStep, Link } from "../router";
+import { href, type LeadStep, Link } from "../router";
 import { Stepper } from "../Stepper";
 import { useSnapshot } from "../state";
 import { CoverLetterStep } from "./CoverLetterStep";
@@ -45,11 +45,19 @@ export function LeadView({
           {m.lead.backToProject(project.title)}
         </Link>
       </p>
+      {/* 006 FR-007: "Status und Verlauf" next to the status, on every page
+          and unnumbered; here it costs no extra row on phones (UX S1). */}
       <p className="status-line">
-        {m.lead.statusLine(m.leads.status[lead.status])}
+        <span>{m.lead.statusLine(m.leads.status[lead.status])}</span>
+        <span aria-hidden="true"> · </span>
+        <a
+          href={href(to("verlauf"))}
+          aria-current={step === "verlauf" ? "page" : undefined}
+        >
+          {m.lead.statusAndHistory}
+        </a>
       </p>
-      {/* 006 FR-001: each step by the lead's state, the same on every page;
-          "Status und Verlauf" is reachable from every step, unnumbered. */}
+      {/* 006 FR-001: each step by the lead's state, the same on every page. */}
       <Stepper
         label={m.lead.stepsLabel}
         current={step}
@@ -59,11 +67,6 @@ export function LeadView({
           to: to(key),
           state: states[key],
         }))}
-        extra={{
-          key: "verlauf",
-          label: m.lead.statusAndHistory,
-          to: to("verlauf"),
-        }}
       />
       {step === "pruefen" && <ReviewStep lead={lead} />}
       {step === "anschreiben" && <CoverLetterStep lead={lead} />}

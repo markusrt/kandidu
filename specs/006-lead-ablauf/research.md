@@ -33,10 +33,23 @@
 ## R3 "Status und Verlauf" route and placement
 
 - Decision: keep the route word `verlauf`; the page is named "Status und
-  Verlauf". It appears as an unnumbered link below the step list inside the
-  same navigation (`Stepper` prop `extra`), so it sits in the left column on
-  wide screens and after the row on narrow ones. On that page no step is
-  current and the progress line ("Schritt n von 5") is hidden.
+  Verlauf". It is a link in the status line above the stepper ("Status: … ·
+  Status und Verlauf"), `aria-current="page"` on its own page. On that page no
+  step is current and the progress line ("Schritt n von 5") is hidden.
+- Changed after the C1 UX review (S1): a first version put the link below the
+  step list; on phones it added a row and a rule, and the stepper grew from
+  114 to 219 px. The status line costs no extra row.
+
+## R3b Lead stepper on phones (UX review S1)
+
+- Decision: below 30rem the lead stepper (steps with a state) hides the
+  progress line and uses compact items (36 px targets, small text), so the
+  five steps fit in two rows with their names: 72 px instead of 219 px at
+  360 px.
+- Rejected: circles only with the name of the open step (coordinator's
+  suggestion). It would reverse the 002 C3 decision T026 (every step shows
+  its name at 360 px, WCAG 2.5.3) that `design.spec.ts` encodes; the owner
+  can still choose it.
 - Rationale: FR-007/FR-008 with no redirect logic; old bookmarks are the same
   URL.
 - Alternatives: a new route `status` with `verlauf` redirecting (more code, no

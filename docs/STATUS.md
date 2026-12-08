@@ -72,9 +72,26 @@
   preview --host 127.0.0.1 --port 4173`.
 - Gate questions for the owner (C1): state word "als Nächstes" instead of
   "aktuell"; ship mode for 006 (earlier features `auto-merge`).
-- Next action: UX review by the coordinator (T016, requested 2026-12-08),
-  then fold in its answer and do T017 (C1 gate). Model routing: no
-  delegated `[ROUTINE]` tasks; the review ran as an Amp subagent.
+- Coordinator UX review C1 (2026-12-08, portal, Chromium 1280/360 px): no
+  blocker, 1 should-fix, 4 nits. S1 the lead stepper at 360 px was 219 px
+  (main 114 px), h1 at 599–624 px with a notice (main 494 px) → T034:
+  "Status und Verlauf" moved into the status line; below 30rem the lead
+  stepper hides "Schritt n von 5" and uses compact items. Measured at 360 px
+  without a notice (review/Paket, released/Paket, sent/Vorbereitung): stepper
+  72 px (was 219 px), h1 top 374/399/374 px (was 533 px); with a notice about
+  66 px more, i.e. 440–465 px < main's 494 px. Step names stay visible
+  (002 C3 T026, WCAG 2.5.3) instead of the suggested circles-only row; owner
+  may still choose that. N2 → T035 "Zum Paket" before sending. N1 ("als
+  Nächstes" in review stays on Prüfen) goes to the owner with question 1.
+  N3 (status shown twice on Status und Verlauf; mixed date formats in the
+  history) predates 006, left as is. N4 success notice stays across lead
+  pages: US5 (C3), named on the gate page. An axe `link-in-text-block`
+  finding of the first S1 version (current-page link without underline) was
+  fixed before commit. Checks: `006-lead-ablauf`, `c2-a11y`, `design` 44
+  passed; with `c3-manage`, `c3-lifecycle`, `c2-mobile` all passed.
+- Next action: full `pnpm verify`, then report S1 to the coordinator with
+  360 px images; then T017 (C1 gate) with the owner's answer. Model routing:
+  no delegated `[ROUTINE]` tasks; the review ran as an Amp subagent.
 
 ## 005-lead-pruefen-lesen (parallel feature, started 2026-12-02)
 

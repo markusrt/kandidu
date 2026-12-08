@@ -1294,27 +1294,38 @@ button.icon-button {
   box-shadow: 0 0 0 2px var(--accent);
   color: var(--accent);
 }
-.stepper-extra {
-  margin: var(--space-2) 0 0;
-  padding-top: var(--space-2);
-  border-top: var(--border-width) solid var(--line);
+/* "Status und Verlauf" sits in the status line, not as a step. */
+.status-line a {
+  font-weight: var(--weight-regular);
 }
-.stepper .stepper-extra a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  padding-left: var(--space-2);
-}
-.stepper .stepper-extra a[aria-current="page"] {
-  background: var(--paper);
-  box-shadow: 0 0 0 var(--border-width) var(--line);
+/* Keeps its underline: a link in text must not rely on color (axe). */
+.status-line a[aria-current="page"] {
   font-weight: var(--weight-bold);
-  text-decoration: none;
+}
+/* Phones: the five lead steps keep their names (WCAG 2.5.3, 002 T026) but
+   share two compact rows, so the page heading stays near the top (UX S1). */
+@media (max-width: 29.99rem) {
+  .stepper-states {
+    margin-block: var(--space-2) var(--space-4);
+  }
+  .stepper-states .stepper-progress {
+    display: none;
+  }
+  .stepper-states ol {
+    gap: 0;
+  }
+  .stepper.stepper-states a {
+    min-height: var(--target-small);
+    gap: var(--space-1);
+    padding: 0 var(--space-2) 0 var(--space-1);
+    font-size: var(--text-sm);
+  }
+  .stepper-states .stepper-number {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
 }
 @media (forced-colors: active) {
-  .stepper .stepper-extra a[aria-current="page"] {
-    border: var(--border-width) solid CanvasText;
-  }
   /* Box shadows vanish here; the next step keeps its ring as an outline. */
   .stepper .next .stepper-number {
     outline: 2px solid CanvasText;
