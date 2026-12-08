@@ -7,6 +7,7 @@ import { CoverLetterStep } from "./CoverLetterStep";
 import { GateStep } from "./GateStep";
 import { HistoryView } from "./HistoryView";
 import { PackageStep } from "./PackageStep";
+import { PreparationStep } from "./PreparationStep";
 import { ReviewStep } from "./ReviewStep";
 
 export function LeadView({
@@ -57,6 +58,11 @@ export function LeadView({
           },
           { key: "freigabe", label: m.lead.steps.gate, to: to("freigabe") },
           { key: "paket", label: m.lead.steps.package, to: to("paket") },
+          {
+            key: "vorbereitung",
+            label: m.lead.steps.preparation,
+            to: to("vorbereitung"),
+          },
           { key: "verlauf", label: m.lead.steps.history, to: to("verlauf") },
         ]}
       />
@@ -64,6 +70,7 @@ export function LeadView({
       {step === "anschreiben" && <CoverLetterStep lead={lead} />}
       {step === "freigabe" && <GateStep lead={lead} />}
       {step === "paket" && <PackageStep lead={lead} />}
+      {step === "vorbereitung" && <PreparationStep lead={lead} />}
       {step === "verlauf" && <HistoryView lead={lead} />}
     </>
   );

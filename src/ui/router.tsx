@@ -9,6 +9,8 @@ export type LeadStep =
   | "anschreiben"
   | "freigabe"
   | "paket"
+  | "vorbereitung"
+  /** "Status und Verlauf", no numbered step since 006 (same URL, FR-008). */
   | "verlauf";
 
 export type Route =
@@ -47,6 +49,7 @@ const LEAD_STEPS: readonly LeadStep[] = [
   "anschreiben",
   "freigabe",
   "paket",
+  "vorbereitung",
   "verlauf",
 ];
 

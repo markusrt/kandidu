@@ -145,6 +145,16 @@ describe("persisted schemas", () => {
     expect(lead({ coverLetter: `${hash}0` })).toBe(false);
     expect(lead({ evidence: hash })).toBe(false);
   });
+
+  it("accept a preparation note up to 5 000 characters (006 FR-017)", () => {
+    const lead = (preparationNote: string) =>
+      leadSchema.safeParse({ ...sampleLead(), preparationNote }).success;
+    expect(leadSchema.safeParse(sampleLead()).success).toBe(true);
+    expect(lead("Fragen notieren")).toBe(true);
+    expect(lead("x".repeat(5000))).toBe(true);
+    expect(lead("x".repeat(5001))).toBe(false);
+    expect(lead("")).toBe(false);
+  });
 });
 
 function comment(id: string) {

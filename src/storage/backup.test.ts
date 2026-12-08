@@ -331,10 +331,15 @@ describe("backup versions", () => {
         ],
         // 003 FR-016: travels inside the lead record.
         releasedTemplates: { coverLetter: "a".repeat(64), cv: "b".repeat(64) },
+        // 006 FR-017: the preparation note travels inside the lead record.
+        preparationNote: "Fragen zur Ausbildung notieren",
       }),
     ]);
     const before = await source.load();
     expect(before.leads[0]?.releasedTemplates?.cv).toBe("b".repeat(64));
+    expect(before.leads[0]?.preparationNote).toBe(
+      "Fragen zur Ausbildung notieren",
+    );
     const zip = await source.exportBackup(README);
     expect(manifestOf(zip).schemaVersion).toBe(2);
 

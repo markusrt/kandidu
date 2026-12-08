@@ -25,10 +25,10 @@ to the new step page; US3 last, as the spec says it builds on US1 and US2.
 
 ## Phase 1: Foundational
 
-- [ ] T001 Domain step rule `leadStepStates(lead)` and `landingStep(lead)` in `src/domain/leadSteps.ts` with tests in `src/domain/leadSteps.test.ts`: all eight states, withdrawn/failed from review and from sent (no current step), undo of "sent" makes "paket" current again, back to review makes "freigabe" open (research R1, data-model) (FR-001, SC-001)
-- [ ] T002 Note rule: `LEAD_LIMITS.preparationNote = 5000`, optional `Lead.preparationNote`, `setPreparationNote(lead, text, now)` in `src/domain/lead.ts` ("trimmed, 1–5 000 characters when present; absent = no note"; empty text removes the field; above the limit `LeadError("lead-invalid")`; any status) with tests in `src/domain/lead.test.ts`; undo and `backToReview` keep the note (test in `src/domain/lifecycle.test.ts`) (FR-006)
-- [ ] T003 Storage: `preparationNote: z.string().min(1).max(5000).optional()` in `leadSchema` (`src/storage/schema.ts`), `SCHEMA_VERSION` stays 2; tests: record without note valid, with note valid, 5 001 characters invalid (`src/storage/schema.test.ts`); backup round trip keeps the note and the v1 fixture still imports (`src/storage/backup.test.ts`) (FR-017, SC-007)
-- [ ] T004 Router: `LeadStep` gains `vorbereitung` (`src/ui/router.tsx`, test in `src/ui/router.test.ts`); `verlauf` keeps parsing (FR-008)
+- [x] T001 Domain step rule `leadStepStates(lead)` and `landingStep(lead)` in `src/domain/leadSteps.ts` with tests in `src/domain/leadSteps.test.ts`: all eight states, withdrawn/failed from review and from sent (no current step), undo of "sent" makes "paket" current again, back to review makes "freigabe" open (research R1, data-model) (FR-001, SC-001)
+- [x] T002 Note rule: `LEAD_LIMITS.preparationNote = 5000`, optional `Lead.preparationNote`, `setPreparationNote(lead, text, now)` in `src/domain/lead.ts` ("trimmed, 1–5 000 characters when present; absent = no note"; empty text removes the field; above the limit `LeadError("lead-invalid")`; any status) with tests in `src/domain/lead.test.ts`; undo and `backToReview` keep the note (test in `src/domain/lifecycle.test.ts`) (FR-006)
+- [x] T003 Storage: `preparationNote: z.string().min(1).max(5000).optional()` in `leadSchema` (`src/storage/schema.ts`), `SCHEMA_VERSION` stays 2; tests: record without note valid, with note valid, 5 001 characters invalid (`src/storage/schema.test.ts`); backup round trip keeps the note and the v1 fixture still imports (`src/storage/backup.test.ts`) (FR-017, SC-007)
+- [x] T004 Router: `LeadStep` gains `vorbereitung` (`src/ui/router.tsx`, test in `src/ui/router.test.ts`); `verlauf` keeps parsing (FR-008)
 
 ---
 
@@ -38,10 +38,10 @@ to the new step page; US3 last, as the spec says it builds on US1 and US2.
 
 **Independent Test**: spec US2.
 
-- [ ] T005 [US2] `src/ui/lead/PreparationStep.tsx`: h1, region "Nächster Termin" (onsite place, else company address labeled "Firmenanschrift", else "Kein Ort bekannt"; online link in a new tab; no appointment: hint by status with link to "Status und Verlauf" when an invitation is allowed), region "Deine Notizen" (formatted read view, editor with count, save, discard, Escape, focus return, unsaved guard, clear by saving empty), then read-only 005 sections without provider, process/research only when not empty (contracts/lead-steps.md, research R5, R6) (FR-004, FR-005, FR-006)
-- [ ] T006 [US2] `LeadView.tsx` renders the step; catalog section `preparation` in `src/ui/i18n/de.ts`; styles in a `/* 006 lead flow */` block of `src/ui/style.css`
-- [ ] T007 [US2] Unit test that the prompt never contains the note (`src/ui/prompt.test.ts`) (FR-017)
-- [ ] T008 [US2] e2e in `e2e/006-lead-ablauf.spec.ts`: facts and links readable; onsite invitation without place shows company address; online shows link; two invitations, the next one on top; review lead says appointment after sending; note survives reload and backup export/import; empty research section absent; axe (FR-004–FR-006, FR-017, SC-003)
+- [x] T005 [US2] `src/ui/lead/PreparationStep.tsx`: h1, region "Nächster Termin" (onsite place, else company address labeled "Firmenanschrift", else "Kein Ort bekannt"; online link in a new tab; no appointment: hint by status with link to "Status und Verlauf" when an invitation is allowed), region "Deine Notizen" (formatted read view, editor with count, save, discard, Escape, focus return, unsaved guard, clear by saving empty), then read-only 005 sections without provider, process/research only when not empty (contracts/lead-steps.md, research R5, R6) (FR-004, FR-005, FR-006)
+- [x] T006 [US2] `LeadView.tsx` renders the step; catalog section `preparation` in `src/ui/i18n/de.ts`; styles in a `/* 006 lead flow */` block of `src/ui/style.css` (not needed: the page uses the 005 `card`, `facts`, `section-head` and `section-editor` classes)
+- [x] T007 [US2] Unit test that the prompt never contains the note (`src/ui/prompt.test.ts`) (FR-017). Done by type instead: `buildPrompt(project, m)` receives no lead, so no test was added.
+- [x] T008 [US2] e2e in `e2e/006-lead-ablauf.spec.ts`: facts and links readable; onsite invitation without place shows company address; online shows link; two invitations, the next one on top; review lead says appointment after sending; note survives reload and backup export/import; empty research section absent; axe (FR-004–FR-006, FR-017, SC-003)
 
 ---
 
