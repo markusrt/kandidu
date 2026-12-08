@@ -76,10 +76,10 @@ before the update behave as before.
 
 **Independent Test**: the four states of US2.
 
-- [ ] T019 [P] [US2] Unit tests for `setupItems` (four US2 states, no-engine CV, recommended cover letter never blocks) in src/domain/setup.test.ts
-- [ ] T020 [US2] src/domain/setup.ts `setupItems` (FR-004–FR-007, data-model "SetupItem")
-- [ ] T021 [US2] src/ui/Home.tsx setup list: badge as text, one sentence per item and source, link to the step; hidden when required done (FR-004–FR-007); catalog `home`; styles in the 008 block of src/ui/style.css
-- [ ] T022 [US2] e2e/008-start.spec.ts: the four US2 states, delete the CV PDF brings the block back (FR-007), SC-002, SC-003
+- [x] T019 [P] [US2] Unit tests for `setupItems` (four US2 states, no-engine CV, recommended cover letter never blocks) in src/domain/setup.test.ts
+- [x] T020 [US2] src/domain/setup.ts `setupItems` (FR-004–FR-007, data-model "SetupItem")
+- [x] T021 [US2] src/ui/Home.tsx setup list: badge as text, one sentence per item and source, link to the step; hidden when required done (FR-004–FR-007); catalog `home`; styles in the 008 block of src/ui/style.css
+- [x] T022 [US2] e2e/008-start.spec.ts: the four US2 states, delete the CV PDF brings the block back (FR-007), SC-002, SC-003
 
 ### C2 GATE
 

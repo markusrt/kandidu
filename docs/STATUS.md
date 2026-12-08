@@ -432,8 +432,17 @@
   block of `style.css`. New `e2e/008-start.spec.ts` (6 passed on chromium
   and mobile); home-related suites (design, c2-a11y, c3-manage, c2-mobile,
   c3-l10n, c1-lead-journey) 58 passed; unit 417.
-- Next action: US2 (T019–T022), then the C2 gate with a coordinator UX
-  review (T023, T024).
+- **US2 (T019–T022) implemented 2026-12-02.** `src/domain/setup.ts`
+  `setupItems` (profile and CV required; CV done with an uploaded PDF or an
+  own template the browser can generate from, never with the demo; cover
+  letter \"empfohlen\" with the demo, never blocking) with 6 unit tests.
+  Start page list: label, state as text badge (erledigt/offen/empfohlen),
+  one sentence per source, a link to the exact setup step; hidden once
+  profile and CV are done, back when one opens. Old keys `setupDone`,
+  `setupItem*` removed. `e2e/008-start.spec.ts` covers the four US2 states,
+  the CV PDF deletion bringing the list back, projects first with open
+  setup at 360 px: 10 passed (twice). Unit 423.
+- Next action: C2 gate (T023 coordinator UX review, T024).
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 

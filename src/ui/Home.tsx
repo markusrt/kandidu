@@ -2,12 +2,21 @@ import { useEffect, useId, useRef, useState } from "react";
 import { findCvDocument } from "../domain/documents";
 import { nextDate, statusCounts } from "../domain/overview";
 import { createProject, PROJECT_TITLE_MAX } from "../domain/project";
+import { type SetupKey, setupItems } from "../domain/setup";
 import { focusOnMount } from "./focus";
 import { IntroContent } from "./Intro";
 import { errorMessage, useMessages } from "./i18n";
-import { Link, navigate } from "./router";
+import { pdfAvailability } from "./isolation";
+import { Link, navigate, type SetupStep } from "./router";
 import { useApp, useSnapshot } from "./state";
 import { localNow, newId, nowIso } from "./time";
+
+/** Where each setup item is done (FR-004). */
+const SETUP_STEP: Readonly<Record<SetupKey, SetupStep>> = {
+  profile: "profil",
+  cv: "lebenslauf",
+  coverLetter: "vorlagen",
+};
 
 export function Home() {
   const m = useMessages();
@@ -17,13 +26,14 @@ export function Home() {
   const [error, setError] = useState("");
   const inputId = useId();
 
-  const cv = findCvDocument(snapshot.documents);
-  const setupItems = [
-    { label: m.home.setupItemProfile, done: Boolean(snapshot.profile) },
-    { label: m.home.setupItemTemplates, done: true },
-    { label: m.home.setupItemCv, done: Boolean(cv) },
-  ];
-  const setupDone = setupItems.every((item) => item.done);
+  const setup = setupItems({
+    hasProfile: Boolean(snapshot.profile),
+    cvUploaded: Boolean(findCvDocument(snapshot.documents)),
+    ownCv: Boolean(snapshot.templates.cv),
+    ownCover: Boolean(snapshot.templates.coverLetter),
+    canGenerate: pdfAvailability() !== "unsupported",
+  });
+  const setupDone = setup.requiredDone;
   const projects = [...snapshot.projects].sort((a, b) =>
     b.updatedAt.localeCompare(a.updatedAt),
   );
@@ -87,32 +97,39 @@ export function Home() {
   // leads; open setup comes before the first project.
   const hasProjects = projects.length > 0;
   const setupPrimary = hasProjects && !setupDone;
-  const setupCard = (
+  // Hidden once the required items are done; back when one opens (FR-007).
+  const setupCard = !setupDone && (
     <section className="card" aria-labelledby="setup-heading">
       <h2 id="setup-heading">{m.home.setupHeading}</h2>
-      {setupDone ? (
-        <p>{m.home.setupDone}</p>
-      ) : (
-        <>
-          <p>{m.home.setupOpen}</p>
-          <ul className="checklist">
-            {setupItems.map((item) => (
-              <li key={item.label} className={item.done ? "done" : "open"}>
-                {item.label}:{" "}
-                <strong>
-                  {item.done ? m.home.setupItemDone : m.home.setupItemOpen}
-                </strong>
-              </li>
-            ))}
-          </ul>
-          <Link
-            to={{ name: "setup", step: "profil" }}
-            className={setupPrimary ? "button" : "button secondary"}
-          >
-            {m.home.toSetup}
-          </Link>
-        </>
-      )}
+      <p>{m.home.setupOpen}</p>
+      <ul className="checklist setup-list">
+        {setup.items.map((item) => (
+          <li key={item.key} className={item.state}>
+            <div className="setup-item-head">
+              <span>{m.home.setupLabels[item.key]}</span>
+              <strong>{m.home.setupStates[item.state]}</strong>
+            </div>
+            <p>
+              {item.key === "profile"
+                ? m.home.setupText.profile[
+                    item.state === "done" ? "done" : "open"
+                  ]
+                : m.home.setupText[item.key][item.source ?? "none"]}{" "}
+              <Link to={{ name: "setup", step: SETUP_STEP[item.key] }}>
+                {item.key === "profile" && item.state === "done"
+                  ? m.home.setupLinks.profileDone
+                  : m.home.setupLinks[item.key]}
+              </Link>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <Link
+        to={{ name: "setup", step: "profil" }}
+        className={setupPrimary ? "button" : "button secondary"}
+      >
+        {m.home.toSetup}
+      </Link>
     </section>
   );
   const intro = (
