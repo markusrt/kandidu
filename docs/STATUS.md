@@ -1,5 +1,32 @@
 # Current handoff
 
+## 006-lead-ablauf (parallel feature, started 2026-12-08)
+
+- Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08. Amp
+  thread T-01a25450-1387-766e-a2a7-90ed5f2196f8. Spec on `main`, no open
+  marker. Owner decisions beyond the spec: "Vorbereitung" = interview
+  preparation; US6 and the stored preparation note (FR-006, FR-017) are in
+  scope ("Alle anderen gezeigten Punkte passen so"). Ship mode for 006 not
+  yet given: ask at the first gate (earlier features: `auto-merge`).
+- Branch: **`006-lead-ablauf`** (local, from `origin/main` `1f07aa2`).
+- **Delivery Mode: Full** (C1 → C2 → C3). Reason: new step and a new stored
+  field in the backup, plus new navigation on every lead page. C1 = US1–US3,
+  C2 = US4 + US6, C3 = US5 + polish (plan.md).
+- Parallel: 008 C2 (thread T-01a235d7-6436-7430-b23f-2f6e0da68feb) on home,
+  setup checklist, main navigation. 006 touches `de.ts`, `style.css`,
+  `e2e/flows.ts` and this file only in its own parts; second to ship rebases.
+  US5 (`state.tsx`, `App.tsx`) is announced to the coordinator before editing.
+- Not in scope: lead list layout rule (two known bugs wait for an owner
+  decision); `Stepper top` and `.stepper:not(.stepper-top)` stay unchanged.
+- Analyze (by hand, 2026-12-08): FR-001–FR-017 and SC-001–SC-007 covered by
+  T001–T033 (coverage table in tasks.md); no constitution conflict; no new
+  dependency; one optional lead field, `SCHEMA_VERSION` stays 2.
+- Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked), pnpm
+  10.34.7 via corepack, Playwright Chromium installed.
+- Model routing: Amp session; `pnpm models:check` not applicable.
+- Next action: implement Phase 1 (T001–T004), then US2, US1, US3; stop at
+  T016/T017 (C1 gate).
+
 ## 005-lead-pruefen-lesen (parallel feature, started 2026-12-02)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (UX review
