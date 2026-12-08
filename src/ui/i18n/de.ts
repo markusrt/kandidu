@@ -194,14 +194,43 @@ export const de = {
   home: {
     heading: "Deine Bewerbungen",
     setupHeading: "Einrichtung",
-    setupDone: "Die Einrichtung ist vollständig.",
     setupOpen:
-      "Bevor du Unterlagen erzeugen kannst, richte Kandidu einmal ein:",
-    setupItemProfile: "Persönliche Daten",
-    setupItemTemplates: "Vorlagen (Demo-Vorlagen sind bereits aktiv)",
-    setupItemCv: "Lebenslauf-PDF",
-    setupItemDone: "erledigt",
-    setupItemOpen: "offen",
+      "Ausprobieren kannst du sofort. Für echte Bewerbungen fehlt noch:",
+    setupLabels: {
+      profile: "Persönliche Daten",
+      cv: "Lebenslauf",
+      coverLetter: "Anschreiben",
+    },
+    setupStates: {
+      done: "erledigt",
+      open: "offen",
+      recommended: "empfohlen",
+    },
+    // One sentence per item and source: purpose and next action (FR-004).
+    setupText: {
+      profile: {
+        done: "Kandidu setzt Name, Adresse und Kontakt in Anschreiben und Lebenslauf ein.",
+        open: "Trag Name, Adresse und Kontakt ein; Kandidu setzt sie in Anschreiben und Lebenslauf ein.",
+      },
+      cv: {
+        upload: "Kandidu verwendet dein hochgeladenes Lebenslauf-PDF.",
+        own: "Kandidu erzeugt den Lebenslauf als PDF aus deiner eigenen Vorlage.",
+        demo: "Der Demo-Lebenslauf enthält Beispieltext und reicht nur zum Ausprobieren. Lade eine eigene Lebenslauf-Vorlage hoch (Kandidu erzeugt dann das PDF) oder ein fertiges Lebenslauf-PDF.",
+        none: "Dieser Browser kann keine PDFs erzeugen. Lade ein fertiges Lebenslauf-PDF hoch.",
+      },
+      coverLetter: {
+        upload: "",
+        own: "Kandidu erzeugt das Anschreiben als PDF aus deiner eigenen Vorlage.",
+        demo: "Demo-Vorlage aktiv, eigene Vorlage empfohlen: Damit bekommt dein Anschreiben dein eigenes Aussehen.",
+        none: "Dieser Browser kann keine PDFs erzeugen. Lade das Anschreiben bei der Freigabe als PDF hoch.",
+      },
+    },
+    setupLinks: {
+      profile: "Persönliche Daten eintragen",
+      profileDone: "Persönliche Daten ändern",
+      cv: "Zum Lebenslauf",
+      coverLetter: "Zu den Vorlagen",
+    },
     toSetup: "Zur Einrichtung",
     projectsHeading: "Projekte",
     noProjects: "Noch keine Projekte. Lege dein erstes Bewerbungs-Projekt an.",
