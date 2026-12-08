@@ -60,6 +60,12 @@ describe("setupItems (008 US2, SC-002)", () => {
     expect(setupItems(input).requiredDone).toBe(true);
   });
 
+  it("an own cover letter template cannot help where the browser cannot generate", () => {
+    expect(
+      states({ ...NOTHING, ownCover: true, canGenerate: false }).coverLetter,
+    ).toBe("recommended/none");
+  });
+
   it("an own cover letter template is done", () => {
     expect(states({ ...NOTHING, ownCover: true }).coverLetter).toBe("done/own");
   });

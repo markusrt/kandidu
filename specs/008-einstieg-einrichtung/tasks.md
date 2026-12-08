@@ -68,7 +68,7 @@ before the update behave as before.
 
 - [x] T016 [US1] src/ui/Intro.tsx with catalog section `intro` in src/ui/i18n/de.ts (FR-001, FR-002); route `#/so-funktionierts` in src/ui/router.tsx and src/ui/App.tsx
 - [x] T017 [US1] src/ui/Home.tsx: order and primary action per data-model "Start page mode" (FR-001, FR-003)
-- [x] T018 [US1] e2e/008-start.spec.ts: intro without projects (≤3 sentences, 4 steps, terms), exactly one primary action, projects first with the intro link, reset data shows the intro again; axe; 360 px
+- [x] T018 [US1] e2e/008-start.spec.ts: intro without projects (≤3 sentences, 4 steps, terms), exactly one primary action, projects first with the intro link, deleting the last project shows the intro again (same rule as a data reset, which is not tested separately); axe; 360 px
 
 ## Phase 3: User Story 2 - Die Einrichtungsliste stimmt und sagt, was zu tun ist (Priority: P1) C2
 
@@ -83,7 +83,7 @@ before the update behave as before.
 
 ### C2 GATE
 
-- [ ] T023 UX review by the coordinator thread: start page without data, with open and with completed setup (1280 px and 360 px); fold in blocker and should-fix findings
+- [x] T023 UX review by the coordinator thread: start page without data, with open and with completed setup (1280 px and 360 px); fold in blocker and should-fix findings
 - [ ] T024 [GATE] C2 checkpoint: same procedure as T015 for US1–US2; **STOP** for an explicit human decision.
 
 ---

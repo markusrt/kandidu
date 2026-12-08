@@ -1,19 +1,19 @@
-import type { ReactNode } from "react";
 import { useMessages } from "./i18n";
 import { Link } from "./router";
 
 /**
  * What Kandidu does, its four steps, the terms it uses and what never goes
  * into the prompt (008 US1, FR-001, FR-002). On the start page without
- * projects it leads, with `action` as its one primary action; with projects
- * it lives on its own route.
+ * projects it leads in a compact form; the full text with the terms lives on
+ * its own route.
  */
 export function IntroContent({
   headingLevel,
-  action,
+  compact = false,
 }: {
   headingLevel: "h1" | "h2";
-  action?: ReactNode;
+  /** Start page: the terms move to the intro route (C2 review S2). */
+  compact?: boolean;
 }) {
   const m = useMessages();
   const t = m.intro;
@@ -31,17 +31,25 @@ export function IntroContent({
           </li>
         ))}
       </ol>
-      <Sub>{t.termsHeading}</Sub>
-      <dl className="intro-terms">
-        {t.terms.map(([term, text]) => (
-          <div key={term}>
-            <dt>{term}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))}
-      </dl>
+      {!compact && (
+        <>
+          <Sub>{t.termsHeading}</Sub>
+          <dl className="intro-terms">
+            {t.terms.map(([term, text]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
       <p>{t.privacy}</p>
-      {action}
+      {compact && (
+        <p>
+          <Link to={{ name: "intro" }}>{t.more}</Link>
+        </p>
+      )}
     </section>
   );
 }

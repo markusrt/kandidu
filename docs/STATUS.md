@@ -442,7 +442,31 @@
   `setupItem*` removed. `e2e/008-start.spec.ts` covers the four US2 states,
   the CV PDF deletion bringing the list back, projects first with open
   setup at 360 px: 10 passed (twice). Unit 423.
-- Next action: C2 gate (T023 coordinator UX review, T024).
+- `KANDIDU_E2E_PORT=4191 pnpm verify` on `c4a6974`: exit 0 (e2e 218 passed /
+  18 skipped, incl. 005/006 tests on main).
+- Local review (speckit-reviewer instructions, Amp subagent): 0 blocker,
+  3 should-fix, 5 nits. Fixed: \"Projekt anlegen\" stays enabled with an
+  empty title (the field error already exists), so a main action is always
+  visible; the cover letter item has no templates link where the browser
+  cannot generate; T018 reworded (the intro's return is tested by deleting
+  the last project, not by a data reset). Nits fixed with the UX review:
+  \"Zur Einrichtung\" always went to the profile; axe in all start states.
+  Open nits: unreachable `coverLetter.upload` text, optional `source` type.
+- Coordinator UX review (2026-12-02): 0 blocker, 3 should-fix, 3 nits, all
+  should-fix fixed as recommended. S1: one main action at the end of the
+  setup list that names and opens the first open required item
+  (\"Einrichtung starten\" / \"Weiter mit: Lebenslauf\"); \"Zur
+  Einrichtung\" and the intro button removed. S2: the terms moved to
+  `#/so-funktionierts` (link \"Begriffe und mehr\"); the setup list now
+  starts at 1209 px at 360 px (was 1608 px). S3: with setup done and no
+  project, the project form comes first (title field at 323 px, was
+  1673 px) and the intro follows. N1 \"brauchst du\". Open: N2 (list below
+  the projects when it returns) on the gate page; N3 success messages after
+  navigation belong to 006 US5.
+- After the fixes: unit 424; `e2e/008-start.spec.ts` plus design, c2-a11y,
+  c3-manage, c2-mobile, c2-recovery 74 passed.
+- Next action: coordinator shows the 360 px states to the owner; then the
+  C2 gate (T024).
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 
