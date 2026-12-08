@@ -165,6 +165,40 @@ test("006 US1: a lead in review never shows Freigabe as done; Paket leads to it"
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Freigabe");
 });
 
+test("006 US3: Status und Verlauf is reachable from every step, also in review", async ({
+  page,
+}) => {
+  await createProjectWithLeads(page, "valid-plain");
+  await openLead(page, "Beispiel GmbH");
+  const lead = page.url().replace(/\/[a-z]+$/, "");
+  for (const step of PAGES.slice(0, 5)) {
+    await page.goto(`${lead}/${step}`);
+    const link = page
+      .getByRole("navigation", { name: "Schritte des Leads" })
+      .getByRole("link", { name: "Status und Verlauf", exact: true });
+    await expect(link, step).toBeVisible();
+    await expect(link, step).not.toHaveAttribute("aria-current", /.*/);
+  }
+
+  // From Prüfen in review: comments work there already (FR-007).
+  await page.goto(`${lead}/pruefen`);
+  await page
+    .getByRole("link", { name: "Status und Verlauf", exact: true })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Status und Verlauf",
+  );
+  await expect(page).toHaveURL(/\/verlauf$/);
+  await page.getByLabel("Kommentar", { exact: true }).fill("Anzeige gemerkt");
+  await page.getByRole("button", { name: "Kommentar hinzufügen" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Kommentar hinzugefügt.",
+  );
+  await expect(page.getByRole("region", { name: "Kommentare" })).toContainText(
+    "Anzeige gemerkt",
+  );
+});
+
 const appointment = (page: Page) =>
   page.getByRole("region", { name: "Nächster Termin" });
 const notes = (page: Page) =>
