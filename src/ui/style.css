@@ -1287,8 +1287,8 @@ button.icon-button {
 }
 
 /* 006 lead flow: the lead stepper shows each step's own state (done: check
-   mark, next: thick accent ring) and ends with an unnumbered link to
-   "Status und Verlauf". The generic and 009 stepper rules stay as they are. */
+   mark, next: thick accent ring). The generic and 009 stepper rules stay as
+   they are. */
 .stepper .next .stepper-number {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent);

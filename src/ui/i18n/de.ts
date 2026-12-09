@@ -830,7 +830,7 @@ export const de = {
     filteredEmpty: "Keine Leads mit diesem Status.",
     deleteLabel: (company: string) => `Löschen: Lead ${company}`,
     deletePrompt: (company: string, comments: number, coverPdf: boolean) =>
-      `Lead „${company}“ endgültig löschen? Entfernt werden: der Lead mit seinem Verlauf, ${plural(comments, "Kommentar", "Kommentare")}, seine Notiz zur Vorbereitung, seine Pakete${coverPdf ? " und das hochgeladene Anschreiben-PDF" : ""}. Profil, Vorlagen, Nachweise und das Lebenslauf-PDF bleiben erhalten.`,
+      `Lead „${company}“ endgültig löschen? Entfernt werden: der Lead mit seinem Verlauf, ${plural(comments, "Kommentar", "Kommentare")}, seine Pakete${coverPdf ? " und das hochgeladene Anschreiben-PDF" : ""}. Profil, Vorlagen, Nachweise und das Lebenslauf-PDF bleiben erhalten.`,
     deleteConfirm: "Ja, Lead löschen",
     deleted: (company: string) => `Lead „${company}“ gelöscht.`,
     open: (company: string) => `Lead öffnen: ${company}`,
