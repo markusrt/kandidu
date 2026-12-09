@@ -106,8 +106,19 @@
   "aktuell" (with UX N1: in review the ring stays on Prüfen); (2) ship mode
   for 006. Open limits: Chromium only, no real device or screen reader;
   success notices persist across pages until US5 (C3).
-- Next action: wait for the owner's decision on C1 (relayed by the
-  coordinator, quoted verbatim here). Then C2: US4 and US6 (T018–T026).
+- Owner answers before the gate (chat 2026-12-09, relayed by the
+  coordinator, verbatim): "1. Ja auto-merge 2. Ja passt so 3. Ja annehmen
+  und so lassen 4. auto-merge 5. Ja". For 006 points 3 and 4 apply: (3)
+  "als Nächstes" instead of "aktuell", ring stays on Prüfen in review →
+  spec (US1 scenario 5, FR-001, edge case, assumptions) and
+  `## Clarifications` Session 2026-12-09 updated; (4) **ship mode
+  `auto-merge`**, after 008 C2 is merged: rebase onto that `main` (watch
+  `de.ts`, `style.css`), rerun `pnpm verify`, then ship. C1 itself is not
+  yet accepted.
+- Next action: owner decides C1 on `review/C1.md` (relayed by the
+  coordinator, quoted verbatim here). On approval: rebase onto `main` after
+  008 C2, `pnpm verify`, `pnpm ship --mode auto-merge`; then C2: US4 and US6
+  (T018–T026).
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 

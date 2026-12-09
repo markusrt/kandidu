@@ -27,7 +27,9 @@
 - Rationale: FR-002 (text and not only color). "aktuell" from the spec would
   collide with the screen reader's "aktueller Schritt" for the opened page, so
   the suffix says "als Nächstes". This departs from the wording of US1
-  scenario 5 ("erledigt, aktuell, offen") and is a C1 gate question.
+  scenario 5 ("erledigt, aktuell, offen"); the owner accepted it on
+  2026-12-09 with the ring staying on Prüfen in review, and the spec now says
+  "als Nächstes".
 - Alternatives: visible words next to each step (too long for the 360 px row).
 
 ## R3 "Status und Verlauf" route and placement
