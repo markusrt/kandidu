@@ -1,5 +1,56 @@
 # Current handoff
 
+## 010-lead-liste-layout (parallel feature, started 2026-12-09)
+
+- Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (chat
+  2026-12-09). Owner decision, verbatim: "5. Ja" to "Werden die Fehler der
+  Lead-Liste ein eigenes Feature?" (rules unchanged, prove each defect with a
+  test that fails without retries). Amp thread
+  T-01a25ce5-5586-73b0-bf1f-87ce6459e6f5.
+- Branch: **`010-lead-liste-layout`** (local, from `origin/main` `be5a901`).
+- **Delivery Mode: Light** (one C3 gate). Reason: three defects in the proven
+  lead list; no new workflow or data; all risks reproducible in Playwright.
+- Ship mode for 010: not given yet; ask at the C3 gate (earlier features
+  `auto-merge`, which applies here only after the owner's answer).
+- Parallel: 006 C2 changes only the lead link target in `LeadList.tsx`; 008
+  C3 navigation and setup. The second to merge rebases.
+- Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked), pnpm
+  10.34.7 via corepack, Playwright Chromium installed. Model routing: Amp
+  session; `pnpm models:check` not applicable; no `[ROUTINE]` tasks.
+- Findings before any change (built `be5a901`, Chromium, no retries; probes
+  outside the repo, instrumented copy in a separate worktree):
+  - (a) 007 "text spacing" test: 40/40 alone and 110/110 for the whole 007
+    file ×10 with 4 workers passed; 200 runs with 8 workers on 4 cores of an
+    instrumented copy: 6 stuck at 320 px (`compact`, box 288, table 937,
+    page 633 px wider). Every log: font `loadingdone` → deferred
+    `setLayout("table")`; in the same frame the `ResizeObserver` updater gets
+    `current = table` while the DOM shows `compact`, files 937 under
+    `table`, returns `compact`, React bails out, nothing measures again. Not
+    "measured before the fonts": attribution of a measurement to the wrong
+    layout (plan R1).
+  - (b) Fonts are requested only when text uses them; `document.fonts.ready`
+    resolves after ~25 ms, before they load. Reload at 9 widths × 2 fixtures:
+    no switch without delay; with the font files 300 ms late, 12 of 36
+    reloads switch after the first paint (e.g. three leads 700–800 px
+    compact → table ~20 frames later); with 150 ms on every request, 12 of 36
+    without preload, 0 of 36 with a font preload in `index.html` (plan R3).
+  - (c) Separate defect, no layout switch on opening. "Abbrechen" takes
+    focus; when it is half visible Chrome aligns only the button, so the box
+    ends below the window: 1280×720 with today's text 27 px; with the longer
+    006 N3 text at 1280×900 1.5 px when Muster AG is the last row (lead order
+    with equal activity time is random, hence 2 of 3 in the 006 thread).
+- Spec `specs/010-lead-liste-layout/spec.md` (de-DE): US1 = (a), US2 = (b),
+  US3 = (c). One marker: FR-005, the longest wait for the font. Sent to the
+  coordinator 2026-12-09 with the recommendation 1 s; open. Coordinator UX
+  notes for US2 (2026-12-09): try a font preload and measure it; keep the
+  list's space while it waits, no spinner or text below 1 s. Other
+  confirmations of the app (same focus pattern) go to the coordinator's
+  backlog, not 010.
+- Analyze (by hand, 2026-12-09): FR-001–FR-008 and SC-001–SC-007 covered by
+  T001–T013 (table in tasks.md); no constitution conflict; no dependency,
+  schema or backup change. Gap: FR-005 open, so US2 (T008–T011) waits.
+- Next action: T001 (failing-first test for US1).
+
 ## 006-lead-ablauf (parallel feature, started 2026-12-08)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08. Amp
