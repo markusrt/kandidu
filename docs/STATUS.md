@@ -186,8 +186,15 @@
     address (the fixture has no separate postal address); "Versendet am" is
     checked only right after sending (the lookup was reviewed for
     interview, withdrawn after sent, and undo then resend).
-- Next action: full `pnpm verify`, UX review with the coordinator (T025),
-  then GATE T026.
+- C2 screenshots (1280 and 360 px, `.amp/in/artifacts/006-c2/`, not
+  committed) showed at 360 px a squeezed value column in "Wohin die
+  Bewerbung geht" (no sideways scroll, so the scroll check missed it). The
+  card now uses the `review-section` container rule that stacks facts below
+  30rem; the FR-014 e2e asserts the value starts under its label.
+- `KANDIDU_E2E_PORT=4196 pnpm verify` on `61ad236`: exit 0; unit 451
+  passed; e2e 242 passed, 18 skipped.
+- Next action: UX review with the coordinator (T025, requested
+  2026-12-09), then GATE T026.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 
