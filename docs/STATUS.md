@@ -49,7 +49,18 @@
 - Analyze (by hand, 2026-12-09): FR-001–FR-008 and SC-001–SC-007 covered by
   T001–T013 (table in tasks.md); no constitution conflict; no dependency,
   schema or backup change. Gap: FR-005 open, so US2 (T008–T011) waits.
-- Next action: T001 (failing-first test for US1).
+- US1 done 2026-12-09 (T001–T004). `useFittingLayout`: the observer and the
+  font handler measure the layout in `data-layout`, choose outside a state
+  updater and apply it with `flushSync`; the font handler no longer leaves a
+  deferred `setLayout("table")`. Evidence, all Chromium without retries:
+  - T001 test "a font that loads while the box narrows …" (block "010 lead
+    list measuring"): built `be5a901` 0/20 passed (`compact` instead of
+    `cards`); with the change 20/20.
+  - T002 007 "text spacing" ×200, 8 workers on 4 cores: `be5a901` 193
+    passed, 7 failed (320 px, page 633 px wider); with the change 200/200.
+  - T004 whole `e2e/007-lead-list-widths.spec.ts` (without the US3 test,
+    which lands with its fix): 12 passed, 12 skipped (mobile).
+- Next action: T005–T007 (US3), then US2 after the owner's FR-005 answer.
 
 ## 006-lead-ablauf (parallel feature, started 2026-12-08)
 

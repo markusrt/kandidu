@@ -21,7 +21,7 @@ Die Lead-Liste eines Projekts zeigt Karten, eine kompakte Tabelle (ohne
 
 - **(a) Die Liste bleibt zu breit.** Bei 320 px bleibt die Liste manchmal eine
   kompakte Tabelle von rund 937 px in einer 288 px breiten Box und wechselt nie
-  zu Karten; die Seite scrollt dann 633 px seitlich. Nachgestellt: 6 von 200
+  zu Karten; die Seite scrollt dann 633 px seitlich. Nachgestellt: 7 von 200
   Läufen des 007-Tests zu Textabständen, unter Last. Ursache: Lädt eine Schrift
   im selben Moment fertig, in dem sich die Breite ändert, misst die Liste die
   gerade sichtbare Darstellung, ordnet das Ergebnis aber einer anderen zu und
@@ -172,11 +172,12 @@ Darstellungen.
 
 ### Measurable Outcomes
 
-- **SC-001** (a): Eine Schrift, die im selben Moment fertig lädt, in dem das
-  Fenster von 1280 auf 320 px schrumpft, lässt die Liste in 20 von 20 Läufen
-  ohne Wiederholung auf Karten wechseln (heute: 0 von 20).
+- **SC-001** (a): Eine Schrift, die im selben Bild fertig lädt, in dem die
+  Liste als kompakte Tabelle auf 288 px Breite schrumpft, lässt sie in 20 von
+  20 Läufen ohne Wiederholung spätestens zwei Bilder später auf Karten
+  wechseln (heute: 0 von 20).
 - **SC-002** (a): Der 007-Test zu Textabständen besteht 200 von 200 Läufen
-  ohne Wiederholung unter derselben Last, unter der er heute in 6 von 200
+  ohne Wiederholung unter derselben Last, unter der er heute in 7 von 200
   Läufen hängen bleibt.
 - **SC-003** (b): Mit 300 ms verzögerter Schrift zeigt die Liste nach dem
   Neuladen bei 320, 480, 700, 720, 800, 820, 900, 1000 und 1280 px, mit
@@ -186,7 +187,8 @@ Darstellungen.
   (gleiches Bild nach dem Laden, gemessen in derselben Aufzeichnung).
 - **SC-005** (c): Die Lösch-Bestätigung des letzten Leads steht in Karten,
   kompakter und voller Tabelle ganz im Fenster, wenn „Abbrechen“ beim Öffnen
-  halb sichtbar wäre (heute bei 1280×720 um 27 px abgeschnitten).
+  halb sichtbar wäre (heute in kompakter und voller Tabelle unten
+  abgeschnitten, bei 1280×720 um 27 px; Karten sind nicht betroffen).
 - **SC-006**: Die bestehenden Tests aus 007 und 009 (Breiten 320 bis 1600 px,
   Werte nach dem Neuladen, Bestätigung, Barrierefreiheit) bestehen unverändert.
 - **SC-007**: Die Tests der Lead-Liste bestehen zehnmal hintereinander ohne

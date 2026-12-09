@@ -71,21 +71,23 @@ function useFittingLayout(
     const boxElement = box.current;
     const tableElement = table.current;
     if (!hasTable || !boxElement || !tableElement) return;
+    // 010: measures the layout on screen, not React state that may still
+    // be pending, so a width is never filed under another layout (US1).
     // Observer callbacks run before paint; flushSync keeps the switch there,
     // so a shrinking window never shows a table wider than the page.
-    const observer = new ResizeObserver(() =>
-      flushSync(() =>
-        setLayout((current) =>
-          choose(boxElement, tableElement, current, needed.current),
-        ),
-      ),
-    );
+    const update = () => {
+      const shown =
+        LAYOUTS.find((l) => l === boxElement.dataset.layout) ?? "table";
+      const next = choose(boxElement, tableElement, shown, needed.current);
+      flushSync(() => setLayout(next));
+    };
+    const observer = new ResizeObserver(update);
     observer.observe(boxElement);
     observer.observe(tableElement);
     // Widths measured with a fallback font are stale once the webfont is in.
     const fontsLoaded = () => {
       needed.current.clear();
-      setLayout("table");
+      update();
     };
     document.fonts.addEventListener("loadingdone", fontsLoaded);
     return () => {
