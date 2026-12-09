@@ -467,7 +467,7 @@ export function PackageStep({ lead }: { lead: Lead }) {
         {dirty && <span className="hint">{m.common.unsaved}</span>}
       </div>
       {convert.status && <p className="hint">{convert.status}</p>}
-      <Sending lead={lead} />
+      <Sending lead={lead} dirty={dirty} />
     </>
   );
 }
@@ -482,18 +482,21 @@ function ApplicationTarget({ lead }: { lead: Lead }) {
   const email = app.email?.trim();
   const address = addressLines(letterAddress(lead));
   let target: ReactNode;
-  if (app.channel === "portal" && portal && isHttpUrl(portal)) {
-    target = (
+  if (app.channel === "portal" && portal) {
+    target = isHttpUrl(portal) ? (
       <a href={portal} target="_blank" rel="noopener noreferrer">
         {t.openPortal}
       </a>
+    ) : (
+      portal
     );
   } else if (app.channel === "email" && email) {
     target = <a href={`mailto:${email}`}>{email}</a>;
   } else if (app.channel === "post" && address.length > 0) {
     // The same recipient the cover letter is addressed to.
-    target = [lead.company.name, ...address].map((line) => (
-      <span className="line" key={line}>
+    target = [lead.company.name, ...address].map((line, index) => (
+      // biome-ignore lint/suspicious/noArrayIndexKey: lines may repeat; the list never reorders
+      <span className="line" key={index}>
         {line}
       </span>
     ));
@@ -515,7 +518,8 @@ function ApplicationTarget({ lead }: { lead: Lead }) {
           </div>
         ))}
       </dl>
-      {!target && app.channel !== "other" && <p>{t.noTarget}</p>}
+      {/* Spec edge case: "Sonstiges" or no target says so. */}
+      {!target && <p>{t.noTarget}</p>}
       <p>
         <Link
           to={{
@@ -536,7 +540,7 @@ function ApplicationTarget({ lead }: { lead: Lead }) {
  * 006 FR-016: the same status change as in the history, with a date; a sent
  * lead shows when it went out.
  */
-function Sending({ lead }: { lead: Lead }) {
+function Sending({ lead, dirty }: { lead: Lead; dirty: boolean }) {
   const m = useMessages();
   const t = m.package;
   const { commit, busy } = useApp();
@@ -552,6 +556,8 @@ function Sending({ lead }: { lead: Lead }) {
   if (!canSend && !sent?.date) return null;
 
   async function markSent() {
+    // navigate() bypasses the link guard of useUnsavedGuard; ask the same way.
+    if (dirty && !window.confirm(m.common.unsavedConfirm)) return;
     setError("");
     if (!date) {
       setError(m.history.errors.dateRequired);
