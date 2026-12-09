@@ -94,7 +94,7 @@ to the new step page; US3 last, as the spec says it builds on US1 and US2.
 
 ### C2 GATE
 
-- [ ] T025 UX review request as T016 for US4/US6
+- [x] T025 UX review request as T016 for US4/US6
 - [ ] T026 [GATE] C2 checkpoint: same procedure as T017 for US4 and US6; **STOP** for an explicit human decision.
 
 ---

@@ -193,8 +193,35 @@
   30rem; the FR-014 e2e asserts the value starts under its label.
 - `KANDIDU_E2E_PORT=4196 pnpm verify` on `61ad236`: exit 0; unit 451
   passed; e2e 242 passed, 18 skipped.
-- Next action: UX review with the coordinator (T025, requested
-  2026-12-09), then GATE T026.
+- Coordinator UX review C2 (2026-12-09, on aa5273b, Chromium de-DE, 1280
+  and 360 px): no blocker, 1 should-fix, 3 nits. All folded in (1027dd3):
+  - S1: at 360 px "Versand" started at 2130 of 2625 px, though it is the
+    main action once sent → "Schon versendet? Zum Versand" in "Wohin die
+    Bewerbung geht" centers and focuses the date field; page order kept
+    (e2e: focused and in viewport).
+  - N1: the unsaved question was the browser's "leave the page" dialog →
+    no question; marking sent saves the package changes first, then marks
+    (e2e: no dialog, "Paket-PDF 2" kept after sending). This replaces the
+    local-review B1 fix.
+  - N2: Vorbereitung says "Das Wichtigste aus den Angaben zum Lead:".
+  - N3: Paket shows "Versendet am 01.12.2026." like the deadline; the
+    deadline is free text from the lead, the history keeps the long date
+    (limit on the gate page, same theme as C1 N3).
+  - Coordinator note: "12/09/2026" in the date field of the screenshots is
+    the English browser UI of the capture, not the app.
+  - Screenshots: `.amp/in/artifacts/006-c2/` incl. `s1-sprung-360.png`.
+  - `KANDIDU_E2E_PORT=4196 pnpm verify` on `1027dd3`: exit 0; unit 451
+    passed; e2e 242 passed, 18 skipped. Preview restarted on that build.
+  - Worktree: branch `006-lead-ablauf-c2`, local only, not pushed; clean
+    after the gate commit.
+- Gate page: `specs/006-lead-ablauf/review/C2.md`. Owner questions: (1)
+  "Angaben zum Lead" as the read view's name (coordinator recommends it);
+  (2) C2 acceptance, ship mode `auto-merge`.
+- Next action: owner decides C2 on `review/C2.md` (relayed verbatim by the
+  coordinator). On approval: record it, tick T026, rebase if `main` moved
+  (watch `LeadList.tsx` against 010), `pnpm verify`, `pnpm ship --mode
+  auto-merge`; then C3 (US5, T027–T033) after announcing the `state.tsx`
+  edit to the coordinator.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 
