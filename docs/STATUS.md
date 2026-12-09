@@ -145,8 +145,35 @@
   `index-DtzSGobm.js`, which contains "Status und Verlauf", "Vorbereitung"
   and "als Nächstes".
 - Branch: **`006-lead-ablauf-c2`** (local, from `origin/main` `be5a901`).
-- Next action: C2, US4 (T018–T020) then US6 (T021–T024); UX review with the
-  coordinator (T025), then GATE T026.
+- Parallel since 2026-12-09: feature 010 (thread
+  T-01a25ce5-5586-73b0-bf1f-87ce6459e6f5) makes the layout choice in
+  `LeadList.tsx` stable. 006 changes there only the link target (one line
+  and an import); whoever merges second rebases.
+- C2 implemented 2026-12-09 (T018–T024), US4 and US6 in one commit because
+  both touch the same `de.ts` block and e2e file:
+  - US4: the lead list links each lead to `landingStep(lead)` (FR-010).
+    Outside review step 1 is titled "Angaben zum Lead" (R8, FR-011);
+    Vorbereitung links it ("Alle Angaben zum Lead"), Paket links it from
+    the target section ("Angaben zum Lead").
+  - US6: Paket shows "Wohin die Bewerbung geht" at the top: channel; target
+    as portal link (new tab), mailto link, or the letter recipient
+    (`letterAddress`); deadline; notes. No target for portal/e-mail/post →
+    "Für diesen Weg ist kein Ziel eingetragen." (FR-015). "Versand" at the
+    end: date (today by default) and "Als versendet markieren" through
+    `applyTransition`, then Vorbereitung with its heading focused; a sent
+    lead shows "Versendet am …" and keeps the download (FR-016, SC-002).
+  - T024: note write failure keeps the text and retries
+    (`c2-recovery.spec.ts`); a too long stored note fails the schema
+    (`schema.test.ts`) and so takes the existing recovery path; mark sent by
+    keyboard (`activate`); 360 px no sideways scroll on all six lead pages,
+    released and sent.
+  - Changed expectation: `c2-backup` "full C1 state" opened a released lead
+    from the list and read Prüfen; it now goes to Prüfen first (FR-010).
+  - Checks: unit 451 passed; first `pnpm verify` 240 passed, 2 failed (the
+    `c2-backup` test above, both projects); after the fix the 006 US6/FR-014
+    tests and `c2-backup` 8/8 passed.
+- Next action: full `pnpm verify`, UX review with the coordinator (T025),
+  then GATE T026.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 

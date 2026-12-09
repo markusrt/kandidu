@@ -9,6 +9,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { LEAD_STATUSES, type Lead, type LeadStatus } from "../../domain/lead";
+import { landingStep } from "../../domain/leadSteps";
 import { nextInterview } from "../../domain/lifecycle";
 import { type LeadSort, queryLeads } from "../../domain/overview";
 import type { Project } from "../../domain/project";
@@ -241,7 +242,7 @@ export function LeadList({ project }: { project: Project }) {
                               name: "lead",
                               projectId: project.id,
                               leadId: lead.id,
-                              step: "pruefen",
+                              step: landingStep(lead),
                             }}
                           >
                             {lead.company.name}

@@ -46,6 +46,19 @@ export function PreparationStep({ lead }: { lead: Lead }) {
           <MarkdownSection lead={lead} field="research" />
         )}
       </div>
+      {/* FR-011: the full read view is one click away. */}
+      <p>
+        <Link
+          to={{
+            name: "lead",
+            projectId: lead.projectId,
+            leadId: lead.id,
+            step: "pruefen",
+          }}
+        >
+          {m.preparation.allFacts}
+        </Link>
+      </p>
     </>
   );
 }

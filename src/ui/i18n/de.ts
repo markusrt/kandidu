@@ -872,6 +872,8 @@ export const de = {
 
   review: {
     heading: "Lead prüfen und bearbeiten",
+    /** 006 FR-011: outside review the same page only reads. */
+    readHeading: "Angaben zum Lead",
     positionHeading: "Stelle",
     positionTitle: "Stellenbezeichnung",
     referenceNumber: "Kennziffer",
@@ -1149,6 +1151,18 @@ export const de = {
     missingHint:
       "Ergänze die Angaben im Lead oder in deinen persönlichen Daten – oder erstelle das Paket trotzdem.",
     downloadAnyway: "Trotzdem ZIP herunterladen",
+    // 006 US6: where the application goes, then marking it sent.
+    targetHeading: "Wohin die Bewerbung geht",
+    target: "Ziel",
+    openPortal: "Portal öffnen (neuer Tab)",
+    noTarget: "Für diesen Weg ist kein Ziel eingetragen.",
+    toFacts: "Angaben zum Lead",
+    sentHeading: "Versand",
+    sentDate: "Versanddatum",
+    markSent: "Als versendet markieren",
+    markSentHint:
+      "Markiere den Lead, sobald die Bewerbung weg ist, auch ohne Download hier.",
+    sentOn: (date: string) => `Versendet am ${date}.`,
   },
 
   history: {
@@ -1241,7 +1255,8 @@ export const de = {
     noteSaved: "Notiz gespeichert.",
     noteCleared: "Notiz gelöscht.",
     noteTooLong: "Die Notiz ist zu lang (höchstens 5.000 Zeichen).",
-    factsIntro: "Die Angaben aus „Prüfen“ zum Nachlesen:",
+    factsIntro: "Das Wichtigste aus „Prüfen“ zum Nachlesen:",
+    allFacts: "Alle Angaben zum Lead",
   },
 
   markdown: {
