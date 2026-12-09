@@ -58,9 +58,8 @@
   draft could be saved into another lead after browser Back →
   `PreparationStep` keyed by lead. N1 saving an unchanged note announced
   success → closes silently (e2e). N2 the note write no longer re-creates a
-  lead deleted by an earlier queued write. N3 the lead delete prompt names
-  the preparation note (project delete text in `home` left alone: 008 C2
-  owns that section). Open: N4 `noteTooLong` is unreachable behind
+  lead deleted by an earlier queued write. N3 the lead delete prompt named
+  the preparation note (reverted after the rebase onto 008, see below). Open: N4 `noteTooLong` is unreachable behind
   `maxLength` (defensive). Accepted risk (reviewer agreed): an old bundle
   that re-reads a lead with a note reports "beschädigt" instead of "neuere
   Version", because `SCHEMA_VERSION` stays 2.
@@ -115,10 +114,23 @@
   `auto-merge`**, after 008 C2 is merged: rebase onto that `main` (watch
   `de.ts`, `style.css`), rerun `pnpm verify`, then ship. C1 itself is not
   yet accepted.
+- Rebased 2026-12-09 onto `origin/main` `e58a347` (008 C2 merged, PR #19,
+  main run 48407782100 green per coordinator). One conflict: `style.css`,
+  the 008 block and the 006 block both appended at the end; kept both, 008
+  first. `de.ts` and `STATUS.md` merged without conflict. After the rebase
+  `pnpm verify` had 1 failure in `007-lead-list-widths` ("delete still
+  asks", table layout at 1280×900): the confirmation box ended a few px
+  below the viewport because local-review N3 had lengthened the lead delete
+  prompt; fails 2/3 with the longer text, passes 3/3 without it. The list
+  brings the box into view only through the focused "Abbrechen" button, and
+  006 does not touch the lead list, so the N3 text change is reverted (the
+  note is still deleted with the lead; the prompt does not name it). N3 is
+  open again for a later lead-list change. Then `KANDIDU_E2E_PORT=4196
+  pnpm verify`: exit 0; unit 451 passed; e2e 232 passed, 18 skipped.
 - Next action: owner decides C1 on `review/C1.md` (relayed by the
-  coordinator, quoted verbatim here). On approval: rebase onto `main` after
-  008 C2, `pnpm verify`, `pnpm ship --mode auto-merge`; then C2: US4 and US6
-  (T018–T026).
+  coordinator, quoted verbatim here). On approval: `pnpm ship --mode
+  auto-merge` (rebased already; rebase again if `main` moved); then C2: US4
+  and US6 (T018–T026).
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 
