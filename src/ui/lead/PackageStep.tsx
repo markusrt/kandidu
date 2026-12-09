@@ -1,12 +1,14 @@
-import { useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { documentSource, findCvDocument } from "../../domain/documents";
 import { datedName, withExtension } from "../../domain/fileNames";
 import type { Lead, PackageDef, PackageItem } from "../../domain/lead";
 import {
   buildCoverLetterData,
   buildCvData,
+  letterAddress,
   missingValues,
 } from "../../domain/letterData";
+import { allowedTransitions, applyTransition } from "../../domain/lifecycle";
 import {
   defaultPackage,
   effectivePackages,
@@ -15,6 +17,7 @@ import {
   setPackages,
 } from "../../domain/packages";
 import { splitMissing } from "../../domain/placeholders";
+import { isHttpUrl } from "../../domain/profile";
 import { ZIP_MIME } from "../../files/mime";
 import { StoreError } from "../../storage/port";
 import { downloadBytes } from "../download";
@@ -26,13 +29,14 @@ import {
   loadPdf,
   loadZip,
 } from "../files";
-import { letterFormatter, useMessages } from "../i18n";
+import { errorMessage, letterFormatter, useMessages } from "../i18n";
 import { pdfAvailability } from "../isolation";
 import { PdfEnable, useConvertStatus } from "../PdfButton";
-import { Link } from "../router";
+import { Link, navigate } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
 import { newId, nowIso, todayIso } from "../time";
 import { useUnsavedGuard } from "../unsaved";
+import { addressLines } from "./LeadSections";
 import { driftMessages, useTemplateDrift } from "./letterSources";
 import { PackageEditor } from "./PackageEditor";
 
@@ -335,6 +339,7 @@ export function PackageStep({ lead }: { lead: Lead }) {
   return (
     <>
       <h1>{m.package.heading}</h1>
+      <ApplicationTarget lead={lead} />
       <p>{m.package.intro}</p>
       {fromOwn.length > 0 && <p>{m.package.generated(kindNames(fromOwn))}</p>}
       {fromDemo.length > 0 && (
@@ -462,6 +467,156 @@ export function PackageStep({ lead }: { lead: Lead }) {
         {dirty && <span className="hint">{m.common.unsaved}</span>}
       </div>
       {convert.status && <p className="hint">{convert.status}</p>}
+      <Sending lead={lead} />
     </>
+  );
+}
+
+/** 006 FR-015: the way and target of the application, links clickable. */
+function ApplicationTarget({ lead }: { lead: Lead }) {
+  const m = useMessages();
+  const t = m.package;
+  const headingId = useId();
+  const app = lead.application;
+  const portal = app.portalUrl?.trim();
+  const email = app.email?.trim();
+  const address = addressLines(letterAddress(lead));
+  let target: ReactNode;
+  if (app.channel === "portal" && portal && isHttpUrl(portal)) {
+    target = (
+      <a href={portal} target="_blank" rel="noopener noreferrer">
+        {t.openPortal}
+      </a>
+    );
+  } else if (app.channel === "email" && email) {
+    target = <a href={`mailto:${email}`}>{email}</a>;
+  } else if (app.channel === "post" && address.length > 0) {
+    // The same recipient the cover letter is addressed to.
+    target = [lead.company.name, ...address].map((line) => (
+      <span className="line" key={line}>
+        {line}
+      </span>
+    ));
+  }
+  const rows: [string, ReactNode][] = [
+    [m.review.channel, m.review.channels[app.channel]],
+  ];
+  if (target) rows.push([t.target, target]);
+  if (app.deadline?.trim()) rows.push([m.review.deadline, app.deadline]);
+  if (app.notes?.trim()) rows.push([m.review.notes, app.notes]);
+  return (
+    <section className="card" aria-labelledby={headingId}>
+      <h2 id={headingId}>{t.targetHeading}</h2>
+      <dl className="facts">
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {!target && app.channel !== "other" && <p>{t.noTarget}</p>}
+      <p>
+        <Link
+          to={{
+            name: "lead",
+            projectId: lead.projectId,
+            leadId: lead.id,
+            step: "pruefen",
+          }}
+        >
+          {t.toFacts}
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+/**
+ * 006 FR-016: the same status change as in the history, with a date; a sent
+ * lead shows when it went out.
+ */
+function Sending({ lead }: { lead: Lead }) {
+  const m = useMessages();
+  const t = m.package;
+  const { commit, busy } = useApp();
+  const headingId = useId();
+  const dateId = useId();
+  const errorId = useId();
+  const [date, setDate] = useState(todayIso);
+  const [error, setError] = useState("");
+  const sent = lead.history
+    .filter((entry) => !entry.undoneAt && entry.status === "sent")
+    .at(-1);
+  const canSend = allowedTransitions(lead.status).includes("sent");
+  if (!canSend && !sent?.date) return null;
+
+  async function markSent() {
+    setError("");
+    if (!date) {
+      setError(m.history.errors.dateRequired);
+      return;
+    }
+    let next: Lead;
+    try {
+      next = applyTransition(lead, { status: "sent", date }, newId(), nowIso());
+    } catch (cause) {
+      setError(errorMessage(cause, m));
+      return;
+    }
+    const ok = await commit(
+      (s) => s.saveLeads([next]),
+      (s) => ({
+        ...s,
+        leads: s.leads.map((l) => (l.id === next.id ? next : l)),
+      }),
+      m.history.changed(m.leads.status.sent),
+    );
+    if (ok) {
+      navigate({
+        name: "lead",
+        projectId: lead.projectId,
+        leadId: lead.id,
+        step: "vorbereitung",
+      });
+    }
+  }
+
+  return (
+    <section className="card" aria-labelledby={headingId}>
+      <h2 id={headingId}>{t.sentHeading}</h2>
+      {canSend ? (
+        <>
+          <p className="hint">{t.markSentHint}</p>
+          <div className="inline-form">
+            <div className="field">
+              <label htmlFor={dateId}>{t.sentDate}</label>
+              <input
+                id={dateId}
+                type="date"
+                value={date}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? errorId : undefined}
+                onChange={(event) => setDate(event.target.value)}
+              />
+            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void markSent()}
+            >
+              {t.markSent}
+            </button>
+          </div>
+          {error && (
+            <p id={errorId} role="alert" className="field-error">
+              {error}
+            </p>
+          )}
+        </>
+      ) : (
+        sent?.date && <p>{t.sentOn(m.format.date(sent.date))}</p>
+      )}
+    </section>
   );
 }

@@ -33,7 +33,9 @@ export function ReviewStep({ lead }: { lead: Lead }) {
   );
   return (
     <>
-      <h1>{m.review.heading}</h1>
+      <h1>
+        {lead.status === "review" ? m.review.heading : m.review.readHeading}
+      </h1>
       {lead.status === "review" ? (
         <>
           <p className="warning">{m.review.links.checkNotice}</p>

@@ -101,6 +101,8 @@ async function snapshotReleasedLead(page: Page): Promise<LeadSnapshot> {
     .click();
   await gotoProjectStep(page, "Leads");
   await openLead(page, "Beispiel GmbH");
+  // 006 FR-010: a released lead opens at Paket; the facts are in Prüfen.
+  await gotoLeadStep(page, "Prüfen");
   const title = page
     .getByRole("region", { name: "Stelle" })
     .locator("dd")

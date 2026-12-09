@@ -79,18 +79,18 @@ to the new step page; US3 last, as the spec says it builds on US1 and US2.
 
 ## Phase 5: User Story 4 - Ein Lead öffnet sich dort, wo es weitergeht (P2) C2
 
-- [ ] T018 [US4] `src/ui/project/LeadList.tsx`: only the link target uses `landingStep(lead)` (layout rule untouched) (FR-010)
-- [ ] T019 [US4] Outside review the step 1 page heading is a reading name without "bearbeiten" and Vorbereitung/Paket link to it (research R8) (FR-011)
-- [ ] T020 [US4] e2e: list opens review → Prüfen, ready → Paket, sent/interview → Vorbereitung, terminal → Status und Verlauf; read view one click away (FR-010, FR-011)
+- [x] T018 [US4] `src/ui/project/LeadList.tsx`: only the link target uses `landingStep(lead)` (layout rule untouched) (FR-010)
+- [x] T019 [US4] Outside review the step 1 page heading is a reading name without "bearbeiten" and Vorbereitung/Paket link to it (research R8) (FR-011)
+- [x] T020 [US4] e2e: list opens review → Prüfen, ready → Paket, sent/interview → Vorbereitung, terminal → Status und Verlauf; read view one click away (FR-010, FR-011)
 
 ---
 
 ## Phase 6: User Story 6 - Vom Paket zu „Versendet“ (P2) C2
 
-- [ ] T021 [US6] `PackageStep.tsx`: application target per channel (portal link, e-mail, letter address via `letterAddress`), deadline, notes; no target → says so and links to the lead facts (FR-015)
-- [ ] T022 [US6] "Als versendet markieren" with date through `applyTransition`; after success focus/landing on Vorbereitung; sent lead shows the date and keeps the download (FR-016, SC-002)
-- [ ] T023 [US6] e2e: portal, e-mail, post, other; mark sent without download; history shows the change (FR-015, FR-016, SC-002)
-- [ ] T024 C2 behavior of what changed: note write failure keeps input and offers retry; invalid stored note (too long) leads to recovery; keyboard-only note and mark-sent; 360 px no horizontal scroll on all lead pages (FR-014)
+- [x] T021 [US6] `PackageStep.tsx`: application target per channel (portal link, e-mail, letter address via `letterAddress`), deadline, notes; no target → says so and links to the lead facts (FR-015)
+- [x] T022 [US6] "Als versendet markieren" with date through `applyTransition`; after success focus/landing on Vorbereitung; sent lead shows the date and keeps the download (FR-016, SC-002)
+- [x] T023 [US6] e2e: portal, e-mail, post, other; mark sent without download; history shows the change (FR-015, FR-016, SC-002)
+- [x] T024 C2 behavior of what changed: note write failure keeps input and offers retry; invalid stored note (too long) leads to recovery; keyboard-only note and mark-sent; 360 px no horizontal scroll on all lead pages (FR-014)
 
 ### C2 GATE
 

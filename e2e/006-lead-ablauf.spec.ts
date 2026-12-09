@@ -3,10 +3,22 @@ import {
   captureDownload,
   expect,
   expectNoSeriousViolations,
+  PROFILE,
+  pdfFile,
   test,
   type UploadFile,
 } from "./fixtures";
-import { createProjectWithLeads, openLead, setupReleasedLead } from "./flows";
+import {
+  activate,
+  createProjectWithLeads,
+  editReviewSection,
+  fillProfile,
+  openLead,
+  releaseLead,
+  saveReviewSection,
+  setupReleasedLead,
+  uploadCvPdf,
+} from "./flows";
 
 // 006: the lead flow. Steps show the lead's real state, "Vorbereitung"
 // gathers everything for an interview, "Status und Verlauf" is no step.
@@ -425,4 +437,189 @@ test("006 US2: the note survives a backup export and import (FR-017)", async ({
   await expect(page.getByRole("status")).toContainText("Sicherung importiert.");
   await page.goto(`${lead}/vorbereitung`);
   await expect(notes(page)).toContainText("Mappe mitnehmen");
+});
+
+async function openFromList(page: Page, company: string): Promise<void> {
+  await page.getByRole("link", { name: /^Zurück zu den Leads/ }).click();
+  await openLead(page, company);
+}
+
+const heading = (page: Page) => page.getByRole("heading", { level: 1 });
+
+test("006 US4: a lead opens from the list where it goes on; its facts are one click away", async ({
+  page,
+}) => {
+  await fillProfile(page, PROFILE);
+  await uploadCvPdf(page, await pdfFile("Lebenslauf.pdf", 1));
+  await createProjectWithLeads(page, "valid-plain");
+
+  // Review → Prüfen, still for editing.
+  await openLead(page, "Beispiel GmbH");
+  await expect(page).toHaveURL(/\/pruefen$/);
+  await expect(heading(page)).toHaveText("Lead prüfen und bearbeiten");
+
+  // Released → Paket; the read view has a reading name (FR-011).
+  await releaseLead(page, await pdfFile("Anschreiben.pdf", 1));
+  await openFromList(page, "Beispiel GmbH");
+  await expect(page).toHaveURL(/\/paket$/);
+  await page.getByRole("link", { name: "Angaben zum Lead" }).click();
+  await expect(heading(page)).toHaveText("Angaben zum Lead");
+  await expect(page.getByRole("button", { name: /^Bearbeiten/ })).toHaveCount(
+    0,
+  );
+
+  // Sent → Vorbereitung, which also links the read view.
+  await markSent(page);
+  await openFromList(page, "Beispiel GmbH");
+  await expect(page).toHaveURL(/\/vorbereitung$/);
+  await page.getByRole("link", { name: "Alle Angaben zum Lead" }).click();
+  await expect(heading(page)).toHaveText("Angaben zum Lead");
+
+  // Closed → Status und Verlauf.
+  await openLeadPage(page, "verlauf");
+  await page.getByLabel("Datum des Statuswechsels").fill("2026-12-05");
+  await page.getByRole("button", { name: "Absage", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Status geändert: Absage.",
+  );
+  await openFromList(page, "Beispiel GmbH");
+  await expect(page).toHaveURL(/\/verlauf$/);
+  await expect(heading(page)).toHaveText("Status und Verlauf");
+});
+
+/** The "Wohin die Bewerbung geht" section of Paket. */
+const target = (page: Page) =>
+  page.getByRole("region", { name: "Wohin die Bewerbung geht" });
+
+/** Back to review, another application channel, released again. */
+async function releaseWithChannel(page: Page, channel: string): Promise<void> {
+  await openLeadPage(page, "freigabe");
+  await page.getByRole("button", { name: "Zurück in den Review …" }).click();
+  await page.getByRole("button", { name: "Ja, zurück in den Review" }).click();
+  await expect(page.getByText("Status: Review (Entwurf)")).toBeVisible();
+  await openLeadPage(page, "pruefen");
+  const form = await editReviewSection(page, "Bewerbungsweg");
+  await form
+    .getByLabel("Art", { exact: true })
+    .selectOption({ label: channel });
+  await saveReviewSection(form);
+  await releaseLead(page, await pdfFile("Anschreiben.pdf", 1));
+  await openLeadPage(page, "paket");
+}
+
+test("006 US6: Paket shows where the application goes, per channel", async ({
+  page,
+}) => {
+  await fillProfile(page, PROFILE);
+  await uploadCvPdf(page, await pdfFile("Lebenslauf.pdf", 1));
+  await createProjectWithLeads(page, "valid-original-sources");
+  await openLead(page, "Beispiel GmbH");
+  await releaseLead(page, await pdfFile("Anschreiben.pdf", 1));
+  await openLeadPage(page, "paket");
+
+  // Portal: the link opens the portal in a new tab.
+  await expect(target(page)).toContainText("Online-Portal");
+  const portal = target(page).getByRole("link", {
+    name: "Portal öffnen (neuer Tab)",
+  });
+  await expect(portal).toHaveAttribute(
+    "href",
+    "https://karriere.example.org/bewerben/industriekaufmann-2027",
+  );
+  await expect(portal).toHaveAttribute("target", "_blank");
+
+  // Post: the address the cover letter is addressed to.
+  await releaseWithChannel(page, "Post");
+  await expect(target(page)).toContainText("Post");
+  await expect(target(page).getByText("Beispiel GmbH")).toBeVisible();
+  await expect(target(page)).toContainText(/\d{5} \S+/);
+
+  // Other: no target row and no false "missing" message.
+  await releaseWithChannel(page, "Sonstiges");
+  await expect(target(page)).toContainText("Sonstiges");
+  await expect(target(page).getByText("Ziel", { exact: true })).toHaveCount(0);
+  await expect(target(page)).not.toContainText("kein Ziel");
+
+  // E-Mail without an address: says so and links the lead facts.
+  await releaseWithChannel(page, "E-Mail");
+  await expect(target(page)).toContainText(
+    "Für diesen Weg ist kein Ziel eingetragen.",
+  );
+  await expect(
+    target(page).getByRole("link", { name: "Angaben zum Lead" }),
+  ).toBeVisible();
+  await expectNoSeriousViolations(page, "Paket, released");
+});
+
+test("006 US6: mark sent in Paket without a download; history shows it", async ({
+  page,
+}) => {
+  await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
+  await openLeadPage(page, "paket");
+
+  // E-Mail: the address is a mail link; deadline and notes are shown.
+  await expect(
+    target(page).getByRole("link", { name: "ausbildung@example.org" }),
+  ).toHaveAttribute("href", "mailto:ausbildung@example.org");
+  await expect(target(page)).toContainText("31.12.2026");
+  await expect(target(page)).toContainText(
+    "Unterlagen bitte als ein PDF senden.",
+  );
+
+  // An empty date is refused; then mark sent by keyboard (FR-014).
+  const sending = page.getByRole("region", { name: "Versand" });
+  const date = sending.getByLabel("Versanddatum");
+  await date.fill("");
+  await sending
+    .getByRole("button", { name: "Als versendet markieren" })
+    .click();
+  await expect(sending.getByRole("alert")).toHaveText(
+    "Bitte gib ein Datum an.",
+  );
+  await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
+  await date.fill("2026-12-01");
+  await date.focus();
+  await activate(
+    page,
+    sending.getByRole("button", { name: "Als versendet markieren" }),
+  );
+  await expect(page).toHaveURL(/\/vorbereitung$/);
+  await expect(heading(page)).toHaveText("Vorbereitung auf das Gespräch");
+  await expect(heading(page)).toBeFocused();
+  await expect(page.getByText("Status: Versendet")).toBeVisible();
+
+  // Paket shows the date and keeps the download.
+  await openLeadPage(page, "paket");
+  await expect(sending).toContainText("Versendet am 1. Dezember 2026.");
+  await expect(
+    sending.getByRole("button", { name: "Als versendet markieren" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "ZIP herunterladen" }),
+  ).toBeEnabled();
+
+  // Same change as in the history.
+  await openLeadPage(page, "verlauf");
+  await expect(page.getByRole("main")).toContainText("Versendet");
+  await expect(page.getByRole("main")).toContainText("1. Dezember 2026");
+});
+
+test("006 FR-014: at 360 px no lead page scrolls sideways, released and sent", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
+  const fits = async (state: string) => {
+    for (const step of PAGES) {
+      await openLeadPage(page, step);
+      await expect(heading(page)).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        `${state} ${step}`,
+      ).toBeLessThanOrEqual(360);
+    }
+  };
+  await fits("released");
+  await markSent(page);
+  await fits("sent");
 });

@@ -13,8 +13,10 @@ import {
   addProjectLink,
   copyPrompt,
   createProject,
+  createProjectWithLeads,
   gotoProjectStep,
   openHome,
+  openLead,
   profileLabel,
 } from "./flows";
 
@@ -127,6 +129,32 @@ test("C2 recovery: a failed save keeps the input, says nothing was saved and can
   await expect(page.getByRole("status")).toContainText("Gespeichert.");
   await page.reload();
   await expect(page.getByLabel(profileLabel("Ort"))).toHaveValue(PROFILE.Ort);
+});
+
+test("006 recovery: a failed note save keeps the text and can be retried", async ({
+  page,
+}) => {
+  await injectWriteFailures(page);
+  await createProjectWithLeads(page, "valid-plain");
+  await openLead(page, "Beispiel GmbH");
+  await page.goto(page.url().replace(/\/[a-z]+$/, "/vorbereitung"));
+  const notes = page.getByRole("region", { name: "Deine Notizen" });
+  await notes.getByRole("button", { name: "Notiz schreiben" }).click();
+  const text = notes.getByRole("textbox", { name: "Deine Notizen" });
+  await text.fill("Fragen zur Ausbildung");
+  await setFailure(page, "error");
+  await notes.getByRole("button", { name: "Speichern" }).click();
+  const failure = page
+    .getByRole("alert")
+    .filter({ hasText: "Nicht gespeichert" });
+  await expect(failure).toBeVisible();
+  await expect(text).toHaveValue("Fragen zur Ausbildung");
+
+  await setFailure(page, undefined);
+  await failure.getByRole("button", { name: "Erneut versuchen" }).click();
+  await expect(failure).toHaveCount(0);
+  await page.reload();
+  await expect(notes).toContainText("Fragen zur Ausbildung");
 });
 
 test("C2 recovery: a full storage keeps the new project title until it is saved", async ({
