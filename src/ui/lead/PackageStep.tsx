@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useId, useRef, useState } from "react";
 import { documentSource, findCvDocument } from "../../domain/documents";
 import { datedName, withExtension } from "../../domain/fileNames";
 import type { Lead, PackageDef, PackageItem } from "../../domain/lead";
@@ -71,6 +71,7 @@ export function PackageStep({ lead }: { lead: Lead }) {
   );
   const [definitions, setDefinitions] = useState(initial);
   const addHeading = useRef<HTMLHeadingElement>(null);
+  const sendDate = useRef<HTMLInputElement>(null);
   const [preset, setPreset] = useState<PackagePreset>("coverLetterAndCv");
   const [availability] = useState(pdfAvailability);
   const [missing, setMissing] = useState<readonly string[]>();
@@ -339,7 +340,19 @@ export function PackageStep({ lead }: { lead: Lead }) {
   return (
     <>
       <h1>{m.package.heading}</h1>
-      <ApplicationTarget lead={lead} />
+      <ApplicationTarget
+        lead={lead}
+        // UX review C2 S1: on a small screen Versand is three screens down.
+        toSending={
+          allowedTransitions(lead.status).includes("sent")
+            ? () => {
+                // Center the field so the button below it is in view too.
+                sendDate.current?.scrollIntoView({ block: "center" });
+                sendDate.current?.focus({ preventScroll: true });
+              }
+            : undefined
+        }
+      />
       <p>{m.package.intro}</p>
       {fromOwn.length > 0 && <p>{m.package.generated(kindNames(fromOwn))}</p>}
       {fromDemo.length > 0 && (
@@ -467,13 +480,23 @@ export function PackageStep({ lead }: { lead: Lead }) {
         {dirty && <span className="hint">{m.common.unsaved}</span>}
       </div>
       {convert.status && <p className="hint">{convert.status}</p>}
-      <Sending lead={lead} dirty={dirty} />
+      <Sending
+        lead={lead}
+        dateRef={sendDate}
+        saveFirst={dirty ? () => saveDefinitions(definitions) : undefined}
+      />
     </>
   );
 }
 
 /** 006 FR-015: the way and target of the application, links clickable. */
-function ApplicationTarget({ lead }: { lead: Lead }) {
+function ApplicationTarget({
+  lead,
+  toSending,
+}: {
+  lead: Lead;
+  toSending: (() => void) | undefined;
+}) {
   const m = useMessages();
   const t = m.package;
   const headingId = useId();
@@ -533,6 +556,14 @@ function ApplicationTarget({ lead }: { lead: Lead }) {
           {t.toFacts}
         </Link>
       </p>
+      {toSending && (
+        <p>
+          {t.alreadySent}{" "}
+          <button type="button" className="secondary" onClick={toSending}>
+            {t.toSending}
+          </button>
+        </p>
+      )}
     </section>
   );
 }
@@ -541,7 +572,16 @@ function ApplicationTarget({ lead }: { lead: Lead }) {
  * 006 FR-016: the same status change as in the history, with a date; a sent
  * lead shows when it went out.
  */
-function Sending({ lead, dirty }: { lead: Lead; dirty: boolean }) {
+function Sending({
+  lead,
+  dateRef,
+  saveFirst,
+}: {
+  lead: Lead;
+  dateRef: RefObject<HTMLInputElement | null>;
+  /** Saves unsaved package changes; undefined when none or it failed. */
+  saveFirst: (() => Promise<Lead | undefined>) | undefined;
+}) {
   const m = useMessages();
   const t = m.package;
   const { commit, busy } = useApp();
@@ -557,16 +597,22 @@ function Sending({ lead, dirty }: { lead: Lead; dirty: boolean }) {
   if (!canSend && !sent?.date) return null;
 
   async function markSent() {
-    // navigate() bypasses the link guard of useUnsavedGuard; ask the same way.
-    if (dirty && !window.confirm(m.common.unsavedConfirm)) return;
     setError("");
     if (!date) {
       setError(m.history.errors.dateRequired);
       return;
     }
+    // Unsaved package changes belong to what was sent: save them first
+    // (navigate() would bypass the unsaved guard; UX review C2 N1).
+    let base = lead;
+    if (saveFirst) {
+      const saved = await saveFirst();
+      if (!saved) return;
+      base = saved;
+    }
     let next: Lead;
     try {
-      next = applyTransition(lead, { status: "sent", date }, newId(), nowIso());
+      next = applyTransition(base, { status: "sent", date }, newId(), nowIso());
     } catch (cause) {
       setError(errorMessage(cause, m));
       return;
@@ -600,6 +646,7 @@ function Sending({ lead, dirty }: { lead: Lead; dirty: boolean }) {
               <label htmlFor={dateId}>{t.sentDate}</label>
               <input
                 id={dateId}
+                ref={dateRef}
                 type="date"
                 value={date}
                 aria-invalid={error ? true : undefined}
@@ -622,7 +669,8 @@ function Sending({ lead, dirty }: { lead: Lead; dirty: boolean }) {
           )}
         </>
       ) : (
-        sent?.date && <p>{t.sentOn(m.format.date(sent.date))}</p>
+        // Short date like the deadline above (UX review C2 N3).
+        sent?.date && <p>{t.sentOn(m.format.shortDate(sent.date))}</p>
       )}
     </section>
   );

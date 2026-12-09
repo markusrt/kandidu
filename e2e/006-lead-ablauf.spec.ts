@@ -568,24 +568,22 @@ test("006 US6: mark sent in Paket without a download; history shows it", async (
     "Unterlagen bitte als ein PDF senden.",
   );
 
-  // Unsaved package changes: marking sent asks first; "cancel" stays.
+  // "Zum Versand" jumps to the date field (UX review C2 S1).
   const sending = page.getByRole("region", { name: "Versand" });
+  const date = sending.getByLabel("Versanddatum");
+  await target(page).getByRole("button", { name: "Zum Versand" }).click();
+  await expect(date).toBeFocused();
+  await expect(date).toBeInViewport();
+
+  // An unsaved package change: no question, it is saved with the mark.
   await page.getByRole("button", { name: "Paket-PDF hinzufügen" }).click();
-  let asked = "";
-  page.once("dialog", (dialog) => {
-    asked = dialog.message();
+  const dialogs: string[] = [];
+  page.on("dialog", (dialog) => {
+    dialogs.push(dialog.message());
     void dialog.dismiss();
   });
-  await sending
-    .getByRole("button", { name: "Als versendet markieren" })
-    .click();
-  expect(asked).not.toBe("");
-  await expect(page).toHaveURL(/\/paket$/);
-  await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
-  await page.getByRole("button", { name: "Paket-PDF 2 entfernen" }).click();
 
   // An empty date is refused; then mark sent by keyboard (FR-014).
-  const date = sending.getByLabel("Versanddatum");
   await date.fill("");
   await sending
     .getByRole("button", { name: "Als versendet markieren" })
@@ -601,13 +599,20 @@ test("006 US6: mark sent in Paket without a download; history shows it", async (
     sending.getByRole("button", { name: "Als versendet markieren" }),
   );
   await expect(page).toHaveURL(/\/vorbereitung$/);
+  expect(dialogs).toEqual([]);
   await expect(heading(page)).toHaveText("Vorbereitung auf das Gespräch");
   await expect(heading(page)).toBeFocused();
   await expect(page.getByText("Status: Versendet")).toBeVisible();
 
   // Paket shows the date and keeps the download.
   await openLeadPage(page, "paket");
-  await expect(sending).toContainText("Versendet am 1. Dezember 2026.");
+  await expect(sending).toContainText("Versendet am 01.12.2026.");
+  await expect(
+    page.getByRole("heading", { name: "Paket-PDF 2" }),
+  ).toBeVisible();
+  await expect(
+    target(page).getByRole("button", { name: "Zum Versand" }),
+  ).toHaveCount(0);
   await expect(
     sending.getByRole("button", { name: "Als versendet markieren" }),
   ).toHaveCount(0);

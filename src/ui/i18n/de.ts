@@ -1157,6 +1157,8 @@ export const de = {
     openPortal: "Portal öffnen (neuer Tab)",
     noTarget: "Für diesen Weg ist kein Ziel eingetragen.",
     toFacts: "Angaben zum Lead",
+    alreadySent: "Schon versendet?",
+    toSending: "Zum Versand",
     sentHeading: "Versand",
     sentDate: "Versanddatum",
     markSent: "Als versendet markieren",
@@ -1255,7 +1257,7 @@ export const de = {
     noteSaved: "Notiz gespeichert.",
     noteCleared: "Notiz gelöscht.",
     noteTooLong: "Die Notiz ist zu lang (höchstens 5.000 Zeichen).",
-    factsIntro: "Das Wichtigste aus „Prüfen“ zum Nachlesen:",
+    factsIntro: "Das Wichtigste aus den Angaben zum Lead:",
     allFacts: "Alle Angaben zum Lead",
   },
 
