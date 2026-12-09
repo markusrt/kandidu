@@ -43,16 +43,52 @@ function scrollbarWidth(): number {
   return scrollbar;
 }
 
+/** 010: the app font in the weights the list uses (index.html preloads it). */
+const APP_FONT = [
+  "400 1rem 'Atkinson Hyperlegible Next'",
+  "700 1rem 'Atkinson Hyperlegible Next'",
+];
+/** Longest wait for the app font before the table shows anyway (FR-005). */
+const FONT_WAIT_MS = 1000;
+
+/** The layout that fits, and whether the table may show: not before it is
+ * measured with the app font, unless that takes longer than FONT_WAIT_MS
+ * (010 US2: a layout chosen with the fallback font would switch later). */
 function useFittingLayout(
   box: ElementRef,
   table: ElementRef,
   content: string,
-): Layout {
+): [Layout, boolean] {
   const [layout, setLayout] = useState<Layout>("table");
+  const [fontReady, setFontReady] = useState(() =>
+    APP_FONT.every((font) => document.fonts.check(font)),
+  );
   // Width each table layout needed when it last did not fit; new content
   // (other leads, statuses or dates) needs measuring again.
   const needed = useRef(new Map<Layout, number>());
   const measuredContent = useRef(content);
+
+  // The commit that shows the table also re-measures it with the app font
+  // (layout effect below), so the first visible layout is the final one.
+  useEffect(() => {
+    if (fontReady) return;
+    let waiting = true;
+    const show = () => {
+      if (!waiting) return;
+      waiting = false;
+      needed.current.clear();
+      flushSync(() => setFontReady(true));
+    };
+    const timer = setTimeout(show, FONT_WAIT_MS);
+    Promise.all(APP_FONT.map((font) => document.fonts.load(font))).then(
+      show,
+      show,
+    );
+    return () => {
+      waiting = false;
+      clearTimeout(timer);
+    };
+  }, [fontReady]);
 
   // Runs after every render, before paint: a layout that does not fit is
   // replaced by the next one without being shown.
@@ -96,7 +132,7 @@ function useFittingLayout(
     };
   }, [box, table, hasTable]);
 
-  return layout;
+  return [layout, fontReady];
 }
 
 function choose(
@@ -153,7 +189,7 @@ export function LeadList({ project }: { project: Project }) {
   const columns = m.leads.columns;
   const box = useRef<HTMLDivElement>(null);
   const table = useRef<HTMLTableElement>(null);
-  const layout = useFittingLayout(
+  const [layout, fontReady] = useFittingLayout(
     box,
     table,
     leads.map((l) => `${l.id} ${l.status} ${l.updatedAt}`).join("|"),
@@ -232,7 +268,12 @@ export function LeadList({ project }: { project: Project }) {
           {leads.length === 0 ? (
             <p>{m.leads.filteredEmpty}</p>
           ) : (
-            <table className="lead-table" ref={table}>
+            <table
+              className="lead-table"
+              ref={table}
+              // Hidden, not removed: it keeps its space and stays measurable.
+              style={fontReady ? undefined : { visibility: "hidden" }}
+            >
               <thead>
                 <tr>
                   <th scope="col">{columns.company}</th>

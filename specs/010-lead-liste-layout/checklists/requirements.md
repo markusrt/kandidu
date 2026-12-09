@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,9 +31,7 @@
 
 ## Notes
 
-- FR-005 keeps one marker: the longest time the list may wait for the app's
-  font. It changes acceptance (how long the list may be blank on a slow
-  connection), so it goes to the owner through the coordinator with the
-  recommendation "1 s".
+- FR-005 had one marker (the longest wait for the app's font); the owner
+  accepted the recommendation of 1 s on 2026-12-09 (spec Clarifications).
 - SC-002 names "200 Läufe unter Last" without a tool; the plan records how
   the load is produced.
