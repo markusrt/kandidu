@@ -1011,10 +1011,20 @@
   shippen?", question 2 "Zählt der Demo-Lebenslauf weiter nicht als
   ‚erledigt'?"; points 3–5 concern 006 and 010. No feedback file. GATE T024
   ticked; ship mode `auto-merge`; 008 C2 ships before 006.
-- Next action (state after the merge): 008 C2 (US1, US2) is live on `main`
-  and GitHub Pages; the coordinator is told so 006 can rebase. C3 (US3, US4,
-  T025–T035) continues on a new branch `008-einstieg-einrichtung-c3` from the
-  updated `main`; the C2 ship result goes into STATUS as its first commit.
+- **C2 shipped (2026-12-09):** `pnpm verify` exit 0 before ship (unit 424,
+  e2e 218 passed / 18 skipped). PR https://github.com/markusrt/kandidu/pull/19,
+  PR CI green, rebase-merged; `main` at `e58a347`. Main run
+  https://github.com/markusrt/kandidu/actions/runs/48407782100: verify and
+  pages-check green; deploy failed twice on GitHub's side (attempt 1 "Fetching
+  artifact metadata failed / No artifacts named github-pages", attempt 2
+  "Multiple artifacts named github-pages … count is 2", because every attempt
+  uploads its own artifact). Fix: delete the run's `github-pages` artifacts,
+  then `gh run rerun <id> --failed`; attempt 3 deployed. `ship` exited 1 on
+  attempt 1 only. Live https://markusrt.github.io/kandidu/ returns 200 and
+  shows the new intro ("So funktioniert Kandidu"); the bundle contains
+  `so-funktionierts` and "Einrichtung starten".
+- Next action: C3 (US3 T025–T027, US4 T028–T031, polish T032–T034, GATE
+  T035) on branch `008-einstieg-einrichtung-c3`.
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 
