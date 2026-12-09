@@ -585,4 +585,46 @@ test.describe("010 lead list measuring", () => {
     );
     expect(tableWidth).toBeLessThanOrEqual((boxWidth ?? 0) + 0.5);
   });
+
+  test("the last lead's delete confirmation opens fully in view (US3, SC-005)", async ({
+    page,
+  }) => {
+    await createProjectWithLeads(page, "valid-three-leads");
+    // Leads with the same activity time come in random order: take the last
+    // row by position (plan R5).
+    const remove = page.getByRole("button", { name: /^Löschen: Lead / }).last();
+    const cancel = page.getByRole("button", { name: "Abbrechen" });
+    for (const [width, name] of [
+      [480, "cards"],
+      [640, "compact"],
+      [1280, "table"],
+    ] as const) {
+      await setWidth(page, width);
+      await expectLayout(page, name);
+      // Open once to learn where "Abbrechen" ends up on the page.
+      await remove.click();
+      const { top, height } = await cancel.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return { top: rect.top + window.scrollY, height: rect.height };
+      });
+      await cancel.click();
+      await expect(remove).toBeFocused();
+      // The window now ends in the middle of "Abbrechen": focusing it alone
+      // would scroll only the button into view.
+      await page.setViewportSize({
+        width,
+        height: Math.round(top + height / 2),
+      });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await frames(page, 2);
+      await expectLayout(page, name);
+      await remove.click();
+      await expect(cancel, name).toBeFocused();
+      await expect
+        .soft(page.getByRole("alert"), name)
+        .toBeInViewport({ ratio: 1 });
+      await cancel.click();
+      await expect(remove, name).toBeFocused();
+    }
+  });
 });

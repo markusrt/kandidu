@@ -60,7 +60,18 @@
     passed, 7 failed (320 px, page 633 px wider); with the change 200/200.
   - T004 whole `e2e/007-lead-list-widths.spec.ts` (without the US3 test,
     which lands with its fix): 12 passed, 12 skipped (mobile).
-- Next action: T005–T007 (US3), then US2 after the owner's FR-005 answer.
+- US3 done 2026-12-09 (T005–T007). The confirmation box scrolls itself into
+  view (`block: "nearest"`) after "Abbrechen" took focus; `.lead-list
+  .confirm` has `scroll-margin-block: var(--space-3)` (without it the table
+  layout ended 0.1 px outside: whole-pixel scrolling). Evidence, Chromium
+  without retries: test "the last lead's delete confirmation opens fully in
+  view" on `be5a901` 0/10 (fails at compact; with soft checks 3/3 fail at
+  compact and table, cards pass); with the change 10/10, "delete still
+  asks" 10/10. With the longer 006 N3 prompt applied in a scratch worktree
+  both pass 10/10, so N3 can return with a later lead-list change. Whole
+  007 file: 13 passed, 13 skipped (mobile). Lint count unchanged (20
+  warnings, 2 infos, as on `main`).
+- Next action: US2 (T008–T011) after the owner's FR-005 answer.
 
 ## 006-lead-ablauf (parallel feature, started 2026-12-08)
 

@@ -767,6 +767,11 @@ td {
 .lead-list[data-layout="compact"] .lead-table :is(th, td):nth-child(5) {
   display: none;
 }
+/* 010: LeadList.tsx scrolls an opened delete confirmation into view; keep
+   some room to the window edge (US3, FR-007). */
+.lead-list .confirm {
+  scroll-margin-block: var(--space-4);
+}
 th {
   color: var(--muted);
   font-weight: var(--weight-bold);
