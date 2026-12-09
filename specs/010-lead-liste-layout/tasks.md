@@ -37,9 +37,9 @@ retries before the fix, and passes repeatedly after it (owner brief).
 
 **Independent Test**: last row, window sized so "Abbrechen" would be half visible, in cards, compact and table.
 
-- [ ] T005 [US3] Extend the 010 block: for cards (480 px), compact (640 px) and table (1280 px) open the last row's confirmation once to measure, cancel, set the window height so "Abbrechen" would be half visible, open again: the confirmation is fully in the viewport, "Abbrechen" is focused, cancel returns focus to the row's button (SC-005, FR-007, US3 AS1, AS3, plan R5). Record the result on `be5a901` in docs/STATUS.md
-- [ ] T006 [US3] src/ui/project/LeadList.tsx: a stable ref callback on the confirmation box calls `scrollIntoView({ block: "nearest" })` after "Abbrechen" took focus (FR-007)
-- [ ] T007 [US3] Rerun T005 10 times and the 007 test "delete still asks"; record in docs/STATUS.md
+- [x] T005 [US3] Extend the 010 block: for cards (480 px), compact (640 px) and table (1280 px) open the last row's confirmation once to measure, cancel, set the window height so "Abbrechen" would be half visible, open again: the confirmation is fully in the viewport, "Abbrechen" is focused, cancel returns focus to the row's button (SC-005, FR-007, US3 AS1, AS2, plan R5). Record the result on `be5a901` in docs/STATUS.md
+- [x] T006 [US3] src/ui/project/LeadList.tsx: a stable ref callback on the confirmation box calls `scrollIntoView({ block: "nearest" })` after "Abbrechen" took focus; src/ui/style.css gives `.lead-list .confirm` a `scroll-margin-block` so whole-pixel scrolling cannot leave its edge a fraction of a pixel outside (FR-007)
+- [x] T007 [US3] Rerun T005 10 times and the 007 test "delete still asks"; record in docs/STATUS.md
 
 ## Phase 3: User Story 2 - Nach dem Laden springt die Liste nicht (Priority: P2)
 

@@ -42,7 +42,10 @@ delete confirmation:
   only by focusing "Abbrechen"; Chrome aligns a partly visible button to the
   edge and leaves the box's bottom padding and border outside. **Fix**: a
   stable ref callback on the confirmation box calls
-  `scrollIntoView({ block: "nearest" })` after the button took focus.
+  `scrollIntoView({ block: "nearest" })` after the button took focus, and
+  `.lead-list .confirm` gets `scroll-margin-block: var(--space-3)`: the
+  window scrolls in whole pixels, so without room the box ended 0.1 px
+  outside in the table layout.
 
 Layout rules, thresholds and `choose()`'s decision table stay as they are
 (FR-003).
@@ -127,6 +130,7 @@ specs/010-lead-liste-layout/
 └── review/C3.md          # at the gate
 
 src/ui/project/LeadList.tsx        # measuring, font wait, confirmation scroll
+src/ui/style.css                   # scroll margin of the lead confirmation
 index.html                         # font preload, if R3 measures an effect
 e2e/007-lead-list-widths.spec.ts   # 010 block
 ```

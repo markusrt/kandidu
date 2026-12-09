@@ -124,6 +124,17 @@ function choose(
   );
 }
 
+/**
+ * Brings the whole delete confirmation into view when it appears (010 US3).
+ * Its "Abbrechen" took focus just before (child refs attach first), which
+ * scrolls only that button into view and can leave the box's lower edge
+ * outside. Stable identity, like `focusOnMount`, so re-renders do not
+ * scroll again.
+ */
+function scrollIntoViewOnMount(element: HTMLElement | null): void {
+  element?.scrollIntoView({ block: "nearest" });
+}
+
 export function LeadList({ project }: { project: Project }) {
   const m = useMessages();
   const snapshot = useSnapshot();
@@ -292,7 +303,11 @@ export function LeadList({ project }: { project: Project }) {
                       {deleting === lead.id && (
                         <tr className="confirm-row">
                           <td colSpan={6}>
-                            <div className="confirm" role="alert">
+                            <div
+                              className="confirm"
+                              role="alert"
+                              ref={scrollIntoViewOnMount}
+                            >
                               <p>
                                 {m.leads.deletePrompt(
                                   lead.company.name,

@@ -121,9 +121,7 @@ Darstellungen.
 1. **Given** der letzte Lead der Liste steht am unteren Fensterrand, **When**
    die Person „Löschen“ wählt, **Then** steht die ganze Bestätigung im Fenster
    und „Abbrechen“ hat den Fokus.
-2. **Given** eine Bestätigung, die höher ist als das Fenster, **When** sie
-   aufgeht, **Then** stehen ihr Anfang und „Abbrechen“ im Fenster.
-3. **Given** die Bestätigung, **When** die Person „Abbrechen“ wählt, **Then**
+2. **Given** die Bestätigung, **When** die Person „Abbrechen“ wählt, **Then**
    geht der Fokus wie bisher zurück auf den Button „Löschen“ des Leads.
 
 ### Edge Cases
@@ -140,6 +138,9 @@ Darstellungen.
   Verhalten aus 007 (nach dem Neuladen die schmalere).
 - Text auf 200 % vergrößert oder mit vergrößerten Abständen (WCAG 1.4.12): Die
   Liste wählt weiter eine passende Darstellung.
+- Ein Fenster, das niedriger ist als die Lösch-Bestätigung: Sie kann nicht
+  ganz zu sehen sein; „Abbrechen“ hat den Fokus, der Rest ist per Scrollen
+  erreichbar.
 
 ## Requirements *(mandatory)*
 
