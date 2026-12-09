@@ -217,11 +217,19 @@
 - Gate page: `specs/006-lead-ablauf/review/C2.md`. Owner questions: (1)
   "Angaben zum Lead" as the read view's name (coordinator recommends it);
   (2) C2 acceptance, ship mode `auto-merge`.
-- Next action: owner decides C2 on `review/C2.md` (relayed verbatim by the
-  coordinator). On approval: record it, tick T026, rebase if `main` moved
-  (watch `LeadList.tsx` against 010), `pnpm verify`, `pnpm ship --mode
-  auto-merge`; then C3 (US5, T027–T033) after announcing the `state.tsx`
-  edit to the coordinator.
+- **C2 decision (owner, chat 2026-12-09, relayed verbatim by the
+  coordinator):** "Alles ok so wie du vorschlägst", answering "006 C2
+  annehmen?" (recommended: yes, `auto-merge`) and "Passt ‚Angaben zum Lead'
+  als Name der Lese-Ansicht nach der Freigabe?" (recommended: yes); a third
+  question concerned 010. No feedback file. GATE T026 ticked; ship mode
+  `auto-merge`; "Angaben zum Lead" stays, the step stays "Prüfen". `main`
+  still at `be5a901` (010 not merged, 006 ships first), so no rebase; only
+  docs changed since the green verify on `1027dd3`.
+- Next action (state after the merge): 006 C2 (US4, US6) is live on `main`
+  and GitHub Pages. C3 (US5 and polish, T027–T033) continues on a new branch
+  `006-lead-ablauf-c3` from the updated `main`; the C2 ship result goes into
+  STATUS as its first commit. Announce the `state.tsx` edit for US5 to the
+  coordinator before making it.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 
