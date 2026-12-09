@@ -84,7 +84,7 @@ before the update behave as before.
 ### C2 GATE
 
 - [x] T023 UX review by the coordinator thread: start page without data, with open and with completed setup (1280 px and 360 px); fold in blocker and should-fix findings
-- [ ] T024 [GATE] C2 checkpoint: same procedure as T015 for US1–US2; **STOP** for an explicit human decision.
+- [x] T024 [GATE] C2 checkpoint: same procedure as T015 for US1–US2; **STOP** for an explicit human decision.
 
 ---
 
