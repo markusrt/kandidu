@@ -133,10 +133,20 @@
   delete prompt reverted). No feedback file. GATE T017 ticked; ship mode
   `auto-merge`. `main` still at `e58a347`, so no further rebase; since the
   green verify only docs changed.
-- Next action (state after the merge): 006 C1 (US1–US3) is live on `main`
-  and GitHub Pages. C2 (US4, US6, T018–T026) continues on a new branch
-  `006-lead-ablauf-c2` from the updated `main`; the C1 ship result goes into
-  STATUS as its first commit.
+- C1 shipped 2026-12-09 with `pnpm ship --mode auto-merge`: PR
+  https://github.com/markusrt/kandidu/pull/20, PR checks green (runs
+  48416066617, 48416080478), rebase-merged at 22:10 UTC, `main` head
+  `be5a901`. `ship` exited 1: in main run 48417209107 `verify` and
+  `pages-check` passed, but `deploy` failed with "No artifacts named
+  github-pages" (the same Pages artifact race as 008). Fix: deleted the
+  run's `github-pages` artifact via the API, `gh run rerun --failed`;
+  `deploy` then passed (run 48417209107 green). Live
+  https://markusrt.github.io/kandidu/ returns 200 and serves
+  `index-DtzSGobm.js`, which contains "Status und Verlauf", "Vorbereitung"
+  and "als Nächstes".
+- Branch: **`006-lead-ablauf-c2`** (local, from `origin/main` `be5a901`).
+- Next action: C2, US4 (T018–T020) then US6 (T021–T024); UX review with the
+  coordinator (T025), then GATE T026.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 
