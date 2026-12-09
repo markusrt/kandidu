@@ -35,6 +35,11 @@ gespeichert wird nur eine Notiz zur Vorbereitung je Lead.
 
 - Q: Was ist mit „Vorbereitung“ nach „Paket“ gemeint: ein Schritt zum Versenden oder die Vorbereitung auf ein Gespräch? → A: Die Vorbereitung auf ein Vorstellungsgespräch: „die wesentlichen Infos zum Unternehmen aus der ‚Prüfen‘ Phase, Adresse für das Gespräch, ggf. eigene Notizen“ (Owner, Chat 2026-12-02). Ein eigener Schritt „Versenden“ entfällt; wohin die Bewerbung geht und „Als versendet markieren“ stehen im Schritt „Paket“ (US6, Vorschlag aus dem Review).
 
+### Session 2026-12-09
+
+- Q: Soll die Schrittleiste „als Nächstes“ statt „aktuell“ sagen? Im Review bleibt der Ring auf „Prüfen“, auch wenn man auf „Freigabe“ steht (Empfehlung: annehmen und den Ring so lassen). → A: „Ja annehmen und so lassen“ (Owner, Chat 2026-12-09, über den Koordinator). Die Leiste nennt den Stand jedes Schritts „erledigt“, „als Nächstes“ oder „offen“; „aktuell“ meint nur noch die geöffnete Seite.
+- Q: Ship-Modus für 006? → A: „auto-merge“ (Owner, Chat 2026-12-09); 006 shippt nach dem Merge von 008 C2.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Die Schrittleiste zeigt den echten Stand (Priority: P1)
@@ -62,7 +67,7 @@ nach jedem Schritt prüfen.
 4. **Given** ein Lead, der in den Review zurückgeholt wurde, **When** die
    Person die Leiste ansieht, **Then** gilt „Freigabe“ wieder als offen.
 5. **Given** ein Screenreader, **When** die Leiste gelesen wird, **Then** ist
-   der Stand jedes Schritts (erledigt, aktuell, offen) als Text erkennbar, nicht
+   der Stand jedes Schritts (erledigt, als Nächstes, offen) als Text erkennbar, nicht
    nur an der Farbe.
 
 ---
@@ -225,7 +230,7 @@ Wechsel.
 - Lead „Zurückgezogen“ oder „Fehlgeschlagen“ aus dem Review heraus: Die Leiste
   zeigt keinen nächsten Schritt; Status und Verlauf erklären den Stand.
 - „Letzten Statuswechsel rückgängig machen“ von „Versendet“ auf „Bereit zum
-  Versenden“: Die Leiste zeigt „Paket“ wieder als aktuell; die Notiz zur
+  Versenden“: Die Leiste zeigt „Paket“ wieder als Nächstes; die Notiz zur
   Vorbereitung bleibt erhalten.
 - Bewerbungsweg „Sonstiges“ oder ohne Ziel (kein Link, keine Adresse): Das
   Paket sagt, dass kein Ziel hinterlegt ist, und verweist auf die Angaben des
@@ -248,7 +253,7 @@ Wechsel.
 ### Functional Requirements
 
 - **FR-001** (US1): Die Schrittleiste MUST jeden Schritt nach dem Stand des
-  Leads als erledigt, aktuell oder offen zeigen, nicht nach der Position der
+  Leads als erledigt, als Nächstes oder offen zeigen, nicht nach der Position der
   geöffneten Seite.
 - **FR-002** (US1): Der Stand jedes Schritts MUST als Text für Screenreader
   verfügbar sein und sichtbar nicht nur durch Farbe unterscheidbar sein.
@@ -328,7 +333,7 @@ Wechsel.
   Vorbereitung.
 - „Erledigt“ bedeutet: „Prüfen“, „Anschreiben“ und „Freigabe“ mit der Freigabe;
   „Paket“ ab Status „Versendet“ (ob das Paket heruntergeladen wurde, speichert
-  Kandidu nicht). „Vorbereitung“ ist ab „Versendet“ der aktuelle Schritt und
+  Kandidu nicht). „Vorbereitung“ ist ab „Versendet“ als Nächstes dran und
   gilt mit Zusage oder Absage als erledigt.
 - Alle Schritte bleiben anklickbar; ein noch nicht möglicher Schritt erklärt
   sich, statt gesperrt zu sein.
