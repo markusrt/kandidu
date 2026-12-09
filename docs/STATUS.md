@@ -62,8 +62,8 @@
     which lands with its fix): 12 passed, 12 skipped (mobile).
 - US3 done 2026-12-09 (T005–T007). The confirmation box scrolls itself into
   view (`block: "nearest"`) after "Abbrechen" took focus; `.lead-list
-  .confirm` has `scroll-margin-block: var(--space-3)` (without it the table
-  layout ended 0.1 px outside: whole-pixel scrolling). Evidence, Chromium
+  .confirm` has `scroll-margin-block` (without it the table layout ended
+  0.1 px outside: whole-pixel scrolling; 1rem after the UX review below). Evidence, Chromium
   without retries: test "the last lead's delete confirmation opens fully in
   view" on `be5a901` 0/10 (fails at compact; with soft checks 3/3 fail at
   compact and table, cards pass); with the change 10/10, "delete still
@@ -71,7 +71,49 @@
   both pass 10/10, so N3 can return with a later lead-list change. Whole
   007 file: 13 passed, 13 skipped (mobile). Lint count unchanged (20
   warnings, 2 infos, as on `main`).
-- Next action: US2 (T008–T011) after the owner's FR-005 answer.
+- **FR-005 decision (owner, chat 2026-12-09, relayed verbatim by the
+  coordinator):** "Alles ok so wie du vorschlägst", answering "Wie lange
+  darf die Lead-Liste höchstens unsichtbar bleiben?" (recommendation 1 s;
+  alternatives 3 s or no wait). 1 s applies; spec `## Clarifications`
+  Session 2026-12-09, marker removed.
+- US2 done 2026-12-09 (T008–T011). `index.html` preloads the
+  400/700 woff2 files (Vite points them at the hashed files the CSS uses;
+  one request each, no console warning). `useFittingLayout` hides the table
+  (`visibility: hidden`, space kept) until `document.fonts.load()` of both
+  weights resolves or fails, at most `FONT_WAIT_MS` = 1000 (the
+  recommended value), and re-measures in the commit that shows it; no wait
+  when `document.fonts.check()` is true. Tests (block "010 …"): late font
+  ×2 fixtures, stalled font ≤ 1.2 s, font already loaded. On `be5a901`
+  (scratch worktree with the new test file): late font 0/4 passed (exactly
+  the 6 switches: three leads 700/720/800 compact → table; long titles
+  800/820 cards → compact, 900 compact → table); "already loaded" passes
+  there too (guard for FR-006). With the change all 010 tests pass. Wait
+  measured, 5 reloads each: font cached 0 ms, 300 ms late ~220 ms, aborted
+  ≤ 17 ms, stalled ~983 ms. T011: the four US2 tests ×10 without retries,
+  40/40 passed.
+- `KANDIDU_E2E_PORT=4196 pnpm verify` with US1–US3 (before the UX nit)
+  2026-12-09: exit 0; lint 20 warnings, 2 infos (= `main`),
+  typecheck, architecture, unit 35 files / 451 tests, build, e2e 238 passed
+  / 24 skipped.
+- Preview: orb service `kandidu-010-preview` (vite preview of `dist`),
+  portal <https://t-03hdzgw75yu2mxtsuszg6dm2d-p28721.onamp.dev/> (Amp
+  sign-in, only while this orb runs); sent to the coordinator for the UX
+  review with before/after screenshots (`.amp/in/artifacts/010/`, not
+  committed).
+- Coordinator UX review (2026-12-09, portal, Chromium, three leads, 3
+  reloads at 320/360/480/700/760/800/1000/1280 px with per-frame
+  `data-layout` and visibility): 0 blocker, 0 should-fix, 1 nit. Once
+  visible the list never switched; 4 of 24 reloads waited hidden 13–378 ms,
+  e.g. 700 px `compact` while hidden, shown directly as `table`; delete
+  confirmation fully in view at 1280×720, 900×620, 360×640. Nit: the box
+  ended 12 px above the window edge → `scroll-margin-block` raised from
+  `--space-3` to `--space-4` (fixup into the US3 commit, now `9f9376a`);
+  measured with "Abbrechen" half in view: 16 px at 900×620, 1280×720 and
+  360×640; US3 test and "delete still asks" 10/10. Not checked by the
+  reviewer: a real slow connection, Firefox, Safari, screen readers, real
+  devices.
+- Next action: T012 (verify, 007 file ×10, captures), then T013 C3 GATE
+  with the ship-mode question.
 
 ## 006-lead-ablauf (parallel feature, started 2026-12-08)
 

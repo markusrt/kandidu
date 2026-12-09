@@ -12,6 +12,16 @@
 
 **Input**: User description: Auftrag des Koordinators (Chat 2026-12-09): „Die Lead-Liste soll ihre Darstellung zuverlässig und ohne Springen wählen.“ Owner-Entscheidung (wörtlich): „5. Ja“ auf die Frage „Werden die Fehler der Lead-Liste ein eigenes Feature?“, mit der Empfehlung, die Darstellungsregeln unverändert zu lassen und jeden Fehler mit einem Test zu belegen, der ohne Wiederholung scheitert. Die Darstellungsregeln stehen fest: Kacheln auf dem Handy (Feature 007), volle Tabelle ab 1000 px mit langen Namen (Feature 009, SC-002). Dieses Feature ändert nur, wann und wie zuverlässig die Liste misst.
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Wie lange darf die Lead-Liste höchstens unsichtbar bleiben, während sie
+  auf die Schrift der App wartet? (Empfehlung 1 s; Alternativen 3 s oder gar
+  nicht warten; in den Messungen des Koordinators nie über 0,4 s) → A
+  (Owner, über den Koordinator, wörtlich): „Alles ok so wie du vorschlägst“.
+  Damit gilt 1 s (FR-005).
+
 ## Overview
 
 Die Lead-Liste eines Projekts zeigt Karten, eine kompakte Tabelle (ohne
@@ -159,7 +169,7 @@ Darstellungen.
   dieser Schrift gemessen ist, höchstens aber nach der Wartezeit aus FR-005.
   Überschrift, Schrittleiste und der Rest der Seite erscheinen wie bisher.
 - **FR-005** (US2): Die Wartezeit auf die Schrift MUST höchstens
-  [NEEDS CLARIFICATION: Wie lange darf die Liste auf die Schrift warten? Empfehlung: 1 s] betragen.
+  1 s betragen (Owner, 2026-12-09, siehe Clarifications).
 - **FR-006** (US2): Ist die Schrift schon geladen, MUST die Liste ohne
   Wartezeit erscheinen.
 - **FR-007** (US3): Beim Öffnen der Lösch-Bestätigung eines Leads MUST die

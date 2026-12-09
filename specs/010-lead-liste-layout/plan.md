@@ -43,9 +43,10 @@ delete confirmation:
   edge and leaves the box's bottom padding and border outside. **Fix**: a
   stable ref callback on the confirmation box calls
   `scrollIntoView({ block: "nearest" })` after the button took focus, and
-  `.lead-list .confirm` gets `scroll-margin-block: var(--space-3)`: the
-  window scrolls in whole pixels, so without room the box ended 0.1 px
-  outside in the table layout.
+  `.lead-list .confirm` gets `scroll-margin-block: var(--space-4)` (1rem):
+  the window scrolls in whole pixels, so without room the box ended 0.1 px
+  outside in the table layout, and the UX review asked for about 1rem of
+  room below it.
 
 Layout rules, thresholds and `choose()`'s decision table stay as they are
 (FR-003).
@@ -73,8 +74,8 @@ most the FR-005 wait otherwise
 **Constraints**: no change to which layout appears at which width (007, 009);
 the 006 thread edits only the lead link target in `LeadList.tsx`
 
-**Scale/Scope**: `src/ui/project/LeadList.tsx`, possibly `index.html`
-(font preload, research R3), one e2e file
+**Scale/Scope**: `src/ui/project/LeadList.tsx`, `index.html` (font
+preload, research R3), one rule in `src/ui/style.css`, one e2e file
 
 ## Research and decisions
 
@@ -116,8 +117,8 @@ the 006 thread edits only the lead link target in `LeadList.tsx`
 - Text in catalog (XII): no new text (no loading hint, R2). Pass.
 - Tests mandatory: one failing-first e2e test per defect, plus the stress
   series of SC-002 and the 007/009 tests unchanged (SC-006). Pass.
-- Open owner decision: FR-005 (longest wait). US2 is not implemented before
-  the answer; US1 and US3 do not depend on it.
+- Owner decision FR-005 (longest wait): 1 s, accepted 2026-12-09 (spec
+  Clarifications).
 
 ## Project Structure
 
@@ -131,7 +132,7 @@ specs/010-lead-liste-layout/
 
 src/ui/project/LeadList.tsx        # measuring, font wait, confirmation scroll
 src/ui/style.css                   # scroll margin of the lead confirmation
-index.html                         # font preload, if R3 measures an effect
+index.html                         # font preload (R3)
 e2e/007-lead-list-widths.spec.ts   # 010 block
 ```
 

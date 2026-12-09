@@ -47,12 +47,12 @@ retries before the fix, and passes repeatedly after it (owner brief).
 
 **Independent Test**: fonts 300 ms late, reload at 9 widths with usual and long names, every visible layout recorded.
 
-**Blocked**: needs the owner's answer to FR-005 (longest wait; recommended 1 s).
+**Unblocked** 2026-12-09: the owner accepted 1 s for FR-005.
 
-- [ ] T008 [US2] Extend the 010 block: with both font files 300 ms late, reload at 320, 480, 700, 720, 800, 820, 900, 1000 and 1280 px (valid-three-leads and valid-long-titles); from the first frame in which the table is visible, `data-layout` stays the same for 1.5 s (SC-003, FR-004). With the font files failing, the table is visible within the FR-005 wait plus 0.2 s (US2 AS2). Switching from "Antwort" to "Leads" shows the table in the first frame that has the list (FR-006, SC-004). Record the result on `be5a901` in docs/STATUS.md
-- [ ] T009 [P] [US2] index.html: preload the 400 and 700 woff2 files of the app font with `<link rel="preload" as="font" type="font/woff2" crossorigin>` (plan R3); check that the build points them at the same hashed files the CSS loads and that no file is fetched twice
-- [ ] T010 [US2] src/ui/project/LeadList.tsx: while the app font (400, 700) is not loaded, the table is `visibility: hidden` and keeps its space; when `document.fonts.load()` resolves, fails, or the FR-005 wait ends, re-measure and show the table in one synchronous commit (FR-004, FR-005, FR-006, plan R2)
-- [ ] T011 [US2] Rerun T008 10 times; record in docs/STATUS.md
+- [x] T008 [US2] Extend the 010 block: with both font files 300 ms late, reload at 320, 480, 700, 720, 800, 820, 900, 1000 and 1280 px (valid-three-leads and valid-long-titles); from the first frame in which the table is visible, `data-layout` stays the same for 1.5 s (SC-003, FR-004). With the font files failing, the table is visible within the FR-005 wait plus 0.2 s (US2 AS2). Switching from "Antwort" to "Leads" shows the table in the first frame that has the list (FR-006, SC-004). Record the result on `be5a901` in docs/STATUS.md
+- [x] T009 [P] [US2] index.html: preload the 400 and 700 woff2 files of the app font with `<link rel="preload" as="font" type="font/woff2" crossorigin>` (plan R3); check that the build points them at the same hashed files the CSS loads and that no file is fetched twice
+- [x] T010 [US2] src/ui/project/LeadList.tsx: while the app font (400, 700) is not loaded, the table is `visibility: hidden` and keeps its space; when `document.fonts.load()` resolves, fails, or the FR-005 wait ends, re-measure and show the table in one synchronous commit (FR-004, FR-005, FR-006, plan R2)
+- [x] T011 [US2] Rerun T008 10 times; record in docs/STATUS.md
 
 ---
 

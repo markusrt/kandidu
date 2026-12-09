@@ -627,4 +627,108 @@ test.describe("010 lead list measuring", () => {
       await expect(remove, name).toBeFocused();
     }
   });
+
+  /** Records, frame by frame, each layout the list shows while its table is
+   * visible, into `window.__shown`. */
+  const recordShownLayouts = () => {
+    const shown: string[] = [];
+    (window as unknown as { __shown: string[] }).__shown = shown;
+    const frame = () => {
+      const table = document.querySelector(".lead-table");
+      if (table && getComputedStyle(table).visibility === "visible") {
+        const now =
+          document.querySelector(".lead-list")?.getAttribute("data-layout") ??
+          "";
+        if (shown.at(-1) !== now) shown.push(now);
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+
+  for (const fixture of ["valid-three-leads", "valid-long-titles"] as const) {
+    test(`with a late font the list keeps the layout it first shows (${fixture}) (US2, SC-003)`, async ({
+      page,
+    }) => {
+      await createProjectWithLeads(page, fixture);
+      // The font files arrive 300 ms after they are asked for.
+      await page.route(/\.woff2$/, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await route.continue();
+      });
+      await page.addInitScript(recordShownLayouts);
+      const switched: string[] = [];
+      for (const width of [320, 480, 700, 720, 800, 820, 900, 1000, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.reload();
+        await expect(page.locator(".lead-table")).toBeVisible();
+        await page.waitForTimeout(1500);
+        const shown = await page.evaluate(
+          () => (window as unknown as { __shown: string[] }).__shown,
+        );
+        if (shown.length !== 1) switched.push(`${width}: ${shown.join(" → ")}`);
+      }
+      expect(switched, "layouts after the first visible one").toEqual([]);
+    });
+  }
+
+  test("without the font the table shows after the wait (US2 AS2, FR-005)", async ({
+    page,
+  }) => {
+    await createProjectWithLeads(page, "valid-three-leads");
+    // The font files never arrive (a stalled connection), so only the
+    // wait itself can show the table.
+    await page.route(/\.woff2$/, () => {});
+    // Times of the first frame with the list and of the first frame with a
+    // visible table.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __list?: number; __table?: number };
+      const frame = (time: number) => {
+        const table = document.querySelector(".lead-table");
+        if (w.__list === undefined && table) w.__list = time;
+        if (table && getComputedStyle(table).visibility === "visible") {
+          w.__table = time;
+          return;
+        }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    // The preloaded fonts hold back the load event, so do not wait for it.
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator(".lead-table")).toBeVisible();
+    const { list, table } = await page.evaluate(() => {
+      const w = window as unknown as { __list?: number; __table?: number };
+      return { list: w.__list ?? Number.NaN, table: w.__table ?? Number.NaN };
+    });
+    // FR-005: at most 1 s, plus 0.2 s for frames and timers.
+    expect(table - list).toBeLessThanOrEqual(1200);
+  });
+
+  test("with the font already loaded the table shows at once (US2 AS3, FR-006, SC-004)", async ({
+    page,
+  }) => {
+    await createProjectWithLeads(page, "valid-three-leads");
+    await gotoProjectStep(page, "Antwort");
+    // Reads the table's visibility as soon as React inserts it, before the
+    // browser paints.
+    await page.evaluate(() => {
+      const w = window as unknown as { __firstVisibility?: string };
+      new MutationObserver((_, observer) => {
+        const table = document.querySelector(".lead-table");
+        if (!table) return;
+        w.__firstVisibility = getComputedStyle(table).visibility;
+        observer.disconnect();
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await gotoProjectStep(page, "Leads");
+    await expect(page.locator(".lead-table")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          (window as unknown as { __firstVisibility?: string })
+            .__firstVisibility,
+      ),
+    ).toBe("visible");
+  });
 });
