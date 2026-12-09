@@ -637,6 +637,15 @@ test("006 FR-014: at 360 px no lead page scrolls sideways, released and sent", a
     }
   };
   await fits("released");
+  // The target facts stack: the value starts under its label, not beside it.
+  await openLeadPage(page, "paket");
+  const facts = target(page).locator("dl");
+  const label = await facts.getByText("Ziel", { exact: true }).boundingBox();
+  const value = await facts
+    .getByRole("link", { name: "ausbildung@example.org" })
+    .boundingBox();
+  expect(value?.x).toBeCloseTo(label?.x ?? -1, 0);
+  expect(value?.y).toBeGreaterThan(label?.y ?? Infinity);
   await markSent(page);
   await fits("sent");
 });
