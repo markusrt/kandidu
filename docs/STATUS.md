@@ -477,9 +477,17 @@
   while this orb runs). Gate page: `specs/008-einstieg-einrichtung/review/C2.md`.
   Ship mode `auto-merge` (recorded at C1).
 - Worktree: branch `008-einstieg-einrichtung-c2`, local, not pushed.
-- **GATE T024 (C2) awaiting the owner.** Next action: record the owner's C2
-  decision; on approval rebase onto `main`, verify, ship, then C3 (US3,
-  US4) on a new branch.
+- **C2 decision (owner, chat 2026-12-09, relayed verbatim by the
+  coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08):** "1. Ja
+  auto-merge 2. Ja passt so 3. Ja annehmen und so lassen 4. auto-merge 5. Ja".
+  Points 1 and 2 concern 008: question 1 "008 C2 annehmen und per auto-merge
+  shippen?", question 2 "Zählt der Demo-Lebenslauf weiter nicht als
+  ‚erledigt'?"; points 3–5 concern 006 and 010. No feedback file. GATE T024
+  ticked; ship mode `auto-merge`; 008 C2 ships before 006.
+- Next action (state after the merge): 008 C2 (US1, US2) is live on `main`
+  and GitHub Pages; the coordinator is told so 006 can rebase. C3 (US3, US4,
+  T025–T035) continues on a new branch `008-einstieg-einrichtung-c3` from the
+  updated `main`; the C2 ship result goes into STATUS as its first commit.
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 
