@@ -172,6 +172,20 @@
   - Checks: unit 451 passed; first `pnpm verify` 240 passed, 2 failed (the
     `c2-backup` test above, both projects); after the fix the 006 US6/FR-014
     tests and `c2-backup` 8/8 passed.
+- Local review C2 (Amp subagent, read-only, on 8950e70):
+  - B1, fixed: "Als versendet markieren" navigates by code, which bypasses
+    the link guard of `useUnsavedGuard`, so unsaved package changes were
+    lost without a question. It now asks the same question first (e2e:
+    "cancel" stays on Paket, status unchanged).
+  - S1, fixed: the spec edge case says "Sonstiges" also says no target is
+    stored; the code had hidden it. Now shown, test flipped.
+  - N1, fixed: a portal value that is not a link shows as text instead of
+    "kein Ziel". N2, fixed: recipient lines keyed by index (lines may
+    repeat).
+  - Open nits: the post test does not tell `letterAddress` from the company
+    address (the fixture has no separate postal address); "Versendet am" is
+    checked only right after sending (the lookup was reviewed for
+    interview, withdrawn after sent, and undo then resend).
 - Next action: full `pnpm verify`, UX review with the coordinator (T025),
   then GATE T026.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp

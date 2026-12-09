@@ -534,11 +534,13 @@ test("006 US6: Paket shows where the application goes, per channel", async ({
   await expect(target(page).getByText("Beispiel GmbH")).toBeVisible();
   await expect(target(page)).toContainText(/\d{5} \S+/);
 
-  // Other: no target row and no false "missing" message.
+  // Other: no target is stored, and Paket says so (spec edge case).
   await releaseWithChannel(page, "Sonstiges");
   await expect(target(page)).toContainText("Sonstiges");
   await expect(target(page).getByText("Ziel", { exact: true })).toHaveCount(0);
-  await expect(target(page)).not.toContainText("kein Ziel");
+  await expect(target(page)).toContainText(
+    "Für diesen Weg ist kein Ziel eingetragen.",
+  );
 
   // E-Mail without an address: says so and links the lead facts.
   await releaseWithChannel(page, "E-Mail");
@@ -566,8 +568,23 @@ test("006 US6: mark sent in Paket without a download; history shows it", async (
     "Unterlagen bitte als ein PDF senden.",
   );
 
-  // An empty date is refused; then mark sent by keyboard (FR-014).
+  // Unsaved package changes: marking sent asks first; "cancel" stays.
   const sending = page.getByRole("region", { name: "Versand" });
+  await page.getByRole("button", { name: "Paket-PDF hinzufügen" }).click();
+  let asked = "";
+  page.once("dialog", (dialog) => {
+    asked = dialog.message();
+    void dialog.dismiss();
+  });
+  await sending
+    .getByRole("button", { name: "Als versendet markieren" })
+    .click();
+  expect(asked).not.toBe("");
+  await expect(page).toHaveURL(/\/paket$/);
+  await expect(page.getByText("Status: Bereit zum Versenden")).toBeVisible();
+  await page.getByRole("button", { name: "Paket-PDF 2 entfernen" }).click();
+
+  // An empty date is refused; then mark sent by keyboard (FR-014).
   const date = sending.getByLabel("Versanddatum");
   await date.fill("");
   await sending
