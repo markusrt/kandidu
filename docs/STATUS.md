@@ -127,10 +127,16 @@
   note is still deleted with the lead; the prompt does not name it). N3 is
   open again for a later lead-list change. Then `KANDIDU_E2E_PORT=4196
   pnpm verify`: exit 0; unit 451 passed; e2e 232 passed, 18 skipped.
-- Next action: owner decides C1 on `review/C1.md` (relayed by the
-  coordinator, quoted verbatim here). On approval: `pnpm ship --mode
-  auto-merge` (rebased already; rebase again if `main` moved); then C2: US4
-  and US6 (T018–T026).
+- **C1 decision (owner, chat 2026-12-09, relayed verbatim by the
+  coordinator):** "Ja", answering "Nimmst du 006 C1 an?" after the gate page
+  `review/C1.md` and the rebase report (8c37df1, verify exit 0, longer
+  delete prompt reverted). No feedback file. GATE T017 ticked; ship mode
+  `auto-merge`. `main` still at `e58a347`, so no further rebase; since the
+  green verify only docs changed.
+- Next action (state after the merge): 006 C1 (US1–US3) is live on `main`
+  and GitHub Pages. C2 (US4, US6, T018–T026) continues on a new branch
+  `006-lead-ablauf-c2` from the updated `main`; the C1 ship result goes into
+  STATUS as its first commit.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 

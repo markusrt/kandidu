@@ -73,7 +73,7 @@ to the new step page; US3 last, as the spec says it builds on US1 and US2.
 - [x] T034 [US1] UX review C1 S1: the lead stepper at 360 px grew from 114 to 219 px → "Status und Verlauf" moves into the status line (`openStatusAndHistory` in `e2e/flows.ts`, callers in `c2-a11y`, `c3-manage`, `c3-lifecycle`), compact two-row stepper below 30rem with step names kept (research R3b); e2e asserts ≤ 80 px at 360 px (FR-007, FR-014)
 - [x] T035 [US2] UX review C1 N2: before sending, "Vorbereitung" links "Zum Paket" (FR-005)
 - [x] T016 Ask the coordinator (thread T-01a23578-c538-731b-9580-20ee32e62c08) for a UX review with screenshots at 1280 and 360 px (review, released, sent, invitation, closed) and the `pnpm verify` result; fold in its findings
-- [ ] T017 [GATE] C1 checkpoint: run `pnpm verify`; start the preview and confirm the URL responds; update docs/STATUS.md (checkpoint, spec IDs, commands and outcomes, URL and who can reach it, questions, next action) and the spec in the same commit; write the human gate page specs/006-lead-ablauf/review/C1.md from docs/templates/gate-review.md (≤3 review steps); commit; then **STOP** and wait for an explicit human decision. Do not start later phases until docs/STATUS.md records approval.
+- [x] T017 [GATE] C1 checkpoint: run `pnpm verify`; start the preview and confirm the URL responds; update docs/STATUS.md (checkpoint, spec IDs, commands and outcomes, URL and who can reach it, questions, next action) and the spec in the same commit; write the human gate page specs/006-lead-ablauf/review/C1.md from docs/templates/gate-review.md (≤3 review steps); commit; then **STOP** and wait for an explicit human decision. Do not start later phases until docs/STATUS.md records approval.
 
 ---
 
