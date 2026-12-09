@@ -532,3 +532,57 @@ test.describe("009 lead list full width", () => {
     await expect(page.locator(".stepper")).toHaveCSS("float", "none");
   });
 });
+
+// 010: when the list measures. Each test here failed on be5a901 without
+// retries (docs/STATUS.md).
+test.describe("010 lead list measuring", () => {
+  test.skip(
+    ({ isMobile }) => isMobile,
+    "widths and frames are checked on desktop Chromium",
+  );
+
+  /** Resolves after `count` painted frames. */
+  const frames = (page: Page, count: number) =>
+    page.evaluate(
+      (n) =>
+        new Promise<void>((resolve) => {
+          const step = (left: number) =>
+            left === 0
+              ? resolve()
+              : requestAnimationFrame(() => step(left - 1));
+          step(n);
+        }),
+      count,
+    );
+
+  test("a font that loads while the box narrows still leaves a fitting list (US1, SC-001)", async ({
+    page,
+  }) => {
+    await createProjectWithLeads(page, "valid-three-leads");
+    await setWidth(page, 640);
+    await expectLayout(page, "compact");
+    // A real font load cannot be timed into one frame, so the event comes
+    // from the test: both changes land before the observer runs (plan R4).
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => {
+            document.fonts.dispatchEvent(new Event("loadingdone"));
+            const box = document.querySelector<HTMLElement>(".lead-list");
+            if (box) box.style.width = "288px";
+            resolve();
+          }),
+        ),
+    );
+    await frames(page, 2);
+    expect(await layout(page)).toBe("cards");
+    const [tableWidth, boxWidth] = await Promise.all(
+      [".lead-table", ".lead-list"].map((selector) =>
+        page
+          .locator(selector)
+          .evaluate((el) => el.getBoundingClientRect().width),
+      ),
+    );
+    expect(tableWidth).toBeLessThanOrEqual((boxWidth ?? 0) + 0.5);
+  });
+});

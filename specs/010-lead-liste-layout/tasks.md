@@ -26,10 +26,10 @@ retries before the fix, and passes repeatedly after it (owner brief).
 
 **Independent Test**: a font load and a narrower box in the same frame → cards; the 007 text-spacing test 200 times under load.
 
-- [ ] T001 [US1] e2e/007-lead-list-widths.spec.ts, new block "010 lead list measuring": at 640 px (compact), dispatch `loadingdone` on `document.fonts` and narrow `.lead-list` to 288 px inside one `requestAnimationFrame`; two frames later the list is `cards` and its table is no wider than its box (SC-001, FR-001, FR-002, plan R4). Run it 20 times without retries on `be5a901` and record the result in docs/STATUS.md
-- [ ] T002 [US1] Stress series on `be5a901` without retries: the 007 test "text spacing and a long unbroken company name" 200 times with 8 workers; record failures in docs/STATUS.md (SC-002 baseline, measurement only)
-- [ ] T003 [US1] src/ui/project/LeadList.tsx: the `ResizeObserver` callback and the `loadingdone` handler measure the layout on screen (`data-layout` of the box), compute `choose()` outside a state updater and apply it with `flushSync`; the font handler clears the measured widths and re-chooses at once instead of a deferred `setLayout("table")` (FR-001, FR-002, FR-003, plan R1)
-- [ ] T004 [US1] Rerun T001 20 times and T002's series 200 times with the change; run the whole 007/009 file (SC-001, SC-002, SC-006); record in docs/STATUS.md
+- [x] T001 [US1] e2e/007-lead-list-widths.spec.ts, new block "010 lead list measuring": at 640 px (compact), dispatch `loadingdone` on `document.fonts` and narrow `.lead-list` to 288 px inside one `requestAnimationFrame`; two frames later the list is `cards` and its table is no wider than its box (SC-001, FR-001, FR-002, plan R4). Run it 20 times without retries on `be5a901` and record the result in docs/STATUS.md
+- [x] T002 [US1] Stress series on `be5a901` without retries: the 007 test "text spacing and a long unbroken company name" 200 times with 8 workers; record failures in docs/STATUS.md (SC-002 baseline, measurement only)
+- [x] T003 [US1] src/ui/project/LeadList.tsx: the `ResizeObserver` callback and the `loadingdone` handler measure the layout on screen (`data-layout` of the box), compute `choose()` outside a state updater and apply it with `flushSync`; the font handler clears the measured widths and re-chooses at once instead of a deferred `setLayout("table")` (FR-001, FR-002, FR-003, plan R1)
+- [x] T004 [US1] Rerun T001 20 times and T002's series 200 times with the change; run the whole 007/009 file (SC-001, SC-002, SC-006); record in docs/STATUS.md
 
 ## Phase 2: User Story 3 - Die Lösch-Bestätigung ist ganz zu sehen (Priority: P3)
 
