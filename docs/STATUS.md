@@ -465,11 +465,15 @@
   is the owner's standing rule: `auto-merge` until he says otherwise. No
   feedback file. GATE T033 ticked; 006 is accepted and complete; the
   "Aktueller Stand" card stays as a limit.
-- Next action: 010 ships first (coordinator tells when merged). Then rebase
-  onto the new `main` (watch `LeadList.tsx`: 010 changes the measuring, 006
-  the link target; also 008 C3 in `App.tsx` navigation and `e2e/flows.ts`),
-  `pnpm verify`, `pnpm ship --mode auto-merge`, verify run, deploy and
-  live URL, and record the ship result on `main` with the next branch.
+- Rebased 2026-12-10 onto `origin/main` `7aac78f` (010 merged, PR #22, main
+  run 48479522808 green per coordinator) without conflicts; the link target
+  in `LeadList.tsx` survived 010's measuring change. `KANDIDU_E2E_PORT=4196
+  pnpm verify`: exit 0; unit 451 passed; e2e 254 passed, 24 skipped.
+- Next action (state after the merge): 006 is complete and live on `main`
+  and GitHub Pages; the C3 ship result goes into STATUS with the next
+  feature's first commit. Backlog (coordinator): longer lead delete prompt
+  naming the preparation note (C1 N3, fits after 010); hidden live regions;
+  mixed date formats; repeated "Aktueller Stand" card.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 
