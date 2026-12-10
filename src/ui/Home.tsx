@@ -21,7 +21,7 @@ const SETUP_STEP: Readonly<Record<SetupKey, SetupStep>> = {
 export function Home() {
   const m = useMessages();
   const snapshot = useSnapshot();
-  const { commit, busy } = useApp();
+  const { commit, busy, announce } = useApp();
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   const inputId = useId();
@@ -86,11 +86,12 @@ export function Home() {
     const ok = await commit(
       (store) => store.saveProject(project),
       (s) => ({ ...s, projects: [...s.projects, project] }),
-      m.home.created,
     );
     if (ok) {
       setTitle("");
       navigate({ name: "project", projectId: project.id, step: "links" });
+      // After the change, so the new page shows and reads it (006 FR-012).
+      announce(m.home.created);
     }
   }
 

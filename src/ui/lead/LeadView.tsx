@@ -1,7 +1,7 @@
 import { leadStepStates, WORK_STEPS } from "../../domain/leadSteps";
 import { useMessages } from "../i18n";
 import { NotFound } from "../NotFound";
-import { href, type LeadStep, Link } from "../router";
+import { href, type LeadStep } from "../router";
 import { Stepper } from "../Stepper";
 import { useSnapshot } from "../state";
 import { CoverLetterStep } from "./CoverLetterStep";
@@ -37,19 +37,26 @@ export function LeadView({
   });
   return (
     <>
-      <p className="eyebrow">
-        {m.lead.eyebrow(project.title, lead.company.name)}
-      </p>
-      <p>
-        <Link to={{ name: "project", projectId, step: "leads" }}>
-          {m.lead.backToProject(project.title)}
-        </Link>
+      {/* 006 FR-013: project (the way back to its leads) and company in one
+          line, then the status as a badge with its word. */}
+      <p className="eyebrow lead-head">
+        <a
+          href={href({ name: "project", projectId, step: "leads" })}
+          aria-label={m.lead.backToProject(project.title)}
+        >
+          <span aria-hidden="true">← </span>
+          {project.title}
+        </a>
+        <span aria-hidden="true"> · </span>
+        <span>{lead.company.name}</span>
       </p>
       {/* 006 FR-007: "Status und Verlauf" next to the status, on every page
           and unnumbered; here it costs no extra row on phones (UX S1). */}
       <p className="status-line">
-        <span>{m.lead.statusLine(m.leads.status[lead.status])}</span>
-        <span aria-hidden="true"> · </span>
+        <span className="status-chip">
+          <span className="visually-hidden">{m.lead.statusPrefix} </span>
+          {m.leads.status[lead.status]}
+        </span>{" "}
         <a
           href={href(to("verlauf"))}
           aria-current={step === "verlauf" ? "page" : undefined}

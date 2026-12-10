@@ -863,9 +863,9 @@ export const de = {
     },
     statusAndHistory: "Status und Verlauf",
     headingFallback: "Lead",
-    eyebrow: (project: string, company: string) => `${project} · ${company}`,
     backToProject: (project: string) => `Zurück zu den Leads von „${project}“`,
-    statusLine: (status: string) => `Status: ${status}`,
+    /** Read before the status badge (006 FR-013); shown only as the word. */
+    statusPrefix: "Status:",
     lockedNotice:
       "Dieser Lead ist freigegeben. Zum Ändern gehe in der Freigabe „Zurück in den Review“.",
   },

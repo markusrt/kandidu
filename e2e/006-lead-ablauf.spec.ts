@@ -13,6 +13,7 @@ import {
   createProjectWithLeads,
   editReviewSection,
   fillProfile,
+  gotoLeadStep,
   openLead,
   releaseLead,
   saveReviewSection,
@@ -653,4 +654,67 @@ test("006 FR-014: at 360 px no lead page scrolls sideways, released and sent", a
   expect(value?.y).toBeGreaterThan(label?.y ?? Infinity);
   await markSent(page);
   await fits("sent");
+});
+
+test("006 US5: the lead head is compact at 360 px: badge, link, heading by 320 px", async ({
+  page,
+}) => {
+  await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openLeadPage(page, "paket");
+  // A fresh page: no notice from the release on top (FR-012).
+  await page.reload();
+  const top = await heading(page).evaluate(
+    (el) => el.getBoundingClientRect().top + window.scrollY,
+  );
+  expect(top).toBeLessThanOrEqual(320); // SC-004, 439 px before
+  // The status is a badge with its word, read as "Status: …" (FR-013).
+  const badge = page.locator(".status-line .status-chip");
+  await expect(badge).toHaveText("Status: Bereit zum Versenden");
+  await expect(badge).toBeVisible();
+  // "Status und Verlauf" stays beside it (UX review C1 S1).
+  const link = page.getByRole("link", {
+    name: "Status und Verlauf",
+    exact: true,
+  });
+  const [b, l] = [await badge.boundingBox(), await link.boundingBox()];
+  expect(Math.abs((b?.y ?? 0) - (l?.y ?? 99))).toBeLessThan(12);
+  // Project and company in one head; the project leads back to its leads.
+  await page
+    .getByRole("link", {
+      name: "Zurück zu den Leads von „Ausbildung zum Industriekaufmann“",
+    })
+    .click();
+  await expect(heading(page)).toHaveText("Leads");
+});
+
+test("006 US5: a success notice stays on its page; one raised by a change shows on the new page", async ({
+  page,
+}) => {
+  await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
+  // The live region stays in the page; empty it is hidden.
+  const status = page.locator('.live[role="status"]');
+  await expect(status).toContainText("Lead freigegeben");
+
+  // Another page: the notice is gone (SC-005), and it does not come back.
+  await gotoLeadStep(page, "Paket");
+  await expect(heading(page)).toHaveText("Paket zusammenstellen");
+  await expect(status).toBeEmpty();
+  await gotoLeadStep(page, "Freigabe");
+  await expect(status).toBeEmpty();
+
+  // Marking sent changes the page; its notice is read on Vorbereitung.
+  await gotoLeadStep(page, "Paket");
+  await page.getByLabel("Versanddatum").fill("2026-12-01");
+  await page.getByRole("button", { name: "Als versendet markieren" }).click();
+  await expect(page).toHaveURL(/\/vorbereitung$/);
+  await expect(status).toHaveText("Status geändert: Versendet.");
+
+  // Creating a project lands on its links with the notice there.
+  await page.goto("/#/");
+  await expect(status).toBeEmpty();
+  await page.getByLabel("Titel des Projekts").fill("Zweites Projekt");
+  await page.getByRole("button", { name: "Projekt anlegen" }).click();
+  await expect(heading(page)).toHaveText("Links zu Stellenausschreibungen");
+  await expect(status).toContainText("angelegt");
 });

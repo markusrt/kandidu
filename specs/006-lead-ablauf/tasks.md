@@ -101,9 +101,9 @@ to the new step page; US3 last, as the spec says it builds on US1 and US2.
 
 ## Phase 7: User Story 5 - Ruhiger Kopfbereich, Meldungen zur richtigen Zeit (P3) C3
 
-- [ ] T027 [US5] Tell the coordinator before editing `src/ui/state.tsx` / `src/ui/App.tsx` (008 C2 coordination); then success notices clear on route change, notices raised by the change itself stay, error rules unchanged (FR-012, SC-005)
-- [ ] T028 [US5] Compact lead header with status badge in `LeadView.tsx`; heading ≤ 320 px from the top at 360 px; long names wrap (FR-013, SC-004)
-- [ ] T029 [US5] e2e for notices and header height; update `Status: …` text checks in e2e to the badge
+- [x] T027 [US5] Tell the coordinator before editing `src/ui/state.tsx` / `src/ui/App.tsx` (008 C2 coordination); then success notices clear on route change, notices raised by the change itself stay, error rules unchanged (FR-012, SC-005)
+- [x] T028 [US5] Compact lead header with status badge in `LeadView.tsx`; heading ≤ 320 px from the top at 360 px; long names wrap (FR-013, SC-004)
+- [x] T029 [US5] e2e for notices and header height; update `Status: …` text checks in e2e to the badge
 
 ---
 

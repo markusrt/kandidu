@@ -584,7 +584,7 @@ function Sending({
 }) {
   const m = useMessages();
   const t = m.package;
-  const { commit, busy } = useApp();
+  const { commit, busy, announce } = useApp();
   const headingId = useId();
   const dateId = useId();
   const errorId = useId();
@@ -623,7 +623,6 @@ function Sending({
         ...s,
         leads: s.leads.map((l) => (l.id === next.id ? next : l)),
       }),
-      m.history.changed(m.leads.status.sent),
     );
     if (ok) {
       navigate({
@@ -632,6 +631,8 @@ function Sending({
         leadId: lead.id,
         step: "vorbereitung",
       });
+      // After the change, so Vorbereitung shows and reads it (006 FR-012).
+      announce(m.history.changed(m.leads.status.sent));
     }
   }
 
