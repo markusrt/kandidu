@@ -469,6 +469,12 @@
   run 48479522808 green per coordinator) without conflicts; the link target
   in `LeadList.tsx` survived 010's measuring change. `KANDIDU_E2E_PORT=4196
   pnpm verify`: exit 0; unit 451 passed; e2e 254 passed, 24 skipped.
+- First C3 ship (PR #23, head `5b90092`): CI run 48481698067 failed on e2e
+  `c2-recovery.spec.ts` "006 recovery: a failed note save keeps the text and
+  can be retried" (mobile failed, chromium flaky). Cause: the test reloaded
+  before the retried write finished. Fix: wait for the "Notiz gespeichert."
+  status before reloading; the test passed 10/10 locally with
+  `--repeat-each=5` on both projects.
 - Next action (state after the merge): 006 is complete and live on `main`
   and GitHub Pages; the C3 ship result goes into STATUS with the next
   feature's first commit. Backlog (coordinator): longer lead delete prompt
