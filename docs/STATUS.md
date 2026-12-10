@@ -1129,7 +1129,7 @@
   "Leads", full-width list) changes the same page in its own thread; this
   thread does no further work on the lead list.
 
-## UX review 2026-12-02 and features 005–008 (specified; coordination)
+## UX review 2026-12-02 and features 005–009 (specified; coordination)
 
 - Owner brief (chat 2026-12-02, shortened): a further UX review of the whole
   app in the role of a UX designer, with the owner's own points on
@@ -1333,21 +1333,570 @@
     desktop; side by side from a 1060 px window. The open nits and the
     link-like "Bearbeiten" button are named as limits on its gate page. C3
     waits for the owner.
+  - 005 C3, link rows after the owner's feedback (`18f42bc`, on `44bf0c1`,
+    not pushed), 2026-12-02: no blocker, 1 should-fix, 1 question for the
+    owner. Checked on its portal in Chromium with `valid-review-lead` and
+    `valid-minimal`, 320 to 1400 px in 20 px steps with a reload at each
+    width, plus a doubled root font size.
+    Confirmed: the label is the link (new tab, `noopener noreferrer`, full
+    address in `title`); no label is cut at any width, only the untitled
+    source shortens its address; no sideways scroll; the host is right for
+    `https://example.org@evil.example.net/login` (`evil.example.net`) and
+    keeps a port; the pencil is 32 × 32 px with a name per row, a tooltip, a
+    3 px focus ring and a hover area; tab order link, pencil, next link;
+    Enter opens the field, Escape, save and discard return the focus to the
+    pencil; an empty fixed link shows its label as text, "nicht angegeben"
+    and a pencil named "Hinzufügen: …".
+    Should-fix: the host is cut at its end ("karriere.exa…" at 780–820 and
+    460–560 px; a host of about 90 characters at every width, also below the
+    label at 360 px), although its end names the domain and phones have no
+    tooltip; recommended to move the host below the label when it does not
+    fit and to let it wrap there.
+    Question for the owner: he asked for the pencil "direkt am Link", the
+    thread put it at the right edge of the row (up to 519 px from the link at
+    1280 px). Both variants were shown to him (the second as a style
+    override); the thread waits for his answer.
+    Follow-up (`f549797`, rechecked on its portal with the same sweep): no
+    host is cut at any width from 320 to 1400 px; it moves below the label
+    when it does not fit (780–840 and 460–580 px for "Original-Ausschreibung
+    des Unternehmens") and the 90-character host wraps over three lines at
+    360 px. Nothing from this review is open; the pencil question is.
+    Pencil at the link (`bc02694`, after the owner's "Ja empfehlung passt.";
+    rechecked on its portal with the same sweep): the pencil sits 12 px
+    behind the text in all eight rows at 1280 px; below 24rem section width
+    (window 440 px and narrower) it is at the right edge; where the host
+    moves below the label it is at the right edge too, as agreed. No label
+    or host cut, no sideways scroll, keyboard and focus unchanged. Its
+    `pnpm verify`: exit 0, 409 unit tests, e2e 190 passed and 6 skipped
+    (reported). Nothing from this review is open; the owner's word on the
+    merge is.
+    Named as limits: an umlaut host appears as Punycode; `www.` stays.
+    Not checked: the 44 px touch target (only the `pointer: coarse` rule
+    read), the released lead on the portal (the thread's screenshot instead),
+    screen readers, Firefox, Safari, real devices.
+  - 009 C3 (branch `009-lead-liste-volle-breite`, from `b2c189a`, local;
+    delivery mode Light; the thread rewrote its commits to `e70cfd5` during
+    the check), 2026-12-02: no blocker, 1 should-fix, 3 nits sent to the 009
+    thread. Checked on its portal in Chromium (device pixel ratio 2) with
+    `valid-three-leads` and `valid-long-titles`, one interview each, 320 to
+    1600 px with a reload at each width, plus a doubled root font size.
+    Confirmed: on "Leads" the step bar is above the heading at every width,
+    also without leads, with a filter without hits and with a 90-character
+    project title (one row from 480 px, two below); the list is as wide as
+    the page content at every width; no sideways scroll; usual names in 10 px
+    steps, three loads each: cards to 710, compact 720–800, full table from
+    810, no fallback; the other project steps, the lead pages and the setup
+    keep the bar on the left; `aria-current="step"` on "Leads", tab order
+    bar, filter, sort, list; the delete question works in the table at 900
+    px.
+    Should-fix: the list does not settle at once (2 of 10 loads at 780 px
+    still `cards` 300 ms after the heading appeared, `compact` after 1.5 s;
+    at 900 px and at 1280 px with long names `data-layout` changed once more
+    230–420 ms after its first value, partly after the first paint), so a
+    width test that reads right after loading can fail by chance; the
+    thread's tests must wait for a stable value.
+    Nits: with long names the full table appears from 980 px here and from
+    1000 px in the thread's measurement, so SC-002 becomes "ab 1000 px"; the
+    brief switch of the display while loading comes from `LeadList.tsx` of
+    007, is named as a limit and not changed without the owner's word;
+    between "Antwort" and "Leads" the heading moves 240 px left and 98 px
+    down at 1280 px, which the spec names as intended and the gate page shows
+    side by side.
+    The first sweep of this check read "cards" at 780 px once; ten further
+    loads settled on `compact`, so that was the early reading, not a fallback.
+    Not checked: the code, its tests, Firefox, Safari, real devices, screen
+    readers.
+  - 008 C2 (branch `008-einstieg-einrichtung-c2`, on `1f07aa2`, local; US1
+    home page, US2 setup list), 2026-12-08: no blocker, 3 should-fix, 3 nits
+    sent to the 008 thread. Checked on its portal in Chromium at 1280, 360
+    and 320 px through empty → profile → CV PDF → project → CV PDF deleted.
+    Confirmed: "Lebenslauf: offen" says what is missing and links there; the
+    list leaves when profile and CV are done and returns after the CV PDF is
+    deleted; with a project the intro is gone and "So funktioniert Kandidu"
+    leads to `#/so-funktionierts`; no sideways scroll; heading order clean.
+    Should-fix: one main action that fits the state (four ways into
+    setup when empty; "Einrichtung starten" stays and points to the done
+    profile), drop "Zur Einrichtung" and end the list with one button to the
+    first open required item; the intro puts the setup list 1608 px down at
+    360 px, move "Begriffe" to `#/so-funktionierts`; "setup done, no project"
+    has no visible main action (only the disabled "Projekt anlegen", title
+    field 1673 px down at 360 px), show the project card first or turn the
+    sentence into a button that focuses the field.
+    Nits: "fehlt noch" above a list that includes done items; the returning
+    list sits below "Projekte" (acceptable, name it); notices follow onto the
+    home page (006 US5, not 008).
+    Not checked: an own CV template without PDF engine, Firefox, Safari,
+    screen readers, real devices, the code.
+    Re-check of the fixes (`dd154ac`), 2026-12-08, Chromium at 360 px: all
+    three should-fix items hold. The one main button reads "Einrichtung
+    starten" → profile when empty and "Weiter mit: Lebenslauf" → CV page
+    once the profile is done, also when the list returns below a project;
+    setup starts at 1260 px (was 1608); with setup done and no project
+    "Projekte" starts at 317 px; no sideways scroll. Nit left: after
+    "Projekt anlegen" with an empty title the error shows, but focus does not
+    move to the title field. Fixed in `84db831`: checked here, focus lands in
+    the title field with `aria-invalid="true"`. 008 C2 gate page
+    `specs/008-einstieg-einrichtung/review/C2.md` presented to the owner.
+  - 006 C1 (branch `006-lead-ablauf`, local; US1 step bar, US2
+    preparation, US3 status and history), 2026-12-08: no blocker, 1
+    should-fix, 4 nits sent to the 006 thread. Checked on its portal in
+    Chromium at 1280 and 360 px (new lead, every step in review, release with
+    and without the checkbox, package, preparation, history) and the same
+    flow on the live site (`1f07aa2`) for comparison. Confirmed: the bar
+    shows state, not position; "Paket" in review explains and links "Zur
+    Freigabe"; after release "Weiter zum Paket"; read-out "(erledigt / als
+    Nächstes / offen)", aria-current step/page; no sideways scroll.
+    Should-fix: at 360 px the bar is 219 px high (main 114 px) and the h1
+    starts at 599–624 px (main 494 px); keep the five steps in one row with
+    only the open step's name, move "Status und Verlauf" into the status line.
+    Nits: in review the ring stays on "Prüfen" even on "Freigabe" (owner
+    question 1); "Vorbereitung" before sending names no way to mark as sent;
+    history shows the status twice and mixes date formats; notices persist
+    (US5).
+    Re-check (`86b6c9f`/`2ebf2f3`), 360 px: S1 done differently and
+    accepted here. Step names stay visible (owner decision 002 C3 T026, WCAG
+    2.5.3); "Status und Verlauf" moved into the status line; bar 72 px; h1 at
+    439 px (review/Paket) and 490 px (released/Paket), both with the notice,
+    below main's 494 px; no sideways scroll. N2 done ("Zum Paket"), N3 left
+    (predates 006), N4 named on the gate page.
 - Checks: none of `pnpm verify` ran; the branch changes documents only.
   `pnpm install --frozen-lockfile` and `pnpm build` ran on Node 24.21.0 for the
   preview. Model routing: Amp session, `pnpm models:check` does not apply.
   Context size not measured.
-- Pending owner decisions (gates of the feature threads, none answered here):
-  007 C3, 008 C1, 005 C3. Open question from this thread: whether the narrow
-  content column of the lead list becomes a feature of its own (review nit N4
-  of 007; the owner asked for a closer explanation).
-- Next action (state after this branch merged): the review document and
-  spec 006 are on `main`. Record the ship result on a new local branch
-  `ux-review-2026-12-b` from the updated `main`; it reaches `main` with the
-  next PR. UX-review the previews the feature threads send. Start the 006
-  thread once 005 and 008 US5 are on `main`; it takes `specs/006-lead-ablauf`
-  from `main`.
-
+- Spec 009 (2026-12-02): the narrow content column of the lead list (review
+  nit N4 of 007) becomes a feature of its own. The owner asked for a closer
+  explanation ("1. Kannst du mir das nochmal genauer erklären?"), got the
+  alternatives (do nothing; step bar on top on all four project steps; a wider
+  page) and the proposal to specify the step bar on top on "Leads" only as a
+  small feature, and answered verbatim: "Ja mach das. Und bringe bitte alle Entscheidungen und die
+  aktuellen Screenshots der laufenden Threads nochmal hier zusammen damit ich
+  das mit dir diskutieren kann."
+  - `specs/009-lead-liste-volle-breite` (spec.md and
+    checklists/requirements.md, de-DE, Draft, checklist complete, no marker):
+    on a project's "Leads" page the step bar stays on top at every width and
+    the list uses the full content width; the 007 rules for cards, compact
+    table and full table stay; nothing else moves. Depends on 007 on `main`
+    (same files: `LeadList.tsx`, `.lead-table` and `.stepper` styles). Plan,
+    tasks and delivery mode come from its thread.
+  - Measured basis: local build of `44bf0c1` plus the 007 changes capture,
+    Chromium, 700–1600 px in 20 px steps, reload at each width; "sketch" is a
+    style override that keeps the step bar on top, not an implementation.
+    Three usual leads, one with an interview: today cards at 700, compact
+    table 720–760, cards 780–960, compact 980–1040, full table from 1060;
+    sketch cards at 700, compact 720–800, full table from 820. Long titles
+    (`valid-long-titles` plus one interview): today cards at every width up to
+    1600; sketch cards to 880, compact from 900, full table from 980. Long
+    titles without interview, today: cards to 1020, compact from 1040. No
+    sideways scroll in any run. List size at 900 px (usual leads): 596 px wide
+    and 772 px high today, 836 px and 247 px in the sketch; at 1280 px with
+    long titles 752 px/772 px today, 992 px/270 px in the sketch.
+  - These numbers replace the estimates given to the owner in chat before the
+    sweep ("ab etwa 720 px durchgehend Tabelle", "lange Titel ab etwa 940 px").
+  - No 009 thread is started.
+- Pending owner decisions, collected for the owner in this thread on
+  2026-12-02 with screenshots of local builds of each thread's changes
+  (`44bf0c1` plus capture, Chromium, synthetic data; images in the
+  git-ignored `.amp/in/artifacts/gates/`). None is answered:
+  - 007 C3: accept and ship mode; appointment in the table as
+    "14.01.2027, 10:30" (changes 007 FR-009 for that cell).
+  - 008 C1: accept and ship; demo cover letter without reference number and
+    contact person; a missing CV PDF or a deleted own template no longer
+    blocks (changes 003), the demo steps in with a notice.
+  - 005 C3: accept and ship mode; saving per section and per link row; a
+    stored postal address equal to the company address counts as not
+    differing.
+  - Proposals of this thread the owner may veto: marking as sent inside
+    "Paket" and the stored preparation note (006 US6, FR-006, FR-017);
+    "Platzhalter" leaves the main navigation (008); the demo CV does not count
+    as done in the setup checklist (008).
+  - Whether the 009 thread starts once 007 is on `main`.
+- **Owner answer to the collected decisions (chat 2026-12-02, verbatim):**
+  "Nur eine Anmerkung zu \"005 Prüfen zum Lesen\" Wäre es nicht besser diese
+  Links direkt als Links unter dem jeweiligem Label anzuzeigen und nicht das
+  Label neben dem Plaintext http-Link (siehe Screenshot) Zum bearbeiten von
+  Links (bei Links und bei Quellen) fände ich ein \"Stift-Icon\" direkt am
+  Link passender und weniger Textlastig als zig \"Bearbeiten\" Links. Alle
+  anderen gezeigten Punkte passen so und können koordiniert gemerged werden.
+  Beim mergen sollten die einzelnen Threads auf mögliche Konflikte und
+  Regressionen achten." The screenshot he mentions did not arrive in this
+  thread.
+  - Triage: 007 C3 accepted, ship mode `auto-merge`, short appointment form
+    accepted. 008 C1 accepted, ship mode `auto-merge`, demo cover letter and
+    the no-longer-blocking demo fallback accepted. The proposals of this
+    thread (006 US6 and the preparation note, "Platzhalter" out of the main
+    navigation, demo CV not counted as done) are accepted. 005: saving per
+    section and row and the equal-address rule accepted, ship mode
+    `auto-merge`; C3 not accepted yet, two changes (behaviour other than
+    specified → spec edit in the 005 thread, then back to its gate): the fixed
+    links appear as links under their label instead of label beside the raw
+    address; a pencil icon at the link replaces the "Bearbeiten" text links
+    for links and sources.
+  - Reading of the first change, not confirmed by the owner: the label is
+    the link text, as the sources already show their title. The other reading
+    (label above, address as link below) was put to him as a question.
+    Coordinator recommendation added for the 005 gate, his to veto: show the
+    host in muted text behind the label so the target can be checked without
+    a click.
+  - Read as covered by "Alle anderen gezeigten Punkte passen so", his to
+    veto: the 009 thread starts once 007 is on `main`.
+  - Both readings and the host recommendation were put to the owner in chat
+    (label is the link text and the raw address goes; pencil for the four
+    fixed links and the sources, the section buttons stay; host in muted text
+    behind the label; the 006 and 008 proposals count as accepted; the 009
+    thread starts once 007 is on `main`). His answer, verbatim: "Ja das passt
+    so". They are confirmed; the 005 thread was told.
+  - Passed on verbatim to the three threads (2026-12-02). Merge order: 007
+    first, then 008 C1 on this thread's message, 005 after its changes and the
+    owner's word. Each thread rebases onto the then current `origin/main`,
+    runs `pnpm verify` on the rebased state and reports PR, commit and check
+    results here.
+- 007 shipped (2026-12-02, reported by its thread; `origin/main` and the live
+  URL checked from here): PR
+  [#15](https://github.com/markusrt/kandidu/pull/15) merged by rebase, `main`
+  at `b2c189a`, `main` run
+  [46908694917](https://github.com/markusrt/kandidu/actions/runs/46908694917)
+  green (verify, pages-check, deploy), https://markusrt.github.io/kandidu/
+  answered 200. Its local `pnpm verify` on the rebased state: exit 0, 404 unit
+  tests, e2e 156 passed and 12 skipped. Rebase conflict only in this file. Its
+  ship record sits on the local branch `007-lead-liste-breiten-shipped`
+  (`e8ac343`, not pushed).
+  - The 008 thread was told to rebase onto `b2c189a` and ship C1, with the
+    007 changes in the shared files named (`style.css` card rules now under
+    `.lead-list[data-layout="cards"]`, `.filter-bar .field`; `de.ts`
+    `leads.activityDate` and `leads.nextShort`).
+  - 009 thread started: T-01a23749-c8c0-7216-8739-2c52e38ef714 (orb,
+    `anthropic/claude-opus-5-5`, effort medium), branch
+    `009-lead-liste-volle-breite` from `b2c189a`; it takes the spec from this
+    thread's changes and asks here for a UX review before its gate. The owner
+    has given no word on shipping 009.
+- 008 C1 shipped (2026-12-02, reported by its thread; `origin/main` and the
+  live URL checked from here): PR
+  [#16](https://github.com/markusrt/kandidu/pull/16) merged by rebase, `main`
+  at `b38faea`, `main` run
+  [46912831249](https://github.com/markusrt/kandidu/actions/runs/46912831249)
+  green, live URL answered 200. Its local `pnpm verify` on the state rebased
+  onto `b2c189a`: exit 0, 408 unit tests, e2e 163 passed and 13 skipped.
+  Rebase conflict only in this file. It checked the 007 lead list after the
+  rebase at 1280, 800 and 360 px with `valid-long-titles` and found no
+  regression; it noted that the long company name wraps over four lines in
+  the table at 1280 px, which is 007's behaviour on `main` (009 widens that
+  list). It continues with C2 on `008-einstieg-einrichtung-c2` and asks here
+  for a UX review before its gate. The 005 thread was told that `main` is at
+  `b38faea`.
+- **Owner answer on 009 C3 and the 005 pencil (chat 2026-12-02, verbatim):**
+  "Ja empfehlung passt." It answers a message that showed the 009 preview
+  with three points and a recommendation each (accept 009 and ship per
+  `auto-merge`; full table with long names "ab 1000 px" in the spec; the
+  step bar changing its place between "Antwort" and "Leads", shown side by
+  side), recommended the backlog for the brief switch of the display while
+  loading, and recommended the 005 pencil "am Link und nur auf dem Handy
+  rechts".
+  - Triage: 009 C3 accepted, ship mode `auto-merge`, SC-002 "ab 1000 px",
+    the place change accepted. Backlog (no feature yet): the lead list shows
+    a narrower display for a moment while loading (`LeadList.tsx`, 007).
+    005: the pencil goes directly behind the host, on phones it stays at the
+    right edge.
+  - Left open by the owner, asked again: whether 005 may merge after this
+    change without a further look. This thread's question two messages
+    earlier asked for it; the message he answered did not repeat it. 005
+    does not ship before he says so.
+  - Passed on verbatim to the 009 and 005 threads. Order changed: 009 ships
+    first (accepted and nearly ready), 005 after it and after the owner's
+    word.
+- 009 shipped (2026-12-02, reported by its thread; `origin/main`, the live
+  URL and `stepper-top` in the delivered stylesheet checked from here): PR
+  [#17](https://github.com/markusrt/kandidu/pull/17) merged by rebase, `main`
+  at `83eb292`, `main` run
+  [46923767607](https://github.com/markusrt/kandidu/actions/runs/46923767607)
+  green. Its local `pnpm verify` on the state rebased onto `b38faea`: exit 0,
+  408 unit tests, e2e 168 passed and 18 skipped. Rebase conflict only in this
+  file. The should-fix of the UX review is done (width tests read
+  `data-layout` once it is unchanged for 800 ms; 10 of 10 runs passed);
+  SC-002 reads "ab 1000 px". Its ship record sits on the local branch
+  `009-ship-result` (`828fcc6`, not pushed).
+  - `pnpm ship` ended with exit 1 there ("Timed out waiting for the main
+    workflow run") although the run was running and went green; the thread
+    finished the wait, the live check and the PR comment by hand. Not
+    examined here; the 005 thread was warned.
+  - Backlog, reported by the 009 thread and not reproduced here: the 007
+    test "text spacing and a long unbroken company name" fails about once in
+    20 runs, on `main` too; at 320 px the list then stays `compact` (box 288
+    px, table 937 px) and never switches to cards. The thread reads it as a
+    rare real state in `LeadList.tsx`, not a flaky test; CI passes through
+    `retries: 1`. Together with the brief switch of the display while
+    loading this makes two open points in the 007 layout choice; no feature
+    covers them.
+  - The 005 thread was told that `main` is at `83eb292` and may rebase and
+    verify, but not push.
+  - 005 rebased (reported by its thread, one of its four screenshots seen,
+    not retested): branch `005-lead-pruefen-lesen` at `5313044` on
+    `83eb292`, not pushed. `pnpm verify` on the rebased state: exit 0, 414
+    unit tests, e2e 208 passed and 18 skipped. Conflict only in this file.
+    Checked by hand on its preview: lead list as table at 1280 px and as
+    cards at 360 px; release from the demo templates works once the profile
+    is filled; the released lead shows no pencil, no button and no field at
+    1280 and 360 px. It waits for the owner's word on the merge.
+- **Owner answer on the 005 merge (chat 2026-12-02, verbatim):** "Ja sieht
+  gut aus". It answers the question "Darf 005 jetzt per `auto-merge` nach
+  `main`?", asked with the summary of the rebase report above. Before it he
+  had seen the pencil at the link with images, including the exception that
+  the pencil stands at the right edge where the host moves below the label.
+  - Triage: 005 C3 accepted, ship mode `auto-merge`. Passed on verbatim to
+    the 005 thread, which ships now; `origin/main` was still at `83eb292`
+    when the word went out.
+  - Left open by the owner, not inferred: whether the two open points in the
+    007 layout choice (list can stay a table at 320 px; brief switch of the
+    display while loading) become a feature. One of the suggested replies
+    offered it; he did not take it up.
+- 005 shipped (reported by its thread; `origin/main` and the live URL
+  checked from here): PR [#18](https://github.com/markusrt/kandidu/pull/18)
+  merged by rebase, `main` at `1f07aa2`, `main` run
+  [48000355180](https://github.com/markusrt/kandidu/actions/runs/48000355180)
+  green, live URL answered 200. No new rebase was needed. The first
+  `pnpm ship` ended with exit 1 after an HTTP 401 from `gh` during
+  `gh pr checks --watch`; the thread checked the PR and ran ship again (exit
+  0). Its ship record sits on the local branch `005-lead-pruefen-lesen-shipped`
+  (`63019b7`, not pushed).
+- 006 thread started: T-01a25450-1387-766e-a2a7-90ed5f2196f8 (orb,
+  `anthropic/claude-opus-5-5`, effort medium), branch `006-lead-ablauf` from
+  `1f07aa2`, spec from `main`. Told: US6 and the preparation note are in
+  scope (accepted by the owner); reuse the 005 read view
+  (`LeadSections.tsx`, `ReviewEditProvider`); keep `Stepper` `top` from 009;
+  leave the layout rule of `LeadList.tsx` alone; ask for the ship mode at
+  its first gate; ask here before changing files that also touch home or
+  setup. The 008 thread was told that 006 runs in parallel and that `main` is
+  at `1f07aa2`.
+- Open with the owner since 2026-12-02: whether the two open points in the
+  007 layout choice become a small feature (he asked what they were and got
+  an explanation; no answer yet).
+- Ship result of this thread's review branch (2026-12-02): PR
+  [#14](https://github.com/markusrt/kandidu/pull/14) merged by rebase, `main`
+  at `44bf0c1`. PR checks: `verify` passed twice (push and pull request run).
+  `main` run
+  [46882735755](https://github.com/markusrt/kandidu/actions/runs/46882735755):
+  `verify`, `pages-check` and `deploy` succeeded; the live URL
+  https://markusrt.github.io/kandidu/ answered 200. The remote branch
+  `ux-review-2026-12` was deleted by the merge. The feature threads 005, 007
+  and 008 were told that `main` moved.
+- **Owner answers to the collected decisions (chat 2026-12-09, verbatim):**
+  "1. Ja auto-merge 2. Ja passt so 3. Ja annehmen und so lassen 4.
+  auto-merge 5. Ja". Asked, each with context and a recommendation:
+  1. 008 C2 accept and ship by `auto-merge`? (recommended: yes)
+  2. The demo CV still does not count as done? (recommended: yes)
+  3. 006 step bar says "als Nächstes" instead of "aktuell", ring stays on
+     "Prüfen" in review even on "Freigabe"? (recommended: accept, leave the
+     ring)
+  4. 006 ship mode? (recommended: `auto-merge`, after 008)
+  5. The two lead-list layout bugs become feature 010? (recommended: yes,
+     started after 006 is merged)
+  - Triage: 008 C2 accepted, `auto-merge`, ships first; demo CV rule
+    unchanged. 006: "als Nächstes" accepted with today's ring behavior, spec
+    wording to follow; ship mode `auto-merge`; C1 itself still awaits the
+    owner at its gate. 010: approved; specify and start its thread once 006
+    is on `main`. Answers passed on verbatim to the 008 and 006 threads.
+  - Step names on phones stay visible (owner decision 002 C3 T026); not
+    asked as a decision.
+- 006 C1 gate page `specs/006-lead-ablauf/review/C1.md` (`9d47beb`, local)
+  presented to the owner on 2026-12-09; the spec now says "als Nächstes"
+  throughout. At that time `origin/main` was still at `1f07aa2` (008 C2 not
+  yet merged) and the 006 preview answered.
+- 008 C2 shipped (reported by its thread; checked from here): PR
+  [#19](https://github.com/markusrt/kandidu/pull/19) merged by rebase,
+  `origin/main` at `e58a347`; `main` run
+  [48407782100](https://github.com/markusrt/kandidu/actions/runs/48407782100)
+  success (verify, pages-check, deploy) on `e58a347`; the live URL answered
+  200 and its bundle contains `so-funktionierts` and "Einrichtung starten".
+  The deploy failed twice on GitHub's side ("No artifacts named
+  github-pages", then "Multiple artifacts named github-pages" after a rerun);
+  the thread deleted the run's github-pages artifacts and reran the deploy,
+  so `pnpm ship` ended with exit 1 although the merge was fine. Its ship
+  record is on local branch `008-einstieg-einrichtung-c3` (`4da3e65`). The
+  006 thread was told to rebase onto `e58a347` and still to wait for the
+  owner's C1 answer before shipping.
+- 006 rebased onto `e58a347` (reported by its thread, `8c37df1`, local):
+  `pnpm verify` exit 0 (unit 451, e2e 232 passed, 18 skipped); conflict only
+  in `style.css`, both blocks kept, 008 first. It reverted its longer lead
+  delete text (nit N3) because in the 007 table at 1280×900 the confirmation
+  moved a few pixels out of view and "delete still asks" failed in 2 of 3
+  runs. Candidate for 010: the delete confirmation in the table view sits so
+  close to the viewport edge that a longer text hides it. Not checked here.
+- **Owner answer on 006 C1 (chat 2026-12-09, verbatim):** "Ja". It answers
+  "Nimmst du 006 C1 an?", asked with the gate page, the rebase report
+  (`8c37df1`) and the reverted delete text. Triage: 006 C1 accepted, ship
+  mode `auto-merge` (decided earlier the same day). Passed on verbatim to the
+  006 thread, which ships next and then continues with C2 (US4, US6).
+- 006 C1 shipped (reported by its thread; checked from here): PR
+  [#20](https://github.com/markusrt/kandidu/pull/20) merged by rebase,
+  `origin/main` at `be5a901`; `main` run
+  [48417209107](https://github.com/markusrt/kandidu/actions/runs/48417209107)
+  success (verify, pages-check, deploy) on `be5a901` after the known
+  github-pages artifact failure and a deploy rerun (`pnpm ship` exit 1);
+  the live URL answered 200 and its bundle contains "Status und Verlauf"
+  and "als Nächstes". Ship record on local branch `006-lead-ablauf-c2`
+  (`708d1ec`); C2 (US4, US6) next, touching only the link target in
+  `LeadList.tsx`.
+- 010 thread started 2026-12-09: T-01a25ce5-5586-73b0-bf1f-87ce6459e6f5
+  (orb, `anthropic/claude-opus-5-5`, effort medium), from `be5a901`. It
+  specifies 010 itself (not pre-specified here) with observations (a) table
+  stays at 320 px (009 thread, not reproduced), (b) layout switches after
+  load (measured here), (c) delete confirmation in the table view (006
+  thread, not checked); cause first, failing test without retries, display
+  rules unchanged; ship mode asked at its first gate; UX review and gate
+  pages through this thread. 006 was told about the shared `LeadList.tsx`.
+- 010 findings (reported by its thread, branch `010-lead-liste-layout`,
+  local, from `be5a901`; not checked here): (a) reproduced 6 of 200 runs at
+  320 px under load; cause: on the font's `loadingdone` the list resets its
+  state to `table` without rendering, a resize in the same frame measures
+  the visible `compact` table but books it on `table`, and it never checks
+  again. (b) only with slow fonts (300 ms delay): first paint fits the
+  fallback font, switch ~20 frames later, 6 of 18 width × data cases;
+  `document.fonts.ready` resolves too early. (c) confirmed, own cause: the
+  delete confirmation opens with "Abbrechen" half in view, Chrome scrolls
+  only the button, the box bottom stays out (27 px at 1280×720); becomes
+  US3. Owner question FR-005 (how long the list may stay hidden until
+  measured with the app font: 1 s recommended, 3 s, or no wait) presented
+  to the owner. Sent the thread two hints: try preloading the font, keep
+  the list's space while it waits. Backlog without owner decision: other
+  confirmations probably share the edge bug; 010 changes only the lead list.
+- 006 C2 UX review (branch `006-lead-ablauf-c2`, `aa5273b`, local; US4 open
+  at next step, US6 mark as sent in "Paket"), 2026-12-09: no blocker, 1
+  should-fix, 3 nits sent to the 006 thread. Checked on its portal in
+  Chromium de-DE at 1280 and 360 px: list opens review at "Prüfen" and
+  released at "Paket" with focus on the h1; portal target opens in a new
+  tab; send date defaults to today; unsaved changes ask first; no sideways
+  scroll. Should-fix: at 360 px "Versand" starts at 2130 px of 2625 px, add
+  a jump link from "Wohin die Bewerbung geht". Nits: the unsaved-changes
+  prompt is the browser's "Seite trotzdem verlassen?" (better: save, then
+  mark); "Vorbereitung" names both "Prüfen" and "Angaben zum Lead"; date
+  formats mixed. Not checked: e-mail and post live, "Sonstiges", closed
+  leads, other browsers, screen readers, devices, code.
+  Re-check of the fixes (`1027dd3`), Chromium: at 360 px "Zum Versand"
+  focuses the send date and "Als versendet markieren" is in view; with an
+  unsaved file name, marking as sent shows no dialog and lands on
+  "Vorbereitung". N2 and N3 done as reported (verified only from its
+  images). Gate page `specs/006-lead-ablauf/review/C2.md` (`3a81ef0`,
+  local) presented to the owner with questions: accept C2 (`auto-merge`),
+  and "Angaben zum Lead" as the read view's name (recommended: yes).
+- 010 UX review (branch `010-lead-liste-layout`, US1 `79c97c5`, US3
+  `7e29ff4` committed, US2 with 1 s local and uncommitted until the owner
+  answers FR-005), 2026-12-09: no blocker, no should-fix, 1 nit sent to the
+  010 thread. Checked on its portal in Chromium de-DE with three leads,
+  three reloads each at 320, 360, 480, 700, 760, 800, 1000 and 1280 px,
+  logging `data-layout` and visibility per frame: once visible the list
+  never switched; cards at 320 and 360 px; no sideways scroll; 4 of 24
+  loads waited hidden for 13–378 ms, then appeared once (at 700 px
+  `compact` while hidden, `table` when shown). Delete confirmation of the
+  last lead at 1280×720 and 900×620 (table) and 360×640 (cards): whole box
+  in view, focus on "Abbrechen". Nit: 12 px below the box at 900×620. Not
+  checked: real slow network, other browsers, screen readers, devices,
+  code.
+- **Owner answer (chat 2026-12-09, verbatim):** "Alles ok so wie du
+  vorschlägst". It answers three questions, each with a recommendation:
+  1. 006 C2 accept, ship by `auto-merge`? (recommended: yes)
+  2. 006 "Angaben zum Lead" as the read view's name? (recommended: yes)
+  3. 010 FR-005: how long may the lead list stay hidden? (recommended: 1 s)
+  - Triage: 006 C2 accepted, `auto-merge`, ships before 010; "Angaben zum
+    Lead" stays, the step keeps "Prüfen". 010 FR-005 = 1 s; it commits US2
+    and writes its gate page, ship mode asked there. Passed on verbatim to
+    the 006 and 010 threads.
+- 006 C2 shipped (reported by its thread; checked from here): PR
+  [#21](https://github.com/markusrt/kandidu/pull/21) merged by rebase,
+  `origin/main` at `4fa30ff`; `main` run
+  [48435014689](https://github.com/markusrt/kandidu/actions/runs/48435014689)
+  success (verify, pages-check, deploy), `pnpm ship` exit 0 this time; the
+  live URL answered 200 and its bundle contains "Wohin die Bewerbung geht",
+  "Zum Versand", "Als versendet markieren" and "Angaben zum Lead". Ship
+  record on local branch `006-lead-ablauf-c3` (`9dde33f`).
+- Shared files for 006 C3 (US5 notices, T028 compact lead header), agreed
+  here: 006 may change `state.tsx` (008 C3 does not touch it), `App.tsx`
+  (notice display only; 008 C3 changes the navigation there), `Home.tsx`
+  (only "Projekt angelegt" after navigation; nothing planned in 008 C3) and
+  the "Status: …" e2e checks incl. `e2e/flows.ts` (008 C3 changes
+  `fillProfile` there). The later merge rebases and checks these spots. 008
+  was told that a notice from its new "Speichern und weiter" must arise on
+  the target page. UX hints to 006: notices on the target page stay
+  announced; keep "Status und Verlauf" visible next to the badge and the
+  status as text; measure the h1 at 360 px again.
+- 010 C3 gate page `specs/010-lead-liste-layout/review/C3.md` (`b5a2af8`,
+  local) presented to the owner on 2026-12-10 with questions: accept C3
+  (recommended: yes) and ship mode (recommended: `auto-merge`). Reported by
+  its thread: `pnpm verify` exit 0 (unit 451, e2e 238 passed, 24 skipped);
+  the 007/009 file 10× without retries, 170/170; my nit done (16 px below
+  the confirmation); local review without blocker, two doc should-fix
+  fixed, three nits left in its STATUS. Preview answered; `origin/main` at
+  `4fa30ff` (after 006 C2), so its rebase precondition holds.
+- 006 C3 UX review (branch `006-lead-ablauf-c3`, `3634338`, local; US5
+  notices per page, compact lead header), 2026-12-10: no blocker, no
+  should-fix, 1 nit sent to the 006 thread. Checked on its portal in
+  Chromium de-DE: each success notice stays on the page where its action
+  ran and does not come back on return ("Gespeichert." gone after "Start";
+  "Projekt angelegt." on the links page; "Status geändert: Versendet." on
+  "Vorbereitung", gone on "Status und Verlauf" and after going back); all
+  in role=status. Header: back link keeps "Zurück zu den Leads von …",
+  badge reads "Status: …" with the status word visible, "Status und
+  Verlauf" in the same line; h1 at 360 px 294 px (360 px with a notice),
+  1280 px 139 px; no sideways scroll. Nit: the "Aktueller Stand" card on
+  "Status und Verlauf" now repeats the badge. Backlog (app-wide): empty
+  notice regions are display:none, so some screen readers may miss later
+  notices; not checked with a screen reader.
+  Gate page `specs/006-lead-ablauf/review/C3.md` (local, preview still
+  `3634338`) presented to the owner on 2026-12-10: accept C3 and close 006,
+  ship by `auto-merge`? The nit stays as a limit, accepted here: the
+  "Aktueller Stand" card also shows the next interview and is the focus
+  target after each status change, so removing it needs a new focus target.
+  `origin/main` still at `4fa30ff`. 010 C3 waits for the owner too; whichever
+  ships second rebases onto the other.
+- **Owner answer on 006 C3 and 010 C3 (chat 2026-12-10, verbatim):** "1. Ja
+  2. Ja 3. Vorerst immer auto-merge es sei denn ich sage was anderes". It
+  answers: 1. accept 006 C3 and close 006, ship by `auto-merge`? 2. accept
+  010 C3? 3. ship mode for 010? Triage: 006 C3 accepted, 006 done; 010 C3
+  accepted, `auto-merge`; point 3 is a standing rule, now in AGENTS.md
+  "Project working rules". Order: 010 ships first (`LeadList.tsx` layout
+  logic), then 006 C3 rebases onto it. Passed on verbatim to both threads.
+- 010 shipped (reported by its thread; checked from here): PR
+  [#22](https://github.com/markusrt/kandidu/pull/22) merged by rebase,
+  `origin/main` at `7aac78f`; `main` run
+  [48479522808](https://github.com/markusrt/kandidu/actions/runs/48479522808)
+  success (verify, pages-check, deploy) on the first try, `pnpm ship` exit 0;
+  the live URL answered 200 with `index-DU2FSecg.js` and both preloaded font
+  files. Ship record on local branch `010-lead-liste-layout-shipped`
+  (`75bada7`). 006 was told to rebase C3 onto `7aac78f` and ship.
+- Backlog from 006 and 010 (no owner decision yet): other confirmations in
+  the app with the same focus pattern (edge bug); the longer lead delete
+  text naming the preparation note (006 C1 N3, fits now); empty notice
+  regions are display:none (app-wide, screen readers); mixed date formats;
+  the "Aktueller Stand" card repeats the status badge; 010 review nits
+  N3–N5 in its STATUS.
+- 006 C3 shipped (reported by its thread; checked from here): PR
+  [#23](https://github.com/markusrt/kandidu/pull/23), `origin/main` at
+  `5f5fbfc`; `main` run
+  [48484030009](https://github.com/markusrt/kandidu/actions/runs/48484030009)
+  success (verify, pages-check, deploy); the live URL answered 200 and
+  `index-CqdTqjQ0.js` contains "Zurück zu den Leads von". 006 is complete.
+- Finished threads archived 2026-12-10 at the owner's request ("Kümmerst
+  du dich um die archivierung der Threads die fertig sind?"): 005, 006,
+  007, 009, 010. Before that, their ship records, which lived only on local
+  branches in their orbs (`005-lead-pruefen-lesen-shipped`,
+  `007-lead-liste-breiten-shipped`, `009-ship-result`,
+  `010-lead-liste-layout-shipped`), were copied from their `docs/STATUS.md`
+  and, with the 006 C3 ship result, committed here on local branch
+  `ship-records-2026-12` (`7668a7b`, from `5f5fbfc`, not pushed). 006 had
+  no unpushed work (HEAD on `main`, STATUS equal to `origin/main`). The
+  002, 003 and 004 threads were already archived; 008 stays open (C3).
+- **Owner answer on the docs PR (chat 2026-12-10, verbatim):** "Ja". It
+  answers "Soll ich beide jetzt als Doku-PR per `auto-merge` auf `main`
+  bringen? Dann hängt nichts mehr an diesem Orb." (both = this section from
+  `ux-review-2026-12-b` and the ship records from `ship-records-2026-12`).
+  Shipped as branch `ux-review-2026-12-c` from `main` `5f5fbfc`: ship
+  records, this section in place of the older copy on `main` (which no one
+  else had changed), and the auto-merge rule in AGENTS.md. The 009 spec on
+  the old branch was dropped; `main` already has it.
+- Next action (state after the merge): this section, the ship records and
+  the auto-merge rule are on `main`; nothing of this thread lives only in
+  its orb. Later entries go on a new local branch from the updated `main`.
+  Ask the owner which backlog items become features. UX-review the 008
+  C3 preview before its gate; present its gate page to the owner and pass
+  his answer on verbatim.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
