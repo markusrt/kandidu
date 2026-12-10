@@ -387,11 +387,18 @@
   `auto-merge`; "Angaben zum Lead" stays, the step stays "Prüfen". `main`
   still at `be5a901` (010 not merged, 006 ships first), so no rebase; only
   docs changed since the green verify on `1027dd3`.
-- Next action (state after the merge): 006 C2 (US4, US6) is live on `main`
-  and GitHub Pages. C3 (US5 and polish, T027–T033) continues on a new branch
-  `006-lead-ablauf-c3` from the updated `main`; the C2 ship result goes into
-  STATUS as its first commit. Announce the `state.tsx` edit for US5 to the
-  coordinator before making it.
+- C2 shipped 2026-12-09 with `pnpm ship --mode auto-merge`, exit 0: PR
+  https://github.com/markusrt/kandidu/pull/21, PR checks green (runs
+  48434140263, 48434150106), rebase-merged at 23:55 UTC, `main` head
+  `4fa30ff`. Main run 48435014689 green (verify, pages-check, deploy; no
+  Pages artifact retry needed). Live https://markusrt.github.io/kandidu/
+  returns 200 and serves `index-Bwt5yeDh.js`, which contains "Wohin die
+  Bewerbung geht", "Zum Versand", "Als versendet markieren" and "Angaben
+  zum Lead".
+- Branch: **`006-lead-ablauf-c3`** (local, from `origin/main` `4fa30ff`).
+- Next action: C3, US5 and polish (T027–T033). Announce the `state.tsx` edit
+  for US5 to the coordinator before making it; 010 may merge first, then
+  rebase onto it.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 
