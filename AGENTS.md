@@ -178,6 +178,11 @@ agent and session; add new owner rules here, never only to agent memory.
   "Slice workflow"). Why: in C1 the whole slice was uncommitted when the machine
   crashed, and in C2 parallel work on US2, US3, and US5 mixed stories in shared
   files and let a delegated e2e run build a half-edited tree.
+- Ship mode is `auto-merge` for every feature until the owner says otherwise
+  (owner, chat 2026-12-10, verbatim: "Vorerst immer auto-merge es sei denn
+  ich sage was anderes"). Record it in STATUS at the first approved gate
+  instead of asking. Why: the owner chose `auto-merge` for every feature so
+  far and asked not to be asked again.
 
 ## Slice workflow
 
