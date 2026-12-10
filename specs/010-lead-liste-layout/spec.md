@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Implemented, C3 pending (2026-12-10)
+**Status**: Accepted (C3, 2026-12-10)
 
 **Spec Language**: de-DE
 

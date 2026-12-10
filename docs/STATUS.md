@@ -10,8 +10,7 @@
 - Branch: **`010-lead-liste-layout`** (local, from `origin/main` `be5a901`).
 - **Delivery Mode: Light** (one C3 gate). Reason: three defects in the proven
   lead list; no new workflow or data; all risks reproducible in Playwright.
-- Ship mode for 010: not given yet; ask at the C3 gate (earlier features
-  `auto-merge`, which applies here only after the owner's answer).
+- Ship mode for 010: **`auto-merge`** (owner, C3 decision below).
 - Parallel: 006 C2 changes only the lead link target in `LeadList.tsx`; 008
   C3 navigation and setup. The second to merge rebases.
 - Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked), pnpm
@@ -146,8 +145,22 @@
   target in `LeadList.tsx`) and rerun `pnpm verify`. Limits: Chromium only,
   slow connection only simulated, no real device or screen reader; other
   confirmations of the app unchanged (coordinator backlog).
-- Next action: wait for the owner's C3 decision and ship mode (relayed
-  verbatim by the coordinator).
+- **C3 decision (owner, chat 2026-12-10, relayed verbatim by the
+  coordinator):** "1. Ja 2. Ja 3. Vorerst immer auto-merge es sei denn ich
+  sage was anderes". Questions: (1) 006 C3 (not 010); (2) "010 annehmen?";
+  (3) "Ship-Modus für 010: auto-merge oder expert-review?". For 010: C3
+  accepted, ship mode **`auto-merge`**; point 3 is also the owner's default
+  for all features until he says otherwise. No feedback file. GATE T013
+  ticked. 010 ships before 006 C3.
+- Rebased 2026-12-10 onto `origin/main` `4fa30ff` (006 C2 merged) without
+  conflict; 006 changed the lead link target to `landingStep(lead)`, 010's
+  hunks in `LeadList.tsx` are separate. `KANDIDU_E2E_PORT=4196 pnpm
+  verify` on the rebased branch: exit 0; lint 20 warnings, 2 infos,
+  typecheck, architecture, unit 451 passed, build, e2e 248 passed / 24
+  skipped (the 10 more than before are 006 C2's).
+- Next action (state after the merge): 010 is live on `main` and GitHub
+  Pages; the feature is complete. The ship result goes into STATUS as the
+  first commit of the next branch.
 
 ## 006-lead-ablauf (parallel feature, started 2026-12-08)
 
