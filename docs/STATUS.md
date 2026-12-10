@@ -2005,10 +2005,15 @@
   records, this section in place of the older copy on `main` (which no one
   else had changed), and the auto-merge rule in AGENTS.md. The 009 spec on
   the old branch was dropped; `main` already has it.
-- Next action (state after the merge): this section, the ship records and
-  the auto-merge rule are on `main`; nothing of this thread lives only in
-  its orb. Later entries go on a new local branch from the updated `main`.
-  Ask the owner which backlog items become features. UX-review the 008
+- Docs PR shipped 2026-12-10: `pnpm ship --mode auto-merge` exit 0. PR
+  [#24](https://github.com/markusrt/kandidu/pull/24), both `verify` checks
+  green, rebase-merged, `main` at `eac21bf`. `main` run
+  [48490108204](https://github.com/markusrt/kandidu/actions/runs/48490108204):
+  verify, pages-check and deploy success; live URL answered 200. This
+  record is the first commit of local branch `ux-review-2026-12-d` (from
+  `eac21bf`); it reaches `main` with the next PR of this thread.
+- Next action: ask the owner which backlog items become features. UX-review
+  the 008
   C3 preview before its gate; present its gate page to the owner and pass
   his answer on verbatim.
 
