@@ -109,8 +109,8 @@ to the new step page; US3 last, as the spec says it builds on US1 and US2.
 
 ## Phase 8: Polish & Acceptance (C3)
 
-- [ ] T030 Accessibility pass on all lead pages: keyboard, focus, axe (SC-006)
-- [ ] T031 Run quickstart.md validation; record limits and restart steps in docs/STATUS.md
+- [x] T030 Accessibility pass on all lead pages: keyboard, focus, axe (SC-006)
+- [x] T031 Run quickstart.md validation; record limits and restart steps in docs/STATUS.md
 - [ ] T032 UX review request as T016
 - [ ] T033 [GATE] C3 checkpoint: same procedure as T017; request explicit acceptance. **STOP**; never mark accepted without a recorded human decision.
 
