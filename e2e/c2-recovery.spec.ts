@@ -153,6 +153,8 @@ test("006 recovery: a failed note save keeps the text and can be retried", async
   await setFailure(page, undefined);
   await failure.getByRole("button", { name: "Erneut versuchen" }).click();
   await expect(failure).toHaveCount(0);
+  // The banner closes when the retry starts; reload only after the write.
+  await expect(page.getByRole("status")).toContainText("Notiz gespeichert.");
   await page.reload();
   await expect(notes).toContainText("Fragen zur Ausbildung");
 });
