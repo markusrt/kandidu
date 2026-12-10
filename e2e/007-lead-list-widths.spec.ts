@@ -533,8 +533,9 @@ test.describe("009 lead list full width", () => {
   });
 });
 
-// 010: when the list measures. Each test here failed on be5a901 without
-// retries (docs/STATUS.md).
+// 010: when the list measures. The US1, US3 and late-font tests failed on
+// be5a901 without retries (docs/STATUS.md); the stalled-font and
+// already-loaded tests guard the new font wait (FR-005, FR-006).
 test.describe("010 lead list measuring", () => {
   test.skip(
     ({ isMobile }) => isMobile,

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Implemented, C3 pending (2026-12-10)
 
 **Spec Language**: de-DE
 
@@ -208,7 +208,9 @@ Darstellungen.
 ## Assumptions
 
 - „Schrift der App“ meint die mitgelieferte Schrift in normal und fett. Die
-  Liste nutzt keine andere.
+  Liste nutzt keine andere. Die App fordert beide Schnitte gleich beim Laden
+  der Seite an, nicht erst beim ersten Text; so muss die Liste selten warten
+  (UX-Hinweis des Koordinators, gemessen in der Planung).
 - Die Ersatzschrift während der Wartezeit ist die der übrigen Seite; dass der
   Rest der Seite beim Eintreffen der Schrift neu umbricht, bleibt wie heute.
 - Die Zahlen in Overview und SC stammen aus Messungen in Chromium (lokaler
@@ -226,6 +228,8 @@ Darstellungen.
 - Der Text der Lösch-Bestätigung (006 hält ihn gleich; ein längerer Text ist
   nach diesem Feature möglich, aber nicht Teil davon).
 - Andere Bestätigungen der App (siehe Assumptions).
-- Das Laden der Schrift selbst (früheres Laden, andere Anzeige-Strategie für
-  die ganze Seite).
+- Eine andere Anzeige-Strategie der Schrift für die ganze Seite (etwa die
+  Seite erst mit der Schrift zeigen). Dass die App ihre Schrift früher
+  anfordert, damit die Liste selten warten muss, gehört dazu (siehe
+  Assumptions).
 - Die eine Wiederholung in CI für alle Tests (`retries`).

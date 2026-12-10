@@ -58,7 +58,7 @@ retries before the fix, and passes repeatedly after it (owner brief).
 
 ## Phase 4: Polish & Acceptance (C3)
 
-- [ ] T012 Run `pnpm verify`; run e2e/007-lead-list-widths.spec.ts 10 times on Chromium without retries (SC-007); capture "Leads" after a reload with late fonts and the open confirmation at 1280×720 and 360 px; send a preview URL to the coordinator thread for a UX review and fold in its blocker and should-fix findings
+- [x] T012 Run `pnpm verify`; run e2e/007-lead-list-widths.spec.ts 10 times on Chromium without retries (SC-007); capture "Leads" after a reload with late fonts and the open confirmation at 1280×720 and 360 px; send a preview URL to the coordinator thread for a UX review and fold in its blocker and should-fix findings
 - [ ] T013 [GATE] C3 checkpoint: same procedure as the C1 GATE of the template (run `pnpm verify`; local review with speckit-reviewer instructions; start the preview and confirm the URL responds; update docs/STATUS.md and the spec in the same commit; write specs/010-lead-liste-layout/review/C3.md from docs/templates/gate-review.md, ≤3 steps; commit); ask the ship mode; request explicit acceptance. **STOP**; never mark accepted without a recorded human decision.
 
 ---
