@@ -396,9 +396,32 @@
   Bewerbung geht", "Zum Versand", "Als versendet markieren" and "Angaben
   zum Lead".
 - Branch: **`006-lead-ablauf-c3`** (local, from `origin/main` `4fa30ff`).
-- Next action: C3, US5 and polish (T027–T033). Announce the `state.tsx` edit
-  for US5 to the coordinator before making it; 010 may merge first, then
-  rebase onto it.
+- C3 approval to edit (coordinator, 2026-12-10): `state.tsx`, `App.tsx`
+  (notice display only, navigation is 008's) and `Home.tsx` (only the
+  "Projekt angelegt" spot). 008 C3 also changes `App.tsx` navigation and
+  `fillProfile` in `e2e/flows.ts`; whoever merges second rebases there.
+- US5 implemented 2026-12-10 (T027–T029):
+  - FR-012: `Notice` records the page (hash) it belongs to; `commit`
+    takes the hash when the action starts. `App.tsx` shows a success only
+    on that page and clears it on a route change, so it does not return
+    either. Errors and the write-failure banner are unchanged. Changes that
+    move the page ("Als versendet markieren", "Projekt anlegen") announce
+    after `navigate()`, so the text is inserted into the live region on the
+    new page. Reset and backup import already did so.
+  - FR-013: lead head = one line "← Projekt · Firma" (the project is the
+    link back, its accessible name stays "Zurück zu den Leads von „…“"),
+    then the status badge (`status-chip`, word visible, "Status:" read
+    before it) and "Status und Verlauf" in the same row. Because the
+    badge reads "Status: …", the existing e2e text checks stay unchanged
+    (T029 needed no rewrite; no change in `e2e/flows.ts`).
+  - SC-004: h1 top at 360 px = 294 px (C1: 439); with a success notice on
+    the same page 360 px (C1: 490), as after an action or after "Als
+    versendet markieren" on Vorbereitung. At 1280 px 139 px.
+  - e2e: notices per page incl. "Projekt angelegt" and "Versendet" on the
+    new page; head height, badge text and row, back link.
+  - `KANDIDU_E2E_PORT=4196 pnpm verify`: exit 0; unit 451 passed; e2e 246
+    passed, 18 skipped.
+- Next action: polish T030–T031, UX review (T032), GATE T033. 010 may merge first, then rebase onto it.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 

@@ -29,7 +29,7 @@ function routeKey(route: Route): string {
 function Shell() {
   const m = useMessages();
   const route = useRoute();
-  const { state, stale, notice, failure, clearFailure } = useApp();
+  const { state, stale, notice, failure, clearFailure, clearNotice } = useApp();
   const main = useRef<HTMLElement>(null);
   const firstRoute = useRef(true);
   const key = routeKey(route);
@@ -37,6 +37,14 @@ function Shell() {
   // A write failure belongs to the view it happened in; its form is gone.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs per route
   useEffect(() => clearFailure(), [key]);
+
+  // 006 FR-012: a success of the page left behind is gone, also on return.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs per route
+  useEffect(() => {
+    if (notice?.kind === "status" && notice.page !== window.location.hash) {
+      clearNotice();
+    }
+  }, [key]);
 
   // Move focus to the new page heading on navigation (not on first load).
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs per route
@@ -90,9 +98,12 @@ function Shell() {
         {stale && <StaleBanner />}
         {failure && <FailureAlert key={failure.id} failure={failure} />}
         <div className="live" role="status" aria-live="polite">
-          {notice?.kind === "status" && (
-            <span key={notice.id}>{notice.text}</span>
-          )}
+          {/* 006 FR-012: a success stays on its page; one raised by the
+              change itself was shown after it, on the new page. */}
+          {notice?.kind === "status" &&
+            notice.page === window.location.hash && (
+              <span key={notice.id}>{notice.text}</span>
+            )}
         </div>
         <div className="live-alert" role="alert">
           {notice?.kind === "error" && (

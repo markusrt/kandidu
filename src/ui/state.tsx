@@ -32,6 +32,8 @@ export interface Notice {
   readonly kind: "status" | "error";
   readonly text: string;
   readonly id: number;
+  /** 006 FR-012: the page (hash) it belongs to; status notices show only there. */
+  readonly page: string;
 }
 
 /**
@@ -140,10 +142,13 @@ export function AppProvider({
   const locked = useRef(false);
   const counter = useRef(0);
 
-  const show = useCallback((kind: Notice["kind"], text: string) => {
-    counter.current += 1;
-    setNotice({ kind, text, id: counter.current });
-  }, []);
+  const show = useCallback(
+    (kind: Notice["kind"], text: string, page = window.location.hash) => {
+      counter.current += 1;
+      setNotice({ kind, text, id: counter.current, page });
+    },
+    [],
+  );
 
   const announce = useCallback((text: string) => show("status", text), [show]);
   const fail = useCallback(
@@ -217,6 +222,8 @@ export function AppProvider({
     (write, update, success, options = {}) => {
       // Commits start synchronously from the handler of the person's action.
       const trigger = options.background ? null : document.activeElement;
+      // The success belongs to the page the action started on (006 FR-012).
+      const page = window.location.hash;
       pending.current += 1;
       setBusy(true);
       const run = async (): Promise<boolean> => {
@@ -275,7 +282,7 @@ export function AppProvider({
           setState({ kind: "ready", snapshot: update(after.snapshot) });
         }
         if (!options.background) setFailure(undefined);
-        if (success) show("status", success);
+        if (success) show("status", success, page);
         return true;
       };
       const result = queue.current.then(run, run);

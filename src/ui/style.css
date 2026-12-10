@@ -1303,6 +1303,16 @@ button.icon-button {
 .status-line a {
   font-weight: var(--weight-regular);
 }
+/* 006 FR-013: compact lead head; long project and company names wrap. */
+.lead-head {
+  overflow-wrap: anywhere;
+}
+.lead-head a {
+  font-weight: var(--weight-bold);
+}
+.status-line .status-chip {
+  white-space: normal;
+}
 /* Keeps its underline: a link in text must not rely on color (axe). */
 .status-line a[aria-current="page"] {
   font-weight: var(--weight-bold);
