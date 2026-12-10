@@ -444,8 +444,24 @@
   quickstart extended for US4–US6; its unit (99) and 006 e2e (28) runs pass.
 - `KANDIDU_E2E_PORT=4196 pnpm verify` after the review fixes and polish:
   exit 0; unit 451 passed; e2e 248 passed, 18 skipped.
-- Next action: UX review with the coordinator (T032), then GATE T033. 010
-  may merge first, then rebase onto it.
+- Coordinator UX review C3 (2026-12-10, on 3634338, Chromium de-DE): no
+  blocker, no should-fix. Confirmed notices per page (profile, project,
+  import, release, sent; none returns on going back; all in role=status),
+  the head (back link name, badge read "Status: …", link in the same row)
+  and h1 294 px / 360 px with a notice / 139 px at 1280, no sideways
+  scroll. Nit N1: "Aktueller Stand" on Status und Verlauf repeats the
+  badge → kept as a limit: the card also shows the next invitation and
+  takes the focus after every status change (asserted in `c2-a11y`), so
+  removing it is a larger change. The coordinator takes the hidden live
+  regions to the backlog.
+- Gate page: `specs/006-lead-ablauf/review/C3.md`. Owner question: accept
+  C3 and close 006, ship `auto-merge`.
+- Worktree: branch `006-lead-ablauf-c3`, local only, not pushed; clean
+  after the gate commit. Preview serves 3634338's build.
+- Next action: owner decides C3 on `review/C3.md` (relayed verbatim by the
+  coordinator). On approval: record it, tick T033, rebase if `main` moved
+  (010: `LeadList.tsx`; 008 C3: `App.tsx` navigation, `e2e/flows.ts`),
+  `pnpm verify`, `pnpm ship --mode auto-merge`; 006 is then complete.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 
