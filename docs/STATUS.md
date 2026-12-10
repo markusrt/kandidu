@@ -458,10 +458,18 @@
   C3 and close 006, ship `auto-merge`.
 - Worktree: branch `006-lead-ablauf-c3`, local only, not pushed; clean
   after the gate commit. Preview serves 3634338's build.
-- Next action: owner decides C3 on `review/C3.md` (relayed verbatim by the
-  coordinator). On approval: record it, tick T033, rebase if `main` moved
-  (010: `LeadList.tsx`; 008 C3: `App.tsx` navigation, `e2e/flows.ts`),
-  `pnpm verify`, `pnpm ship --mode auto-merge`; 006 is then complete.
+- **C3 decision (owner, chat 2026-12-10, relayed verbatim by the
+  coordinator):** "1. Ja 2. Ja 3. Vorerst immer auto-merge es sei denn ich
+  sage was anderes". Point 1 answers "006 C3 annehmen und 006 damit
+  abschließen, Ship per auto-merge?"; points 2 and 3 concern 010, point 3
+  is the owner's standing rule: `auto-merge` until he says otherwise. No
+  feedback file. GATE T033 ticked; 006 is accepted and complete; the
+  "Aktueller Stand" card stays as a limit.
+- Next action: 010 ships first (coordinator tells when merged). Then rebase
+  onto the new `main` (watch `LeadList.tsx`: 010 changes the measuring, 006
+  the link target; also 008 C3 in `App.tsx` navigation and `e2e/flows.ts`),
+  `pnpm verify`, `pnpm ship --mode auto-merge`, verify run, deploy and
+  live URL, and record the ship result on `main` with the next branch.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 
