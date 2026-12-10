@@ -421,7 +421,31 @@
     new page; head height, badge text and row, back link.
   - `KANDIDU_E2E_PORT=4196 pnpm verify`: exit 0; unit 451 passed; e2e 246
     passed, 18 skipped.
-- Next action: polish T030–T031, UX review (T032), GATE T033. 010 may merge first, then rebase onto it.
+- Local review C3 (Amp subagent, read-only, on 0771ff1): no blocker.
+  - S1, fixed: a success arriving after the person left its page came back
+    on return. `commit` now shows a success only if its page is still
+    open.
+  - S2, fixed: notices compared the raw hash while App clears per route
+    key (`…/l` vs `…/l/pruefen`, `""` vs `#/`), and render read
+    `location.hash` one frame ahead of the route. The page is now the route
+    key (`currentPage()` in `state.tsx`), compared with App's `key`.
+  - Follow-up tried and reverted: empty live regions are `display: none`
+    (since C1), which some screen readers miss when text arrives with the
+    display. Keeping them rendered (zero padding and margin) failed 10+ e2e
+    tests across 002–008 within the first half of the run (likely the empty
+    `status`/`alert` regions now matching role locators; run stopped, cause
+    not traced). Reverted; left as a limit for a later app-wide change.
+  - Open: no e2e for "navigate while a save runs" (needs a slowed store);
+    voice-control nit: the back link's name starts with "Zurück zu den
+    Leads von", not the visible project title (label-in-name holds).
+- Polish: T030 axe on all six lead pages in review, released, sent and
+  closed, both projects: no serious or critical finding (new e2e; keyboard
+  and focus are covered by the note, mark-sent and jump tests). T031
+  quickstart extended for US4–US6; its unit (99) and 006 e2e (28) runs pass.
+- `KANDIDU_E2E_PORT=4196 pnpm verify` after the review fixes and polish:
+  exit 0; unit 451 passed; e2e 248 passed, 18 skipped.
+- Next action: UX review with the coordinator (T032), then GATE T033. 010
+  may merge first, then rebase onto it.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
   subagent; `pnpm models:check` not applicable (Amp session).
 

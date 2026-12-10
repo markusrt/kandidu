@@ -656,6 +656,33 @@ test("006 FR-014: at 360 px no lead page scrolls sideways, released and sent", a
   await fits("sent");
 });
 
+test("006 SC-006: axe finds nothing on any lead page, in review, released, sent and closed", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  const everyPage = async (state: string) => {
+    for (const step of PAGES) {
+      await openLeadPage(page, step);
+      await expect(heading(page)).toBeVisible();
+      await expectNoSeriousViolations(page, `${state} ${step}`);
+    }
+  };
+  await fillProfile(page, PROFILE);
+  await uploadCvPdf(page, await pdfFile("Lebenslauf.pdf", 1));
+  await createProjectWithLeads(page, "valid-plain");
+  await openLead(page, "Beispiel GmbH");
+  await everyPage("review");
+  await releaseLead(page, await pdfFile("Anschreiben.pdf", 1));
+  await everyPage("released");
+  await markSent(page);
+  await everyPage("sent");
+  await openLeadPage(page, "verlauf");
+  await page.getByLabel("Datum des Statuswechsels").fill("2026-12-05");
+  await page.getByRole("button", { name: "Absage", exact: true }).click();
+  await expect(page.getByText("Status: Absage")).toBeVisible();
+  await everyPage("closed");
+});
+
 test("006 US5: the lead head is compact at 360 px: badge, link, heading by 320 px", async ({
   page,
 }) => {

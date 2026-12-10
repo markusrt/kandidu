@@ -20,3 +20,13 @@ Manual check (test data only, fixture `valid-review-lead`):
 3. Enter an onsite invitation without place; "Vorbereitung" shows the date
    and the company address labeled as such; write a note, reload, it stays;
    export and import a backup, it stays. (US2)
+4. Back to the lead list and open the lead in each state: review → Prüfen,
+   released → Paket, sent or invited → Vorbereitung, closed → Status und
+   Verlauf. Outside review Prüfen is titled "Angaben zum Lead". (US4)
+5. Released lead, Paket: "Wohin die Bewerbung geht" names the channel and
+   target; at 360 px "Zum Versand" focuses the date; "Als versendet
+   markieren" lands on Vorbereitung with "Status geändert: Versendet.";
+   Paket then shows the sent date and keeps the download. (US6)
+6. Release a lead, then open another step: the release notice is gone and
+   does not return on Freigabe. At 360 px the step heading starts by 320 px;
+   the status is a badge beside "Status und Verlauf". (US5)

@@ -11,7 +11,12 @@ import {
 import type { AppSnapshot, KandiduStore } from "../storage/port";
 import { errorCode, errorMessage, useMessages } from "./i18n";
 import type { ErrorCode } from "./i18n/messages";
-import { navigate } from "./router";
+import { navigate, parseRoute } from "./router";
+
+/** The page now open, as App keys it (006 FR-012). */
+export function currentPage(): string {
+  return JSON.stringify(parseRoute(window.location.hash));
+}
 
 // App state: the validated snapshot from the store. Every change is written
 // first and applied to the snapshot only after the write succeeded (FR-040).
@@ -32,7 +37,7 @@ export interface Notice {
   readonly kind: "status" | "error";
   readonly text: string;
   readonly id: number;
-  /** 006 FR-012: the page (hash) it belongs to; status notices show only there. */
+  /** 006 FR-012: the page (route key) it belongs to; status notices show only there. */
   readonly page: string;
 }
 
@@ -143,7 +148,7 @@ export function AppProvider({
   const counter = useRef(0);
 
   const show = useCallback(
-    (kind: Notice["kind"], text: string, page = window.location.hash) => {
+    (kind: Notice["kind"], text: string, page = currentPage()) => {
       counter.current += 1;
       setNotice({ kind, text, id: counter.current, page });
     },
@@ -223,7 +228,7 @@ export function AppProvider({
       // Commits start synchronously from the handler of the person's action.
       const trigger = options.background ? null : document.activeElement;
       // The success belongs to the page the action started on (006 FR-012).
-      const page = window.location.hash;
+      const page = currentPage();
       pending.current += 1;
       setBusy(true);
       const run = async (): Promise<boolean> => {
@@ -282,7 +287,9 @@ export function AppProvider({
           setState({ kind: "ready", snapshot: update(after.snapshot) });
         }
         if (!options.background) setFailure(undefined);
-        if (success) show("status", success, page);
+        // Left while saving: no success for a page no longer open, and none
+        // waiting there for a return (local review C3 S1).
+        if (success && page === currentPage()) show("status", success, page);
         return true;
       };
       const result = queue.current.then(run, run);
