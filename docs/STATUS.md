@@ -112,8 +112,42 @@
   360×640; US3 test and "delete still asks" 10/10. Not checked by the
   reviewer: a real slow connection, Firefox, Safari, screen readers, real
   devices.
-- Next action: T012 (verify, 007 file ×10, captures), then T013 C3 GATE
-  with the ship-mode question.
+- T012 (2026-12-10): `e2e/007-lead-list-widths.spec.ts` ×10 on Chromium
+  without retries: 170/170 passed (SC-007). Captures for the gate page in
+  `specs/010-lead-liste-layout/review/img/` (confirmation before/after at
+  1280 px, waiting state with a stalled font).
+- Local review (Amp subagent with `.claude/agents/speckit-reviewer.md`,
+  fresh context, read-only): 0 blocker, 2 should-fix, 3 nits. Fixed: S1 the
+  010 block comment claimed every test failed on `be5a901`; the FR-005 and
+  FR-006 tests are guards, now said so. S2 spec Out of Scope excluded
+  "früheres Laden" of the font, which the preload does; Out of Scope now
+  excludes only a page-wide display strategy, Assumptions name the preload.
+  Open nits: N3 in `pnpm dev` the preload path (`/node_modules/...`) may not
+  match the CSS's resolved `.pnpm` path (possible double fetch and console
+  warning in dev only; the build rewrites both to the same hashed file);
+  N4 the confirmation scrolls in a ref before the layout effect, so a layout
+  switch in the same commit could move it again (no trigger found); N5 the
+  late-font test assumes 300 ms + startup < the 1 s cap (40/40 runs, load
+  sensitive in theory).
+- `KANDIDU_E2E_PORT=4196 pnpm verify` after the review fixes (US1–US3,
+  UX nit, 2026-12-10): exit 0; lint 20 warnings, 2 infos (= `main`),
+  typecheck, architecture, unit 451 passed, build, e2e 238 passed / 24
+  skipped.
+- Model routing: no `[ROUTINE]` tasks, nothing delegated for implementation;
+  the review ran as an Amp subagent; `pnpm models:check` not applicable.
+- **C3 GATE T013 pending** (2026-12-10). Gate page
+  `specs/010-lead-liste-layout/review/C3.md`. Spec IDs delivered: US1–US3,
+  FR-001–FR-008, SC-001–SC-007. Preview: orb service `kandidu-010-preview`,
+  portal above (Amp sign-in, only while this orb runs). Worktree: branch
+  `010-lead-liste-layout`, local only, not pushed; clean after the gate
+  commit. Owner questions: (1) accept C3; (2) ship mode for 010
+  (recommended `auto-merge`). Order (coordinator 2026-12-09): 006 C2 merges
+  first; before shipping rebase onto that `main` (006 changes the lead link
+  target in `LeadList.tsx`) and rerun `pnpm verify`. Limits: Chromium only,
+  slow connection only simulated, no real device or screen reader; other
+  confirmations of the app unchanged (coordinator backlog).
+- Next action: wait for the owner's C3 decision and ship mode (relayed
+  verbatim by the coordinator).
 
 ## 006-lead-ablauf (parallel feature, started 2026-12-08)
 
