@@ -158,9 +158,19 @@
   verify` on the rebased branch: exit 0; lint 20 warnings, 2 infos,
   typecheck, architecture, unit 451 passed, build, e2e 248 passed / 24
   skipped (the 10 more than before are 006 C2's).
-- Next action (state after the merge): 010 is live on `main` and GitHub
-  Pages; the feature is complete. The ship result goes into STATUS as the
-  first commit of the next branch.
+- **Shipped 2026-12-10** with `pnpm ship --mode auto-merge` (exit 0): PR
+  https://github.com/markusrt/kandidu/pull/22, PR checks green (runs
+  48478607335, 48478616138), rebase-merged, `main` head `7aac78f`. Main
+  run 48479522808: `verify`, `pages-check` and `deploy` success, no Pages
+  artifact retry needed. Live https://markusrt.github.io/kandidu/ returns
+  200, preloads both font files (200 under `/kandidu/assets/`) and serves
+  `index-DU2FSecg.js` with the 010 code. This record is the first commit of
+  branch `010-lead-liste-layout-shipped` (local, from `7aac78f`); it
+  reaches `main` with the next PR.
+- Next action: none for 010; the feature is complete. 006 C3 rebases onto
+  `7aac78f`. Open follow-ups for the coordinator's backlog: the other
+  confirmations of the app (same focus pattern), the 006 N3 prompt text,
+  review nits N3–N5 above.
 
 ## 006-lead-ablauf (parallel feature, started 2026-12-08)
 
@@ -475,9 +485,20 @@
   before the retried write finished. Fix: wait for the "Notiz gespeichert."
   status before reloading; the test passed 10/10 locally with
   `--repeat-each=5` on both projects.
-- Next action (state after the merge): 006 is complete and live on `main`
-  and GitHub Pages; the C3 ship result goes into STATUS with the next
-  feature's first commit. Backlog (coordinator): longer lead delete prompt
+- **C3 ship result (2026-12-10, `auto-merge`)**, reported by the 006 thread
+  and checked by the coordinator: PR
+  https://github.com/markusrt/kandidu/pull/23 rebase-merged, `main` at
+  `5f5fbfc` (with the test fix `f114f45`). `main` run
+  https://github.com/markusrt/kandidu/actions/runs/48484030009: verify,
+  pages-check and deploy success. Live https://markusrt.github.io/kandidu/
+  answered 200 and serves `index-CqdTqjQ0.js` with "Zurück zu den Leads
+  von". `pnpm ship` ended with exit 1 after an HTTP 401 from `gh` during
+  `gh run watch`; run, deploy and live URL were checked by hand. Branch
+  `006-lead-ablauf-c3` deleted by the merge. Recorded by the coordinator
+  on branch `ship-records-2026-12` before the finished threads were
+  archived.
+- Next action: none for 006; the feature is complete and live on `main` and
+  GitHub Pages. Backlog (coordinator): longer lead delete prompt
   naming the preparation note (C1 N3, fits after 010); hidden live regions;
   mixed date formats; repeated "Aktueller Stand" card.
   Model routing: no delegated `[ROUTINE]` tasks; the review ran as an Amp
@@ -664,8 +685,18 @@
 - Next action (state after the merge): 005 is live on `main` and GitHub
   Pages; the coordinator starts 006, which reuses `LeadSections.tsx` and
   `reviewEdit.tsx` read-only (contract in
-  `specs/005-lead-pruefen-lesen/contracts/review-sections.md`). The ship
-  result (PR, CI, live URL) is recorded on the next 005 branch.
+  `specs/005-lead-pruefen-lesen/contracts/review-sections.md`).
+- Shipped 2026-12-08 with `pnpm ship --mode auto-merge`: PR
+  https://github.com/markusrt/kandidu/pull/18 (rebase merge), `main` at
+  `1f07aa2`. PR checks: both `verify` runs green. `main` run
+  https://github.com/markusrt/kandidu/actions/runs/48000355180: verify,
+  pages-check and deploy green; live https://markusrt.github.io/kandidu/
+  answers 200 (also commented on the PR). Note: the first `pnpm ship`
+  stopped with exit 1 because `gh pr checks --watch` got HTTP 401 (token
+  hiccup, not a failing check); the PR was unchanged and green, the second
+  run merged and deployed with exit 0. Recorded on local branch
+  `005-lead-pruefen-lesen-shipped` (from `1f07aa2`); it reaches `main` with
+  the next PR.
 
 ## 009-lead-liste-volle-breite (parallel feature, started 2026-12-02)
 
@@ -781,6 +812,19 @@
 - Next action (state after the merge): 009 is live on `main` and GitHub
   Pages; the feature is complete. The ship result goes into STATUS as the
   first commit of the next branch.
+- **Ship result (2026-12-02, `auto-merge`)**: PR
+  https://github.com/markusrt/kandidu/pull/17, PR checks green (push run
+  46922543336, pull_request run 46922894992), rebase-merged as `83eb292` on
+  `main`. `pnpm ship` exited 1 with "Timed out waiting for the main workflow
+  run": its `head_sha`+`branch` query returned nothing for 5 minutes,
+  although run 46923767607 (push, `main`, `83eb292`) had started at 16:14
+  UTC. The remaining steps ran by hand: `gh run watch` exit 0; jobs verify,
+  pages-check and deploy success; https://markusrt.github.io/kandidu/
+  responds 200 and its CSS contains `stepper-top`; deploy comment on the PR.
+  This entry is the first commit of the local branch `009-ship-result`; it
+  reaches `main` with the next PR. Backlog (coordinator): the brief layout
+  switch on load and the rare stuck `compact` layout in 007's
+  `LeadList.tsx`; `ship.mjs` could fall back to the unfiltered run list.
 
 ## 008-einstieg-einrichtung (parallel feature, started 2026-12-02)
 
@@ -1068,6 +1112,17 @@
   exception) and the limits on the gate page. GATE T008 ticked. Ship mode
   for 007: **`auto-merge`**. Merge order set by the coordinator: 007 first,
   then 008 C1, then 005. No feedback file.
+- **Ship result (2026-12-02):** `pnpm ship --mode auto-merge` exit 0. PR
+  <https://github.com/markusrt/kandidu/pull/15>, rebase-merged; `main` at
+  `b2c189a`. PR checks: Verify run 46907603795 success (verify 4m1s) and run
+  46907624487 success. `main` run
+  <https://github.com/markusrt/kandidu/actions/runs/46908694917>: verify
+  4m50s, pages-check, deploy 48s, all green. Live
+  <https://markusrt.github.io/kandidu/> answered 200; its bundle contains the
+  new `.lead-list`. Local `pnpm verify` on the branch rebased onto `44bf0c1`
+  before shipping: exit 0 (unit 404/404, e2e 156 passed / 12 skipped).
+  Rebase onto `44bf0c1`: only a `docs/STATUS.md` conflict (both sections
+  kept); main brought no `src`/`e2e` change.
 - Next action (state after the merge): 007 is live on `main` and GitHub
   Pages; the feature is complete. The ship result goes into STATUS as the
   first commit of the next branch. Feature 009 (step bar on top for
