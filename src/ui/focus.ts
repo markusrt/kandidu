@@ -14,9 +14,9 @@ export function focusOnMount(element: HTMLElement | null): void {
  * Ref callback for an inline confirmation box: brings the whole box into
  * view when it appears (011 US1). A button inside it may have taken focus
  * just before (child refs attach first), which scrolls only that button into
- * view and can leave the box's lower edge outside. A box taller than the
- * window then aligns its lower edge, so that button stays in view. Stable
- * identity, so re-renders do not scroll again.
+ * view and can leave the box's lower edge outside. When a button inside took
+ * focus first, a box taller than the window aligns its lower edge, so that
+ * button stays in view. Stable identity, so re-renders do not scroll again.
  */
 export function revealOnMount(element: HTMLElement | null): void {
   element?.scrollIntoView({ block: "nearest" });

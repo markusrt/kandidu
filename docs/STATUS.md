@@ -78,7 +78,60 @@
     helper `alerts(page)` in `e2e/flows.ts` (alerts with text) replaces
     those 21 calls in 8 files; assertions unchanged. The 9 affected files:
     104 passed, 32 skipped.
-- Next action: T009, `pnpm verify`, captures, UX review.
+- T009 (2026-12-13): first `KANDIDU_E2E_PORT=4196 pnpm verify` after US3:
+  lint (warnings = `main`: same 24 diagnostics as `41fd5c3`), typecheck,
+  architecture, unit 451 passed, build, e2e 290 passed / 38 skipped /
+  2 failed. Both failures (`005 review S1` long host, `006 SC-006` axe on
+  lead pages) were `browserContext.close: ENOENT` on trace files, not
+  assertions: my screenshot run of Playwright ran at the same time (as
+  in 006 C1). Rerun below, alone.
+- Captures (2x, Chromium, before = `41fd5c3` scratch worktree on port 4290,
+  after = preview): template remove, project delete, lead delete, duplicate
+  answer at 1280 and 360 px with "Abbrechen" (or the box) half in view;
+  "Gespeichert." after a profile save at 1280/360 px is pixel-identical
+  before and after (PIL difference bbox `None`). Five are on the gate page
+  (`review/img/`, downscaled to 1x, 64 colors).
+- Preview: orb service `kandidu-011-preview` (vite preview of a copy of
+  `dist` in `/tmp/kandidu-011-dist`), portal
+  <https://t-03heu18betiy2lstgkqqqjklv-p21008.onamp.dev/> (Amp sign-in,
+  only while this orb runs); HTTP 200.
+- Local review (Amp subagent with `.claude/agents/speckit-reviewer.md`,
+  fresh context, read-only): 0 blocker, 1 should-fix, 3 nits. Confirmed:
+  no missed confirmation box (15 `.confirm`, 14 with `revealOnMount`, the
+  15th is the copy-failed notice excluded by plan R3), no missed page-wide
+  alert locator, counts in STATUS and the gate page match the code. Fixed:
+  S1 T006 claimed an error-notice check that did not exist → new test
+  "an error notice appears in the alert region that was already there"
+  (download of a template whose stored file is gone; the text lands in the
+  element that was there before). It also passes on `41fd5c3` (the element
+  existed there, only hidden), so it is a guard, marked as such; the
+  failing-first proof of US3 stays the empty-regions test. With the
+  change the three notice tests ×5 in both projects: 30/30. N2 tasks T002
+  described a second scroll that the code does not do → reworded. N3
+  `revealOnMount` comment: lower-edge alignment only when a button took
+  focus first → reworded. N4 gate page said "Aufnahmen pixelgleich"
+  without US3 images → now names the saved notice and the heading test.
+- `KANDIDU_E2E_PORT=4196 pnpm verify` after the review fixes, alone
+  (2026-12-13): exit 0; lint 22 warnings, 2 infos (the same 24 diagnostics
+  as `41fd5c3`), typecheck, architecture, unit 35 files / 451 passed,
+  build, e2e 294 passed / 38 skipped.
+- Model routing: no `[ROUTINE]` tasks, nothing delegated for
+  implementation; the review ran as an Amp subagent; `pnpm models:check`
+  not applicable (Amp session).
+- **C3 GATE T010 pending** (2026-12-13). Gate page
+  `specs/011-bestaetigungen-hinweise/review/C3.md`. Spec IDs delivered:
+  US1–US3, FR-001–FR-008, SC-001–SC-006. Worktree: branch
+  `011-bestaetigungen-hinweise`, local only, not pushed; clean after the
+  gate commit. UX review requested from the coordinator thread first; the
+  owner's answer is relayed by it and quoted here verbatim. Ship mode
+  `auto-merge` (owner rule). Open question (not blocking): the project
+  delete text on the home page also omits the leads' preparation notes.
+  Limits: Chromium only, no real screen reader or device, Firefox and
+  Safari not checked.
+- Next action: wait for the coordinator's UX review and the owner's C3
+  decision. On acceptance: rebase onto `origin/main` (012 may have merged;
+  watch `HistoryView.tsx`, `style.css`, `de.ts`, e2e alert/status
+  locators), rerun `pnpm verify`, then `pnpm ship --mode auto-merge`.
 
 ## 010-lead-liste-layout (parallel feature, started 2026-12-09)
 
