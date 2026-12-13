@@ -564,7 +564,7 @@ test("006 US6: mark sent in Paket without a download; history shows it", async (
   await expect(
     target(page).getByRole("link", { name: "ausbildung@example.org" }),
   ).toHaveAttribute("href", "mailto:ausbildung@example.org");
-  await expect(target(page)).toContainText("31.12.2026");
+  await expect(target(page)).toContainText("31. Dez. 2026");
   await expect(target(page)).toContainText(
     "Unterlagen bitte als ein PDF senden.",
   );

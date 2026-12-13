@@ -44,6 +44,7 @@ formatters; Playwright for dates across pages and for focus and announcement.
 
 ## Phase 3: Polish & Acceptance (C3)
 
+- [x] T011 [US1] UX review S1: src/ui/i18n/de.ts `format.freeDate` shows deadline and start in the app's form only when the whole text is one valid date ("TT.MM.JJJJ", "T. Monat JJJJ"); used in src/ui/lead/LeadSections.tsx (Prüfen, Vorbereitung) and src/ui/lead/PackageStep.tsx; unit edge cases in src/ui/i18n/index.test.ts; e2e Paket with both forms, free text and an invalid date in e2e/012-status-verlauf.spec.ts (FR-005)
 - [ ] T009 Run `pnpm verify`; capture the affected states at 360 and 1280 px; start a preview portal; send URL, gate page and captures to the coordinator thread for the UX review and fold in blocker and should-fix findings
 - [ ] T010 [GATE] C3 checkpoint: same procedure as AGENTS.md "Checkpoints and handoff" (run `pnpm verify`; local review with speckit-reviewer instructions; check the preview URL; update docs/STATUS.md and the spec in the same commit; write specs/012-status-verlauf-aufraeumen/review/C3.md from docs/templates/gate-review.md, ≤3 steps; commit); request explicit acceptance. **STOP**; never mark accepted without a recorded human decision. Ship mode `auto-merge` (AGENTS.md owner rule); before shipping rebase on `origin/main` (Feature 011) and rerun `pnpm verify`.
 
@@ -63,7 +64,7 @@ the catalog change is cross-cutting and the rest is small.
 | FR-001, FR-002 | T001, T002, T003, T004 |
 | FR-003 | T003, T005 |
 | FR-004 | T004 |
-| FR-005 | T001, T002 |
+| FR-005 | T001, T002, T011 |
 | FR-006, FR-007 | T006, T007 |
 | FR-008, FR-009 | T006, T007, T008 |
 | FR-010 | T005, T009 (existing 360 px and axe tests) |

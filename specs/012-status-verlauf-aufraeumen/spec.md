@@ -138,9 +138,12 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
   von `Intl` vorgegeben; „Sept.“ hat vier Buchstaben.
 - Ein Datum ohne Tageszeitzone (Statuswechsel, Kommentar, Versand) zeigt den
   gespeicherten Tag, in jeder Zeitzone des Geräts (wie heute).
-- Die Frist im Paket und in „Prüfen“ ist ein Freitext aus der Antwort des
-  Sprachmodells („31.12.2026“, „31. März 2027“) und bleibt, wie sie
-  geschrieben wurde.
+- Frist und Beginn sind Freitext aus der Antwort des Sprachmodells. Ist der
+  ganze Text ein gültiges Datum („31.12.2026“, „30. April 2027“), zeigt die
+  App es in ihrer Form („31. Dez. 2026“, „30. Apr. 2027“). Alles andere
+  („ab sofort“, „Ende Januar“, „31.02.2027“) bleibt, wie es geschrieben
+  wurde. Gespeichert wird weiter der Originaltext, das Eingabefeld zeigt ihn
+  unverändert.
 - Text auf 200 % vergrößert: Datumsangaben umbrechen nicht mitten in einer
   Zahl.
 - Eine Statusänderung, die rückgängig gemacht wird: Der Fokus geht wie heute
@@ -168,8 +171,11 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
 - **FR-004** (US1): Datumsfelder zur Eingabe MUST unverändert bleiben
   (Browser-Darstellung).
 - **FR-005** (US1): Daten in erzeugten Dokumenten (Platzhalter „Datum“ und
-  „Geburtsdatum“ im Anschreiben) und Freitexte aus der Antwort des
-  Sprachmodells (Frist, Beginn) MUST unverändert bleiben.
+  „Geburtsdatum“ im Anschreiben) MUST unverändert bleiben. Frist und Beginn
+  aus der Antwort des Sprachmodells MUST in der Anzeige in der Form aus
+  FR-001 stehen, wenn der ganze Text ein gültiges Datum der Form „TT.MM.JJJJ“
+  oder „T. Monat JJJJ“ ist; jeder andere Text MUST wörtlich stehen bleiben.
+  Gespeicherter Text und Eingabefeld bleiben unverändert (UX-Review C3, S1).
 - **FR-006** (US2): „Status und Verlauf“ MUST ohne die Karte „Aktueller
   Stand“ und ohne den Satz „Aktuell: …“ erscheinen.
 - **FR-007** (US2): Gibt es eine künftige Einladung, MUST der Satz „Nächste
@@ -207,8 +213,8 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
 
 ## Assumptions
 
-- „Das Datum“ meint Daten, die die App selbst formatiert. Freitexte aus der
-  Antwort des Sprachmodells sind Text, kein Datum der App.
+- „Das Datum“ meint Daten, die die App selbst formatiert, und Frist oder
+  Beginn, wenn sie nur aus einem Datum bestehen (FR-005).
 - Das Anschreiben folgt der Briefnorm (DIN 5008) und behält „18. Oktober
   2026“ und „30.04.2001“; es ist ein Dokument, keine Ansicht der App.
 - Die Lead-Liste misst ihre Darstellung (007, 009, 010) und hat keine festen
@@ -226,7 +232,8 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
 
 - Datumsfelder zur Eingabe und ihre Browser-Darstellung.
 - Daten im Anschreiben und in anderen erzeugten Dateien (Dateinamen).
-- Frist, Beginn und andere Freitexte aus der Antwort des Sprachmodells.
+- Frist und Beginn, wenn sie mehr als ein Datum enthalten, und andere
+  Freitexte aus der Antwort des Sprachmodells.
 - Weitere Sprachen als de-DE.
 - Die Live-Regionen der App und Bestätigungen (Feature 011).
 - Weitere Änderungen an „Status und Verlauf“ (Reihenfolge der Bereiche,
