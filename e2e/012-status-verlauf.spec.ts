@@ -24,9 +24,61 @@ async function markSent(page: Page, date: string): Promise<void> {
   await expect(page).toHaveURL(/\/vorbereitung$/);
 }
 
+for (const width of [360, 1280]) {
+  test(`012 US2: after a status change the heading has focus and the notice is in view (${width} px)`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "both widths are set explicitly on desktop Chromium");
+    await page.setViewportSize({ width, height: width === 360 ? 780 : 800 });
+    await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
+    await openStatusAndHistory(page);
+    const main = page.getByRole("main");
+    const heading = page.getByRole("heading", {
+      level: 1,
+      name: "Status und Verlauf",
+    });
+    const notice = page.getByRole("status");
+    const chip = page.locator(".status-line .status-chip");
+
+    // The card that only repeated the badge is gone (FR-006, AS1).
+    await expect(heading).toBeVisible();
+    await expect(main).not.toContainText("Aktueller Stand");
+    await expect(main).not.toContainText("Aktuell:");
+
+    // Keyboard: the pressed button disappears in the new status (AS3, AS4).
+    const sent = page.getByRole("button", { name: "Versendet", exact: true });
+    await sent.focus();
+    await page.keyboard.press("Enter");
+    await expect(notice).toHaveText("Status geändert: Versendet.");
+    await expect(heading).toBeFocused();
+    await expect(chip).toHaveText(/Versendet/);
+    for (const shown of [notice, chip, heading]) {
+      await expect(shown).toBeInViewport({ ratio: 1 });
+    }
+
+    // An interview: same focus and notice; the next interview stands
+    // directly below the heading (FR-007, AS2, AS5).
+    await page.getByLabel("Datum und Uhrzeit").fill("2099-01-14T10:30");
+    await page.getByLabel("Ort", { exact: true }).fill("Raum 2");
+    await page.getByRole("button", { name: "Einladung eintragen" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(notice).toHaveText("Status geändert: Einladung zum Gespräch.");
+    await expect(heading).toBeFocused();
+    for (const shown of [notice, chip, heading]) {
+      await expect(shown).toBeInViewport({ ratio: 1 });
+    }
+    expect(
+      await heading.evaluate((h) => h.nextElementSibling?.textContent),
+    ).toBe("Nächste Einladung: 14. Jan. 2099, 10:30 (Vor Ort: Raum 2)");
+  });
+}
+
 test("012 US1: every date reads like 1. Dez. 2026 on every page", async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, "the lead list's table needs desktop widths");
   await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
   await markSent(page, "2026-12-01");
 

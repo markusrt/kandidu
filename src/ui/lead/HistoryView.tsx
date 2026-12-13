@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   addComment,
   COMMENT_MAX,
@@ -90,7 +90,28 @@ export function HistoryView({ lead }: { lead: Lead }) {
   // Undo
   const [askUndo, setAskUndo] = useState(false);
   const listHeading = useRef<HTMLHeadingElement>(null);
-  const currentHeading = useRef<HTMLHeadingElement>(null);
+  const pageHeading = useRef<HTMLHeadingElement>(null);
+
+  // After a status change the clicked button may be gone: the page heading
+  // takes focus and the top of the page, with the notice and the new status
+  // badge, comes into view (012 FR-008, FR-009). It runs in the commit that
+  // shows the saved lead, which also renders the notice, so scroll anchoring
+  // cannot push the notice out again; the save sets the flag, a failed one
+  // clears it.
+  const focusNewStatus = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs per saved lead
+  useLayoutEffect(() => {
+    const heading = pageHeading.current;
+    if (!focusNewStatus.current || !heading) return;
+    focusNewStatus.current = false;
+    heading.focus({ preventScroll: true });
+    const top = heading.closest("main")?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollBy({ top });
+    // A very short window (zoom) shows at least the focused heading.
+    if (heading.getBoundingClientRect().bottom > window.innerHeight) {
+      heading.scrollIntoView({ block: "nearest" });
+    }
+  }, [lead]);
 
   // Comments
   const [newDate, setNewDate] = useState(todayIso());
@@ -166,9 +187,9 @@ export function HistoryView({ lead }: { lead: Lead }) {
       setDateError(errorMessage(cause, m));
       return;
     }
-    // The clicked button may no longer be offered in the new status.
-    if (await save(next, m.history.changed(status(target)))) {
-      currentHeading.current?.focus();
+    focusNewStatus.current = true;
+    if (!(await save(next, m.history.changed(status(target))))) {
+      focusNewStatus.current = false;
     }
   }
 
@@ -204,11 +225,13 @@ export function HistoryView({ lead }: { lead: Lead }) {
       setDateTimeError(errorMessage(cause, m));
       return;
     }
+    focusNewStatus.current = true;
     if (await save(next, m.history.changed(status("interview")))) {
-      currentHeading.current?.focus();
       setDateTime("");
       setLocation("");
       setLink("");
+    } else {
+      focusNewStatus.current = false;
     }
   }
 
@@ -303,24 +326,21 @@ export function HistoryView({ lead }: { lead: Lead }) {
 
   return (
     <>
-      <h1>{m.history.heading}</h1>
-
-      <section className="card" aria-labelledby="history-current">
-        <h2 id="history-current" ref={currentHeading} tabIndex={-1}>
-          {m.history.currentHeading}
-        </h2>
-        <p>{m.history.current(status(lead.status))}</p>
-        {upcoming && (
-          <p>
-            {m.history.nextInterview(
-              m.format.dateTime(upcoming.dateTime),
-              upcoming.mode === "onsite"
-                ? m.history.interviewDetail.onsite(upcoming.location ?? "")
-                : m.history.interviewDetail.online,
-            )}
-          </p>
-        )}
-      </section>
+      {/* 012 FR-006, FR-007: the status stands in the badge above; only the
+          next interview is said here. */}
+      <h1 ref={pageHeading} tabIndex={-1}>
+        {m.history.heading}
+      </h1>
+      {upcoming && (
+        <p>
+          {m.history.nextInterview(
+            m.format.dateTime(upcoming.dateTime),
+            upcoming.mode === "onsite"
+              ? m.history.interviewDetail.onsite(upcoming.location ?? "")
+              : m.history.interviewDetail.online,
+          )}
+        </p>
+      )}
 
       <section className="card" aria-labelledby="history-change">
         <h2 id="history-change">{m.history.changeHeading}</h2>
