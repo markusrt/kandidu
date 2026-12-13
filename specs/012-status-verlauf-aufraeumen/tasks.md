@@ -36,9 +36,9 @@ formatters; Playwright for dates across pages and for focus and announcement.
 
 **Independent Test**: keyboard status change at 360 and 1280 px.
 
-- [ ] T006 [US2] e2e/012-status-verlauf.spec.ts: at 360 and 1280 px, scroll to "Versendet", activate it by keyboard: the `h1` "Status und Verlauf" is focused, the `role="status"` region has "Status geändert: Versendet.", notice, status chip and `h1` are in the viewport; same after "Einladung eintragen"; no "Aktueller Stand" and no "Aktuell:"; "Nächste Einladung" directly after the `h1` (SC-003, FR-006–FR-009). Record that it fails on `origin/main` (`41fd5c3`)
-- [ ] T007 [US2] src/ui/lead/HistoryView.tsx, src/ui/i18n/de.ts: remove the card and its strings; next interview paragraph below the `h1`; `h1` ref with `tabIndex={-1}`, focus with `preventScroll`, then scroll `main`'s top into view only when it is above the window (FR-006–FR-009, plan R3)
-- [ ] T008 [US2] e2e/c2-a11y.spec.ts: the focus expectation names the `h1`; measure "Status ändern" at 360 px before and after (SC-004) and record in docs/STATUS.md
+- [x] T006 [US2] e2e/012-status-verlauf.spec.ts: at 360 and 1280 px, scroll to "Versendet", activate it by keyboard: the `h1` "Status und Verlauf" is focused, the `role="status"` region has "Status geändert: Versendet.", notice, status chip and `h1` are in the viewport; same after "Einladung eintragen"; no "Aktueller Stand" and no "Aktuell:"; "Nächste Einladung" directly after the `h1` (SC-003, FR-006–FR-009). Record that it fails on `origin/main` (`41fd5c3`)
+- [x] T007 [US2] src/ui/lead/HistoryView.tsx, src/ui/i18n/de.ts: remove the card and its strings; next interview paragraph below the `h1`; `h1` ref with `tabIndex={-1}`, focus with `preventScroll`, then scroll `main`'s top into view only when it is above the window (FR-006–FR-009, plan R3)
+- [x] T008 [US2] e2e/c2-a11y.spec.ts: the focus expectation names the `h1`; measure "Status ändern" at 360 px before and after (SC-004) and record in docs/STATUS.md
 
 ---
 

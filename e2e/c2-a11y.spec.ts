@@ -255,7 +255,7 @@ test("C3 keyboard: Verlauf, comments and every removal keep the focus", async ({
   await expect(status(page)).toContainText("Status geändert: Versendet.");
   // The pressed button is not offered any more; focus is on the new state.
   await expect(
-    page.getByRole("heading", { level: 2, name: "Aktueller Stand" }),
+    page.getByRole("heading", { level: 1, name: "Status und Verlauf" }),
   ).toBeFocused();
   await tabTo(page, page.getByLabel("Kommentar", { exact: true }));
   await page.keyboard.type("Per Tastatur notiert");

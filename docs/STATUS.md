@@ -53,7 +53,28 @@
   infrastructure: 010 "without the font … after the wait" 1283 ms > 1200 ms
   (010 nit N5, load sensitive) and a missing trace file on mobile 006
   SC-006. Alone ×3 with 1 worker: 12/12 passed.
-- Next action: US2 (T006–T008) while T005 waits for the owner.
+- US2 (T006–T008) done 2026-12-13. `HistoryView`: no "Aktueller Stand"
+  card (`history.currentHeading`/`current` removed); "Nächste Einladung"
+  is the paragraph right after the `h1`; the `h1` (`tabIndex=-1`) takes
+  focus after a saved status change or interview, with `preventScroll`,
+  and in the next frame the page scrolls up only if `main`'s top is above
+  the window. Scrolling at once failed at 360 px: the notice is rendered
+  after the save resolves and scroll anchoring pushed it above the window
+  (captured in the first run). Evidence, Chromium without retries:
+  - New US2 tests at 360 and 1280 px (keyboard "Versendet", then
+    "Einladung eintragen"; `h1` focused, `role="status"` text, notice,
+    chip and `h1` fully in view, next interview after the `h1`): on
+    `41fd5c3` both fail (card present; with the card checks removed in a
+    scratch copy: `h1` not focused); with the change 012 file + c2-a11y
+    keyboard test ×3: 15 passed (9 mobile skips).
+  - SC-004, 360×780, fresh page without interview: "Status ändern" starts
+    at 302 px (page) vs 419 px on `41fd5c3`, 117 px higher; `h1` at 253 px
+    in both.
+  - c2-a11y keyboard test now expects the `h1` as focus target.
+  - Lint 22 warnings, 2 infos (all in untouched `style.css`), typecheck,
+    unit 453 passed.
+- Next action: T009 (verify, captures, preview, coordinator UX review)
+  while T005 waits for the owner.
 
 ## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
 
