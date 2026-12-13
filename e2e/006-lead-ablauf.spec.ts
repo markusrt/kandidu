@@ -607,7 +607,7 @@ test("006 US6: mark sent in Paket without a download; history shows it", async (
 
   // Paket shows the date and keeps the download.
   await openLeadPage(page, "paket");
-  await expect(sending).toContainText("Versendet am 01.12.2026.");
+  await expect(sending).toContainText("Versendet am 1. Dez. 2026.");
   await expect(
     page.getByRole("heading", { name: "Paket-PDF 2" }),
   ).toBeVisible();
@@ -624,7 +624,7 @@ test("006 US6: mark sent in Paket without a download; history shows it", async (
   // Same change as in the history.
   await openLeadPage(page, "verlauf");
   await expect(page.getByRole("main")).toContainText("Versendet");
-  await expect(page.getByRole("main")).toContainText("1. Dezember 2026");
+  await expect(page.getByRole("main")).toContainText("1. Dez. 2026");
 });
 
 test("006 FR-014: at 360 px no lead page scrolls sideways, released and sent", async ({
