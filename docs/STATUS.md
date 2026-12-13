@@ -2039,9 +2039,18 @@
   whether a wrong CV PDF, still reported in the top banner, belongs in C3:
   told yes (same defect as S1, CV step is US4), then verify and drop the
   limit from the gate page; gate page goes to the owner after that.
-- Next action: UX-review the 008 C3 preview when it arrives; present its
-  gate page to the owner and pass his answer on verbatim; after its ship,
-  ask the owner which backlog items become features.
+  Re-check (`14920f6`): the wrong CV PDF error shows under the field,
+  role=alert, once, aria-invalid and aria-describedby set, no banner. But
+  with the file button at the bottom edge (736 of 740 px) both upload
+  errors fell below the window (PDF 767-796 px, template 767-847 px); sent
+  back as should-fix: scroll the error into view, test that position.
+  Re-check (`0c626ac`), same position: PDF error at 695-724 px, template
+  error at 644-724 px, window 740 px; the earlier review script still holds
+  (nav, PLZ/Ort row, save focus, Weiter link, `#/platzhalter`). No open
+  findings; gate page presented to the owner.
+- Next action: wait for the owner's 008 C3 gate answer and pass it on
+  verbatim; after its ship, verify PR, main run and live URL, then ask the
+  owner which backlog items become features.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
