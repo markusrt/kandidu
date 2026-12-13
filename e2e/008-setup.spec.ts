@@ -6,8 +6,9 @@ import {
   PROFILE,
   pdfFile,
   test,
+  textFile,
 } from "./fixtures";
-import { createProject, profileLabel } from "./flows";
+import { activate, createProject, profileLabel } from "./flows";
 
 // 008 C3: the templates page shows the state first and one main action per
 // card (US3).
@@ -77,7 +78,7 @@ test("with an own template replacing comes first and the placeholders stay folde
 
   // The state comes first, with the full file name.
   await expect(cv.locator("p").first()).toContainText(
-    `Eigene Vorlage aktiv: ${LONG_NAME}, hochgeladen am`,
+    `Eigene Vorlage aktiv: ${LONG_NAME} hochgeladen am`,
   );
   await expect(primaryActions(cv)).toHaveCount(1);
   await expect(
@@ -116,6 +117,63 @@ test("with an own template replacing comes first and the placeholders stay folde
   await expect(cv.locator("ol > li")).toHaveCount(3);
 });
 
+test("a file that is no Word file is reported in the card, right below the picker (C3 review S1, FR-016)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/#/einrichtung/vorlagen");
+  const cover = card(page, "Anschreiben");
+  const picker = cover.getByLabel(
+    "Eigene Vorlage für Anschreiben hochladen (.docx)",
+  );
+  await picker.scrollIntoViewIfNeeded();
+  await picker.setInputFiles(textFile("Notizen.docx", "kein Word"));
+
+  const error = cover.getByRole("alert");
+  await expect(error).toContainText("Das ist keine gültige Word-Datei");
+  await expect(error).toBeInViewport();
+  await expect(page.getByText("Vorlage wird geprüft")).toHaveCount(0);
+  await expect(picker).toHaveAttribute("aria-invalid", "true");
+  await expect(picker).toHaveAccessibleDescription(/keine gültige Word-Datei/);
+  // No second copy in the page banner out of view.
+  await expect(page.getByText("Das ist keine gültige Word-Datei")).toHaveCount(
+    1,
+  );
+  await expect(cover.locator("p").first()).toHaveText("Aktiv: Demo-Vorlage");
+  await expectNoSeriousViolations(page, "templates (rejected file)");
+});
+
+test("with own templates on both cards moving on is the one main action (C3 review S2, SC-004)", async ({
+  page,
+}) => {
+  await page.goto("/#/einrichtung/vorlagen");
+  const next = page.getByRole("link", { name: "Weiter zum Lebenslauf" });
+  const cv = card(page, "Lebenslauf");
+  await cv
+    .getByLabel("Eigene Vorlage für Lebenslauf hochladen (.docx)")
+    .setInputFiles(docxFile("Mein_Lebenslauf.docx", [["{Name}"]]));
+  await expect(cv.locator("p").first()).toContainText("Eigene Vorlage aktiv");
+  // The demo steps (and the focused picker) are gone: focus is on the card.
+  await expect(cv.getByRole("heading", { name: "Lebenslauf" })).toBeFocused();
+  // One card still uses the demo: every card keeps its main action.
+  await expect(primaryActions(cv)).toHaveCount(1);
+  await expect(next).toHaveClass(/secondary/);
+
+  await card(page, "Anschreiben")
+    .getByLabel("Eigene Vorlage für Anschreiben hochladen (.docx)")
+    .setInputFiles(docxFile("Mein_Anschreiben.docx", [["{Name}"]]));
+  await expect(card(page, "Anschreiben").locator("p").first()).toContainText(
+    "Eigene Vorlage aktiv",
+  );
+  await expect(primaryActions(page.locator("main"))).toHaveText([
+    "Weiter zum Lebenslauf",
+  ]);
+  await next.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Lebenslauf (PDF optional)",
+  );
+});
+
 test("the placeholder help left the main navigation but stays reachable (US3 AS5, FR-011)", async ({
   page,
 }) => {
@@ -149,8 +207,7 @@ test("from the empty start page to the first project only the highlighted action
   await page.goto("/#/");
   const main = page.locator("main");
   await expect(primaryActions(main)).toHaveText(["Einrichtung starten"]);
-  await primaryActions(main).focus();
-  await page.keyboard.press("Enter");
+  await activate(page, primaryActions(main));
 
   // Profile: PLZ and Ort share a row (also on phones), contact comes after.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -166,8 +223,7 @@ test("from the empty start page to the first project only the highlighted action
   expect(await top("PLZ")).toBeGreaterThan(await top("Straße und Hausnummer"));
   await expect(primaryActions(main)).toHaveText(["Speichern und weiter"]);
   await expectNoSeriousViolations(page, "profile");
-  await primaryActions(main).focus();
-  await page.keyboard.press("Enter");
+  await activate(page, primaryActions(main));
 
   // The confirmation shows on the templates page it led to.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vorlagen");
@@ -176,8 +232,7 @@ test("from the empty start page to the first project only the highlighted action
   // The start page's setup list names the next step.
   await page.goto("/#/");
   await expect(primaryActions(main)).toHaveText(["Weiter mit: Lebenslauf"]);
-  await primaryActions(main).focus();
-  await page.keyboard.press("Enter");
+  await activate(page, primaryActions(main));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Lebenslauf-PDF",
   );
@@ -190,8 +245,7 @@ test("from the empty start page to the first project only the highlighted action
   await page.goto("/#/");
   await expect(primaryActions(main)).toHaveText(["Projekt anlegen"]);
   await page.getByLabel("Titel des Projekts").fill("Erstes Projekt");
-  await primaryActions(main).focus();
-  await page.keyboard.press("Enter");
+  await activate(page, primaryActions(main));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Links zu Stellenausschreibungen",
   );

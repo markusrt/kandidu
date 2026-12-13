@@ -7,7 +7,7 @@ import { downloadBytes } from "../download";
 import { FileField } from "../FileField";
 import { loadDemo, loadDocx, readPicked } from "../files";
 import { focusOnMount } from "../focus";
-import { type Messages, useMessages } from "../i18n";
+import { errorMessage, type Messages, useMessages } from "../i18n";
 import { Link } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
 import { newId, nowIso } from "../time";
@@ -19,6 +19,10 @@ export function issueText(issue: TemplateIssue, m: Messages): string {
 
 export function TemplatesStep() {
   const m = useMessages();
+  const snapshot = useSnapshot();
+  // With an own template on every card nothing is open here: replacing is
+  // rare, so moving on becomes the one main action (008 C3 S2, SC-004).
+  const allOwn = TEMPLATE_KINDS.every((kind) => snapshot.templates[kind]);
   return (
     <>
       <h1>{m.templates.heading}</h1>
@@ -28,27 +32,27 @@ export function TemplatesStep() {
         <Link to={{ name: "placeholders" }}>{m.templates.helpLink}</Link>
       </p>
       {TEMPLATE_KINDS.map((kind) => (
-        <TemplateCard key={kind} kind={kind} />
+        <TemplateCard key={kind} kind={kind} done={allOwn} />
       ))}
-      {/* Secondary: each card carries its own main action (SC-004). */}
       <p>
         <Link
           to={{ name: "setup", step: "lebenslauf" }}
-          className="button secondary"
+          className={allOwn ? "button" : "button secondary"}
         >
-          {m.common.next}
+          {m.templates.next}
         </Link>
       </p>
     </>
   );
 }
 
-function TemplateCard({ kind }: { kind: TemplateKind }) {
+function TemplateCard({ kind, done }: { kind: TemplateKind; done: boolean }) {
   const m = useMessages();
   const snapshot = useSnapshot();
-  const { commit, busy, announce, store } = useApp();
+  const { commit, busy, announce, clearNotice, store } = useApp();
   const { running, run } = useTask();
   const [issues, setIssues] = useState<readonly TemplateIssue[]>([]);
+  const [fileError, setFileError] = useState("");
   const [confirmRemove, setConfirmRemove] = useState(false);
   // After the demo download, uploading is the next demo step (US3 AS1).
   const [downloaded, setDownloaded] = useState(false);
@@ -83,17 +87,30 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
 
   async function upload(file: File) {
     setIssues([]);
+    setFileError("");
     announce(m.templates.checking);
+    // A file that cannot be read is reported in the card, below the picker
+    // the person just used, not in the page banner out of view (008 C3 S1).
+    // Loading the DOCX module can fail too; that is no file problem and
+    // stays with the page banner.
     const checked = await run(async () => {
-      const bytes = await readPicked(file, MAX_DOCX_BYTES);
       const { inspectTemplate } = await loadDocx();
-      return { bytes, result: inspectTemplate(bytes, kind) };
+      try {
+        const bytes = await readPicked(file, MAX_DOCX_BYTES);
+        return { bytes, result: inspectTemplate(bytes, kind) };
+      } catch (cause) {
+        clearNotice(); // "wird geprüft" is over
+        setFileError(errorMessage(cause, m));
+        return undefined;
+      }
     });
     if (!checked) return;
     if (!checked.result.ok) {
+      clearNotice();
       setIssues(checked.result.issues);
       return;
     }
+    const firstOwn = !record;
     const next = {
       kind,
       fileName: file.name.slice(0, 200) || `${kindLabel}.docx`,
@@ -102,11 +119,14 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
       uploadedAt: nowIso(),
       tags: [...checked.result.tags],
     };
-    await commit(
+    const ok = await commit(
       (store) => store.saveTemplate(next, checked.bytes),
       (s) => ({ ...s, templates: { ...s.templates, [kind]: next } }),
       m.templates.accepted,
     );
+    // The demo steps make way for the own card: the picker that had focus is
+    // gone, so focus moves to the card heading (like after removing).
+    if (ok && firstOwn) heading.current?.focus();
   }
 
   async function remove() {
@@ -121,6 +141,8 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
     );
     if (ok) {
       setConfirmRemove(false);
+      setFileError("");
+      setIssues([]);
       // The demo is active again; the remove button is gone.
       heading.current?.focus();
     }
@@ -128,27 +150,31 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
 
   const accept =
     ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-  const issueList = issues.length > 0 && (
-    <div className="issues" role="alert">
-      <h3>{m.templates.rejectedHeading}</h3>
-      <p>{m.templates.rejectedIntro}</p>
-      <ul>
-        {issues.map((issue) => (
-          <li key={`${issue.code}-${issue.tag ?? ""}-${issue.context ?? ""}`}>
-            {issueText(issue, m)}
-            {issue.suggestion && (
-              <> {m.templates.suggestion(issue.suggestion)}</>
-            )}
-            {issue.context && issue.context !== issue.tag && (
-              <span className="hint">
-                {" "}
-                {m.templates.context(issue.context)}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
+  const uploadError = fileError ? (
+    <p className="field-error">{fileError}</p>
+  ) : (
+    issues.length > 0 && (
+      <div className="issues">
+        <h3>{m.templates.rejectedHeading}</h3>
+        <p>{m.templates.rejectedIntro}</p>
+        <ul>
+          {issues.map((issue) => (
+            <li key={`${issue.code}-${issue.tag ?? ""}-${issue.context ?? ""}`}>
+              {issueText(issue, m)}
+              {issue.suggestion && (
+                <> {m.templates.suggestion(issue.suggestion)}</>
+              )}
+              {issue.context && issue.context !== issue.tag && (
+                <span className="hint">
+                  {" "}
+                  {m.templates.context(issue.context)}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
   );
 
   return (
@@ -157,24 +183,29 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
         {kindLabel}
       </h2>
       <p className="template-state">
-        {record
-          ? m.templates.activeOwn(
-              record.fileName,
-              m.format.timestamp(record.uploadedAt),
-            )
-          : m.templates.activeDemo}
+        {record ? (
+          <>
+            <strong>{m.templates.activeOwn}</strong>{" "}
+            <span className="template-file">{record.fileName}</span>{" "}
+            <span className="hint">
+              {m.templates.uploadedAt(m.format.timestamp(record.uploadedAt))}
+            </span>
+          </>
+        ) : (
+          <strong>{m.templates.activeDemo}</strong>
+        )}
       </p>
       {record ? (
         <>
           <FileField
-            primary
+            primary={!done}
             label={m.templates.replaceLabel(kindLabel)}
             hint={m.fileLimits.docx}
             accept={accept}
             disabled={busy || running}
+            error={uploadError}
             onFile={(file) => void upload(file)}
           />
-          {issueList}
           <details className="template-tags">
             <summary>{m.templates.usedSummary(record.tags.length)}</summary>
             {record.tags.length === 0 ? (
@@ -261,9 +292,9 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
               hint={m.fileLimits.docx}
               accept={accept}
               disabled={busy || running}
+              error={uploadError}
               onFile={(file) => void upload(file)}
             />
-            {issueList}
           </li>
         </ol>
       )}
