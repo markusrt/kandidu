@@ -19,7 +19,7 @@
     "lint:fix": "biome check --write .",
     "typecheck": "tsc -b",
     "architecture": "depcruise src --config .dependency-cruiser.cjs",
-    "test": "vitest run",
+    "test": "vitest run && node --test scripts/*.test.mjs",
     "test:watch": "vitest",
     "build": "node scripts/unpack-office-engine.mjs && vite build",
     "test:e2e": "playwright test",

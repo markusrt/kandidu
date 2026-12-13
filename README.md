@@ -275,6 +275,11 @@ ships according to the product's ship mode ([ADR 007](docs/adr/007-ship-flow.md)
   and opens or updates a PR. You (or an expert) review and merge.
 - `auto-merge`: `pnpm ship --mode auto-merge` also waits for CI, merges, waits
   for the deployment, checks the live URL, and comments it on the PR.
+  Transient GitHub failures (a `gh` HTTP 401, 408, 429 or 5xx, a network
+  error, a timed-out wait, the deploy's "No/Multiple artifacts named
+  github-pages" race or "Deployment failed, try again later") are retried up
+  to 3 times per step, each logged as `ship: retry n/3`. Red checks, a merge
+  conflict or another deploy error still exit 1.
 
 Every push to `main` that passes `verify` deploys `dist/` to GitHub Pages
 (`.github/workflows/ci.yml`). One-time setup per repository: **Settings → Pages →
