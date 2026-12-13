@@ -1,5 +1,38 @@
 # Current handoff
 
+## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
+
+- Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (chat
+  2026-12-13). Owner decision, verbatim: "Alles wie empfohlen, 1 und 2
+  parallel starten" (1 = this feature from three backlog items: confirmations
+  cut off app-wide, 006 C1 N3 lead delete text, empty live regions hidden
+  with `display: none`). Amp thread T-01a2710a-4a77-7427-98ff-81906b459113.
+- Branch: **`011-bestaetigungen-hinweise`** (local, from `origin/main`
+  `41fd5c3`).
+- **Delivery Mode: Light** (one C3 gate). Reason: app-wide defects in proven
+  pages, no new workflow or data, every risk reproducible in Playwright.
+- Ship mode: **`auto-merge`** (owner rule in AGENTS.md, 2026-12-10).
+- Parallel: 012 "Status und Verlauf aufräumen" (date formats, removes the
+  "Aktueller Stand" card and its focus target). 011 touches `HistoryView.tsx`
+  only on its two confirmation boxes. Before shipping: rebase onto
+  `origin/main`, rerun `pnpm verify` (plan R5).
+- Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked against
+  nodejs.org SHASUMS256), pnpm 10.34.7 via corepack, Playwright Chromium
+  installed. Model routing: Amp session; `pnpm models:check` not applicable;
+  no `[ROUTINE]` tasks. Context size: not exposed in this Amp session.
+- Findings before any change (`41fd5c3`, code reading): 14 inline
+  confirmations ask before an action; 11 focus a button through
+  `focusOnMount`, `LeadLinks` focuses in an effect, `ResponseStep`
+  (duplicate answer) and `BackupImport` (replace) move no focus. Only the
+  lead list scrolls its box (010). The two notice regions in `App.tsx`
+  (`.live` status, `.live-alert` alert) are `display: none` while empty.
+- Analyze (by hand, 2026-12-13): FR-001–FR-008 and SC-001–SC-006 covered by
+  T001–T010 (table in tasks.md); no constitution conflict; no dependency,
+  schema or backup change; no open marker. Open question for the
+  coordinator (not blocking): the project delete text on the home page also
+  omits the leads' preparation notes (not in the brief).
+- Next action: US1 T001, tests first on `41fd5c3`.
+
 ## 010-lead-liste-layout (parallel feature, started 2026-12-09)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (chat
