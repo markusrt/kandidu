@@ -3,7 +3,7 @@ import { datedName } from "../../domain/fileNames";
 import { ZIP_MIME } from "../../files/mime";
 import type { PersistenceResult } from "../../storage/port";
 import { downloadBytes } from "../download";
-import { focusOnMount, useReturnFocus } from "../focus";
+import { focusOnMount, revealOnMount, useReturnFocus } from "../focus";
 import { useMessages } from "../i18n";
 import { useStorageLevel } from "../StorageWarning";
 import { useApp, useSnapshot, useTask } from "../state";
@@ -142,7 +142,7 @@ export function DataPage() {
         <h2 id="data-reset">{m.data.resetHeading}</h2>
         <p>{m.data.resetIntro}</p>
         {confirmingReset ? (
-          <fieldset className="confirm" role="alert">
+          <fieldset className="confirm" role="alert" ref={revealOnMount}>
             <legend>{m.recovery.resetStart}</legend>
             <p>{m.recovery.resetPrompt}</p>
             <div className="actions">

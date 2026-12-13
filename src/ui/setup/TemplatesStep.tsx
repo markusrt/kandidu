@@ -6,7 +6,7 @@ import { DOCX_MIME } from "../../files/mime";
 import { downloadBytes } from "../download";
 import { FileField } from "../FileField";
 import { loadDemo, loadDocx, readPicked } from "../files";
-import { focusOnMount } from "../focus";
+import { focusOnMount, revealOnMount } from "../focus";
 import { errorMessage, type Messages, useMessages } from "../i18n";
 import { Link } from "../router";
 import { useApp, useSnapshot, useTask } from "../state";
@@ -221,7 +221,7 @@ function TemplateCard({ kind, done }: { kind: TemplateKind; done: boolean }) {
             )}
           </details>
           {confirmRemove ? (
-            <div className="confirm" role="alert">
+            <div className="confirm" role="alert" ref={revealOnMount}>
               <p>{m.templates.removePrompt}</p>
               <div className="actions">
                 <button

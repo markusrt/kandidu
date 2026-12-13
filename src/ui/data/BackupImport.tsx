@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { FileField } from "../FileField";
+import { revealOnMount } from "../focus";
 import { errorCode, errorMessage, useMessages } from "../i18n";
 import { useApp } from "../state";
 
@@ -57,7 +58,7 @@ export function BackupImport({ hasData }: { hasData: boolean }) {
         onFile={(file) => void pick(file)}
       />
       {pending && (
-        <fieldset className="confirm" role="alert">
+        <fieldset className="confirm" role="alert" ref={revealOnMount}>
           <legend>{m.backup.importHeading}</legend>
           <p>{m.backup.replacePrompt(pending.name)}</p>
           <div className="actions">

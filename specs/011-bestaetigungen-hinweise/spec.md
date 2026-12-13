@@ -144,7 +144,8 @@ Bereich den Text.
   nicht.
 - **FR-003**: Ist eine Box höher als das Fenster, MUSS der Button mit dem
   Fokus nach dem Öffnen sichtbar sein.
-- **FR-004**: Steht die Box schon ganz im Fenster, DARF die Seite nicht rollen.
+- **FR-004**: Steht die Box schon mit dem Abstand aus FR-001 im Fenster, DARF
+  die Seite nicht rollen.
 - **FR-005**: Alle Bestätigungen MÜSSEN dieselbe Lösung nutzen; die
   Sonderlösung der Lead-Liste aus 010 geht darin auf.
 - **FR-006**: Der Lösch-Text eines Leads MUSS die Notiz zur Vorbereitung

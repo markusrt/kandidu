@@ -13,7 +13,7 @@ import { landingStep } from "../../domain/leadSteps";
 import { nextInterview } from "../../domain/lifecycle";
 import { type LeadSort, queryLeads } from "../../domain/overview";
 import type { Project } from "../../domain/project";
-import { focusOnMount } from "../focus";
+import { focusOnMount, revealOnMount } from "../focus";
 import { useMessages } from "../i18n";
 import { Link } from "../router";
 import { useApp, useSnapshot } from "../state";
@@ -158,17 +158,6 @@ function choose(
         l === "cards" || (needed.get(l) ?? 0) + (i < rank ? slack : 0) <= room,
     ) ?? "cards"
   );
-}
-
-/**
- * Brings the whole delete confirmation into view when it appears (010 US3).
- * Its "Abbrechen" took focus just before (child refs attach first), which
- * scrolls only that button into view and can leave the box's lower edge
- * outside. Stable identity, like `focusOnMount`, so re-renders do not
- * scroll again.
- */
-function scrollIntoViewOnMount(element: HTMLElement | null): void {
-  element?.scrollIntoView({ block: "nearest" });
 }
 
 export function LeadList({ project }: { project: Project }) {
@@ -347,7 +336,7 @@ export function LeadList({ project }: { project: Project }) {
                             <div
                               className="confirm"
                               role="alert"
-                              ref={scrollIntoViewOnMount}
+                              ref={revealOnMount}
                             >
                               <p>
                                 {m.leads.deletePrompt(

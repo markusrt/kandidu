@@ -515,6 +515,9 @@ ol.item-list {
   border-radius: var(--radius);
   padding: var(--space-3) var(--space-4);
   margin-block: var(--space-3);
+  /* 011: `revealOnMount` scrolls an opened confirmation into view; keep some
+     room to the window edge (FR-001). */
+  scroll-margin-block: var(--space-4);
 }
 .banner {
   display: flex;
@@ -766,11 +769,6 @@ td {
 }
 .lead-list[data-layout="compact"] .lead-table :is(th, td):nth-child(5) {
   display: none;
-}
-/* 010: LeadList.tsx scrolls an opened delete confirmation into view; keep
-   some room to the window edge (US3, FR-007). */
-.lead-list .confirm {
-  scroll-margin-block: var(--space-4);
 }
 th {
   color: var(--muted);

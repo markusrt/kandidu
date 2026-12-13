@@ -6,6 +6,7 @@ import {
   leadLinkIssues,
 } from "../../domain/lead";
 import { isHttpUrl } from "../../domain/profile";
+import { revealOnMount } from "../focus";
 import { useMessages } from "../i18n";
 import { useApp } from "../state";
 import {
@@ -288,7 +289,7 @@ function SourceEditor({
       />
       {onRemove &&
         (confirming ? (
-          <div className="confirm">
+          <div className="confirm" ref={revealOnMount}>
             <p>{t.removePrompt(n)}</p>
             <div className="actions compact">
               <button
