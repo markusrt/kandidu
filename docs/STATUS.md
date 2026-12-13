@@ -1067,10 +1067,43 @@
   scenario; its checks pass (unit 12, e2e `008-*` 31 passed / 1 skipped).
   `pnpm verify` on the final C3 tree: exit 0 (unit 451, e2e 268 passed / 24
   skipped; lint 22 warnings, all pre-existing).
-- Next action: coordinator UX review (T034) of the templates page (demo,
-  after download, own, rejected replacement), profile, start page, release
-  and package at 1280 and 360 px; fold in blocker and should-fix findings;
-  then GATE T035.
+- **Coordinator UX review C3 (T034, 2026-12-13):** no blocker, 2
+  should-fix, 1 nit; all three fixed.
+  - S1: a file that is not a Word file was announced only in the page banner,
+    out of view at 360 px. Now `FileField` takes an `error` slot: the message
+    (or the rejected-template issue list) sits right below the picker in
+    `role="alert"`, the input gets `aria-invalid` and `aria-describedby`; the
+    banner no longer shows it. Storage errors still use the banner.
+  - S2: with own templates on both cards nothing is open: "Vorlage ersetzen"
+    becomes secondary and the page link "Weiter zum Lebenslauf" is the one
+    filled action; while a card uses the demo, every card keeps one main
+    action and "Weiter" stays secondary. Spec FR-008 and SC-004 reworded,
+    clarification "Session 2026-12-13" added; named on the gate page.
+  - N1: card head "Eigene Vorlage aktiv:" bold, file name below in normal
+    weight with `overflow-wrap: anywhere`, date muted.
+  - Not changed: the CV step's PDF upload still reports file errors in the
+    page banner (not flagged; same pattern as before).
+  - New e2e in `008-setup`: inline error in view at 360 px with
+    `aria-invalid` and one copy only; both-own state with one main action.
+- **Local review C3 (subagent, read-only, on `git diff eac21bf`):** no
+  blocker. Fixed: "Vorlage wird geprüft …" stayed in the status after a
+  rejected file (now cleared; e2e checks it); focus fell to `<body>` when the
+  first own upload replaced the demo steps (now on the card heading; e2e);
+  "Speichern und weiter" could pull a person back who left the page while
+  saving (now only navigates when still on the profile). Nits fixed: stale
+  upload error after remove cleared; the inline catch covers only reading and
+  inspecting the file (a failed module load stays with the banner); unused
+  `common.next` removed; the SC-005 test reaches each main action with Tab
+  (`activate`); the current demo step's number is larger and in the accent
+  color. Not changed: none.
+- `pnpm verify` on the final C3 tree after both reviews: exit 0 (unit 451,
+  e2e 272 passed / 24 skipped; lint 22 warnings, all pre-existing).
+- GATE T035 prepared: gate page `specs/008-einstieg-einrichtung/review/C3.md`.
+  `pnpm models:check`: not applicable (Amp session, no Claude Code
+  transcripts); no tasks delegated besides the read-only review.
+- Next action: coordinator re-check of S1, S2, N1 at 360 px; then the owner's
+  C3 decision (accept, SC-001 with three test persons, the changed SC-004,
+  the two spec assumptions). Ship mode `auto-merge` (AGENTS.md rule).
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 

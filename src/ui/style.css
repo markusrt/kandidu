@@ -1291,8 +1291,11 @@ button.icon-button {
   box-shadow: inset 0 0 0 var(--border-width) var(--line);
 }
 /* 008 US3: template cards, state first, one main action (FR-008, FR-016). */
-.template-state {
-  font-weight: var(--weight-bold);
+.template-state .template-file,
+.template-state .hint {
+  display: block;
+}
+.template-state .template-file {
   overflow-wrap: anywhere;
 }
 .template-steps {
@@ -1302,6 +1305,11 @@ button.icon-button {
 }
 .template-steps > li::marker {
   font-weight: var(--weight-bold);
+}
+/* The next demo step is marked by more than the filled button (FR-016). */
+.template-steps > li[aria-current="step"]::marker {
+  color: var(--accent);
+  font-size: 1.15em;
 }
 .template-steps .file-field {
   margin-block: 0;

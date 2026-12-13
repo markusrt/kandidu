@@ -35,6 +35,10 @@ ohne Word oder LibreOffice gelingt.
 
 - Q: Sollen auch Demo-Vorlagen PDFs erzeugen, damit ein erster Durchlauf ohne Word oder LibreOffice möglich ist? → A: Ja (Owner, Chat 2026-12-02: „Q2: Ja“). Das ändert 003 FR-014, FR-015 und FR-017: Wo dort eine eigene Vorlage verlangt ist, genügt die aktive Vorlage, also auch die Demo-Vorlage (US5).
 
+### Session 2026-12-13
+
+- Q: Was ist auf der Vorlagen-Seite hervorgehoben, wenn beide Karten eine eigene Vorlage haben? → A: Dann ist dort nichts mehr offen: Die Karten haben nur nachrangige Aktionen (auch „Vorlage ersetzen“), hervorgehoben ist „Weiter zum Lebenslauf“. Solange eine Karte die Demo-Vorlage nutzt, hat jede Karte genau eine Hauptaktion und „Weiter“ ist nachrangig (UX-Review C3 S2 des Koordinators; dem Owner am Gate C3 vorgelegt).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - In einer Minute verstehen, was Kandidu tut (Priority: P1)
@@ -244,8 +248,10 @@ Lebenslauf aus den Demo-Vorlagen mit dem Datum des Tages.
 - **FR-007** (US2): Sind alle nötigen Punkte erledigt, MUST die Einrichtung von
   der Startseite verschwinden und wieder erscheinen, sobald ein nötiger Punkt
   offen ist.
-- **FR-008** (US3): Jede Vorlagenkarte MUST den aktiven Stand zuerst nennen und
-  genau eine nächste Handlung hervorheben; übrige Aktionen sind sichtbar
+- **FR-008** (US3): Jede Vorlagenkarte MUST den aktiven Stand zuerst nennen.
+  Solange eine Karte die Demo-Vorlage nutzt, hebt jede Karte genau eine
+  nächste Handlung hervor; nutzen alle Karten eigene Vorlagen, ist nur
+  „Weiter zum Lebenslauf“ hervorgehoben. Übrige Aktionen sind sichtbar
   nachrangig.
 - **FR-009** (US3): Die Vorlagen-Seite MUST den Nutzen einer eigenen Vorlage
   nennen, einschließlich der selbst erzeugten PDFs.
@@ -298,8 +304,10 @@ Lebenslauf-PDF, Projekte).
   noch etwas fehlt.
 - **SC-003**: Mit abgeschlossener Einrichtung steht auf der Startseite kein
   Einrichtungsblock.
-- **SC-004**: Auf jeder Einrichtungsseite und Vorlagenkarte ist in jedem
-  Zustand genau eine Schaltfläche als Hauptaktion hervorgehoben.
+- **SC-004**: Auf jeder Einrichtungsseite ist in jedem Zustand genau eine
+  Schaltfläche als Hauptaktion hervorgehoben; auf der Vorlagen-Seite genau
+  eine je Karte, solange eine Karte die Demo-Vorlage nutzt, sonst nur
+  „Weiter zum Lebenslauf“.
 - **SC-005**: Eine neue Person kommt von der Startseite bis zum ersten
   angelegten Projekt nur mit den jeweils hervorgehobenen Handlungen.
 - **SC-006**: Die automatische Barrierefreiheitsprüfung findet auf Startseite

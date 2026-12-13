@@ -11,7 +11,7 @@ import {
 } from "../../domain/profile";
 import { useMessages } from "../i18n";
 import { navigate } from "../router";
-import { useApp, useSnapshot } from "../state";
+import { currentPage, useApp, useSnapshot } from "../state";
 import { nowIso, todayIso } from "../time";
 import { useUnsavedGuard } from "../unsaved";
 
@@ -69,11 +69,13 @@ export function ProfileStep() {
       return;
     }
     const profile = createProfile(input, todayIso(), nowIso());
+    // Someone who moved on while saving is not pulled back to the templates.
+    const page = currentPage();
     const ok = await commit(
       (store) => store.saveProfile(profile),
       (s) => ({ ...s, profile }),
     );
-    if (ok) {
+    if (ok && page === currentPage()) {
       navigate({ name: "setup", step: "vorlagen" });
       // After the change, so the templates page shows and reads it (006 FR-012).
       announce(m.common.saved);

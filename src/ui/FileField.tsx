@@ -1,4 +1,4 @@
-import { type Ref, useId } from "react";
+import { type ReactNode, type Ref, useId } from "react";
 import { StorageWarning } from "./StorageWarning";
 
 /** Labeled file picker; resets after each pick so the same file can be chosen again. */
@@ -8,6 +8,7 @@ export function FileField({
   accept,
   disabled,
   primary = false,
+  error,
   storageWarning = true,
   inputRef,
   onFile,
@@ -20,6 +21,8 @@ export function FileField({
   disabled?: boolean;
   /** The picker is the page's or card's main action (008 FR-008). */
   primary?: boolean;
+  /** Why the last pick was not taken, shown right below the picker (008 C3 S1). */
+  error?: ReactNode;
   /** Warn before the upload when storage is almost full (FR-042). */
   storageWarning?: boolean;
   onFile: (file: File) => void;
@@ -35,7 +38,8 @@ export function FileField({
         type="file"
         accept={accept}
         disabled={disabled}
-        aria-describedby={`${id}-hint`}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-hint ${id}-error` : `${id}-hint`}
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
@@ -45,6 +49,11 @@ export function FileField({
       <p id={`${id}-hint`} className="hint">
         {hint}
       </p>
+      {error && (
+        <div id={`${id}-error`} role="alert">
+          {error}
+        </div>
+      )}
     </div>
   );
 }

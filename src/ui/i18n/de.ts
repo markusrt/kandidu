@@ -93,7 +93,6 @@ export const de = {
     working: "Bitte warten …",
     loaded: "Daten geladen.",
     back: "Zurück",
-    next: "Weiter",
     optional: "optional",
     required: "Pflichtfeld",
     download: "Herunterladen",
@@ -351,8 +350,9 @@ export const de = {
       "Mit einer eigenen Vorlage sehen Lebenslauf und Anschreiben so aus, wie du es willst, und enthalten deinen Text statt Beispieltext. Die PDFs erzeugt Kandidu daraus selbst, jeweils mit dem Datum des Tages.",
     kinds: { cv: "Lebenslauf", coverLetter: "Anschreiben" },
     activeDemo: "Aktiv: Demo-Vorlage",
-    activeOwn: (fileName: string, date: string) =>
-      `Eigene Vorlage aktiv: ${fileName}, hochgeladen am ${date}`,
+    activeOwn: "Eigene Vorlage aktiv:",
+    uploadedAt: (date: string) => `hochgeladen am ${date}`,
+    next: "Weiter zum Lebenslauf",
     downloadDemo: "Demo-Vorlage herunterladen",
     adjustStep:
       "In Word oder LibreOffice anpassen: Text und Aussehen ändern, die Platzhalter in geschweiften Klammern stehen lassen.",
