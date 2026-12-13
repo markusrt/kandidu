@@ -143,6 +143,39 @@ test("a file that is no Word file is reported in the card, right below the picke
   await expectNoSeriousViolations(page, "templates (rejected file)");
 });
 
+test("a file that is no PDF is reported in the CV step, right below the picker (C3 review, FR-016)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/#/einrichtung/lebenslauf");
+  const picker = page.getByLabel("Lebenslauf-PDF hochladen");
+  await picker.scrollIntoViewIfNeeded();
+  await picker.setInputFiles(textFile("Lebenslauf.pdf", "kein PDF"));
+
+  const error = page
+    .getByRole("alert")
+    .filter({ hasText: "keine gültige PDF-Datei" });
+  await expect(error).toBeInViewport();
+  await expect(picker).toHaveAttribute("aria-invalid", "true");
+  await expect(picker).toHaveAccessibleDescription(/keine gültige PDF-Datei/);
+  await expect(page.getByText("Das ist keine gültige PDF-Datei.")).toHaveCount(
+    1,
+  );
+  await expect(
+    page.getByText(/^Kein Lebenslauf-PDF hochgeladen/),
+  ).toBeVisible();
+
+  // A valid PDF clears the error.
+  await picker.setInputFiles(await pdfFile("Lebenslauf.pdf", 1));
+  await expect(page.getByRole("status")).toContainText(
+    "Lebenslauf-PDF gespeichert.",
+  );
+  await expect(picker).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText("Das ist keine gültige PDF-Datei.")).toHaveCount(
+    0,
+  );
+});
+
 test("with own templates on both cards moving on is the one main action (C3 review S2, SC-004)", async ({
   page,
 }) => {

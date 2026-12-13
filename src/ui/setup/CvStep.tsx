@@ -19,7 +19,7 @@ import {
   readPicked,
 } from "../files";
 import { focusOnMount, useReturnFocus } from "../focus";
-import { letterFormatter, useMessages } from "../i18n";
+import { errorMessage, letterFormatter, useMessages } from "../i18n";
 import { pdfAvailability } from "../isolation";
 import { PdfButton } from "../PdfButton";
 import { Link } from "../router";
@@ -33,6 +33,7 @@ export function CvStep() {
   const { running, run } = useTask();
   const [missing, setMissing] = useState<readonly string[]>([]);
   const [askDelete, setAskDelete] = useState(false);
+  const [fileError, setFileError] = useState("");
   const deleteFocus = useReturnFocus(askDelete);
   const uploadInput = useRef<HTMLInputElement>(null);
   const cv = findCvDocument(snapshot.documents);
@@ -89,10 +90,19 @@ export function CvStep() {
   }
 
   async function upload(file: File) {
+    setFileError("");
+    // A file that cannot be read is reported below the picker, not in the
+    // page banner out of view (008 C3 review S1); loading the PDF module
+    // and saving stay with the banner.
     const checked = await run(async () => {
-      const bytes = await readPicked(file, MAX_PDF_BYTES);
       const { inspectPdf } = await loadPdf();
-      return { bytes, info: await inspectPdf(bytes) };
+      try {
+        const bytes = await readPicked(file, MAX_PDF_BYTES);
+        return { bytes, info: await inspectPdf(bytes) };
+      } catch (cause) {
+        setFileError(errorMessage(cause, m));
+        return undefined;
+      }
     });
     if (!checked) return;
     const record: DocumentRecord = {
@@ -267,6 +277,9 @@ export function CvStep() {
           accept=".pdf,application/pdf"
           disabled={busy || running}
           inputRef={uploadInput}
+          error={
+            fileError ? <p className="field-error">{fileError}</p> : undefined
+          }
           onFile={(file) => void upload(file)}
         />
       </section>
