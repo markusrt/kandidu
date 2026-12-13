@@ -72,7 +72,7 @@ test("004: the own template downloads unchanged after a reload, only where one i
 
   // A rejected new upload leaves the active template in place (edge case).
   await card(page, "Lebenslauf")
-    .getByLabel("Eigene Vorlage für Lebenslauf hochladen (.docx)")
+    .getByLabel("Vorlage für Lebenslauf ersetzen (.docx)")
     .setInputFiles(docxFile("Kaputt.docx", [["{Unbekannt}"]]));
   await expect(card(page, "Lebenslauf").getByRole("alert")).toContainText(
     "Die Vorlage wurde nicht übernommen",
@@ -128,5 +128,7 @@ test("004: an unreadable stored template shows an error and starts no download",
     "Eine benötigte Datei fehlt im Speicher.",
   );
   expect(downloads).toBe(0);
-  await expect(card(page, "Lebenslauf")).toContainText(`Aktiv: ${FILE_NAME}`);
+  await expect(card(page, "Lebenslauf")).toContainText(
+    `Eigene Vorlage aktiv: ${FILE_NAME}`,
+  );
 });

@@ -1290,6 +1290,49 @@ button.icon-button {
   background: var(--paper);
   box-shadow: inset 0 0 0 var(--border-width) var(--line);
 }
+/* 008 US3: template cards, state first, one main action (FR-008, FR-016). */
+.template-state {
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+.template-steps {
+  display: grid;
+  gap: var(--space-3);
+  padding-left: var(--space-5);
+}
+.template-steps > li::marker {
+  font-weight: var(--weight-bold);
+}
+.template-steps .file-field {
+  margin-block: 0;
+}
+.template-tags {
+  margin-block: var(--space-4);
+}
+.template-tags summary {
+  cursor: pointer;
+  font-weight: var(--weight-bold);
+  min-height: var(--target-small);
+}
+.file-field.primary input[type="file"]::file-selector-button {
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-5);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+@media (hover: hover) {
+  .file-field.primary
+    input[type="file"]:not(:disabled)::file-selector-button:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--accent-ink);
+  }
+}
+.file-field.primary input[type="file"]:disabled::file-selector-button {
+  background: var(--page);
+  border-color: var(--line);
+  color: var(--muted);
+}
 
 /* 006 lead flow: the lead stepper shows each step's own state (done: check
    mark, next: thick accent ring). The generic and 009 stepper rules stay as

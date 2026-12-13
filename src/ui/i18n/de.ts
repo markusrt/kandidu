@@ -117,7 +117,6 @@ export const de = {
     label: "Hauptnavigation",
     home: "Start",
     setup: "Einrichtung",
-    placeholders: "Platzhalter",
     data: "Daten",
   },
 
@@ -345,21 +344,26 @@ export const de = {
   templates: {
     heading: "Vorlagen",
     intro:
-      "Kandidu füllt Word-Vorlagen (DOCX) mit deinen Daten. Lade dir die Demo-Vorlagen herunter, passe sie in Word oder LibreOffice an und lade sie wieder hoch.",
+      "Kandidu füllt Word-Vorlagen (DOCX) mit deinen Daten. Solange du keine eigene hochlädst, nutzt Kandidu die Demo-Vorlage.",
+    benefit:
+      "Mit einer eigenen Vorlage sehen Lebenslauf und Anschreiben so aus, wie du es willst, und enthalten deinen Text statt Beispieltext. Die PDFs erzeugt Kandidu daraus selbst, jeweils mit dem Datum des Tages.",
     kinds: { cv: "Lebenslauf", coverLetter: "Anschreiben" },
     activeDemo: "Aktiv: Demo-Vorlage",
     activeOwn: (fileName: string, date: string) =>
-      `Aktiv: ${fileName} (hochgeladen am ${date})`,
+      `Eigene Vorlage aktiv: ${fileName}, hochgeladen am ${date}`,
     downloadDemo: "Demo-Vorlage herunterladen",
+    adjustStep:
+      "In Word oder LibreOffice anpassen: Text und Aussehen ändern, die Platzhalter in geschweiften Klammern stehen lassen.",
     downloadOwn: "Eigene Vorlage herunterladen",
     uploadLabel: (kind: string) =>
       `Eigene Vorlage für ${kind} hochladen (.docx)`,
+    replaceLabel: (kind: string) => `Vorlage für ${kind} ersetzen (.docx)`,
     checking: "Vorlage wird geprüft …",
     accepted: "Vorlage geprüft und gespeichert.",
     rejectedHeading: "Die Vorlage wurde nicht übernommen",
     rejectedIntro:
       "Bitte korrigiere diese Stellen in Word und lade die Datei erneut hoch. Die bisher aktive Vorlage bleibt aktiv.",
-    usedHeading: "Verwendete Platzhalter",
+    usedSummary: (count: number) => `Verwendete Platzhalter (${count})`,
     noneUsed: "Diese Vorlage enthält keine Platzhalter.",
     removeOwn: "Eigene Vorlage entfernen",
     removePrompt:
@@ -400,6 +404,7 @@ export const de = {
 
   placeholderHelp: {
     heading: "Platzhalter in Vorlagen",
+    backToTemplates: "Zurück zu den Vorlagen",
     intro:
       "Ein Platzhalter ist ein Name in geschweiften Klammern, zum Beispiel {Vorname}. Beim Erzeugen ersetzt Kandidu ihn durch deinen Wert. Formatierung (fett, Schriftart, Farbe) bleibt erhalten.",
     rules: [

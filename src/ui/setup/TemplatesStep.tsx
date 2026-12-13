@@ -23,14 +23,19 @@ export function TemplatesStep() {
     <>
       <h1>{m.templates.heading}</h1>
       <p>{m.templates.intro}</p>
+      <p>{m.templates.benefit}</p>
       <p>
         <Link to={{ name: "placeholders" }}>{m.templates.helpLink}</Link>
       </p>
       {TEMPLATE_KINDS.map((kind) => (
         <TemplateCard key={kind} kind={kind} />
       ))}
+      {/* Secondary: each card carries its own main action (SC-004). */}
       <p>
-        <Link to={{ name: "setup", step: "lebenslauf" }} className="button">
+        <Link
+          to={{ name: "setup", step: "lebenslauf" }}
+          className="button secondary"
+        >
           {m.common.next}
         </Link>
       </p>
@@ -45,6 +50,8 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
   const { running, run } = useTask();
   const [issues, setIssues] = useState<readonly TemplateIssue[]>([]);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  // After the demo download, uploading is the next demo step (US3 AS1).
+  const [downloaded, setDownloaded] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const removeButton = useRef<HTMLButtonElement>(null);
 
@@ -64,6 +71,7 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
         kind === "cv" ? m.demo.cv : m.demo.coverLetter,
       );
       downloadBytes(bytes, m.templates.demoFileName(kindLabel), DOCX_MIME);
+      setDownloaded(true);
     });
   }
 
@@ -118,12 +126,37 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
     }
   }
 
+  const accept =
+    ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  const issueList = issues.length > 0 && (
+    <div className="issues" role="alert">
+      <h3>{m.templates.rejectedHeading}</h3>
+      <p>{m.templates.rejectedIntro}</p>
+      <ul>
+        {issues.map((issue) => (
+          <li key={`${issue.code}-${issue.tag ?? ""}-${issue.context ?? ""}`}>
+            {issueText(issue, m)}
+            {issue.suggestion && (
+              <> {m.templates.suggestion(issue.suggestion)}</>
+            )}
+            {issue.context && issue.context !== issue.tag && (
+              <span className="hint">
+                {" "}
+                {m.templates.context(issue.context)}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+
   return (
-    <section className="card" aria-labelledby={headingId}>
+    <section className="card template-card" aria-labelledby={headingId}>
       <h2 id={headingId} ref={heading} tabIndex={-1}>
         {kindLabel}
       </h2>
-      <p>
+      <p className="template-state">
         {record
           ? m.templates.activeOwn(
               record.fileName,
@@ -131,71 +164,31 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
             )
           : m.templates.activeDemo}
       </p>
-      <div className="actions">
-        <button
-          type="button"
-          className="secondary"
-          disabled={running}
-          onClick={() => void downloadDemo()}
-        >
-          {m.templates.downloadDemo}
-        </button>
-        {record && (
-          <button
-            type="button"
-            className="secondary"
-            disabled={running}
-            onClick={() => void downloadOwn(record.fileId, record.fileName)}
-          >
-            {m.templates.downloadOwn}
-          </button>
-        )}
-      </div>
-      <FileField
-        label={m.templates.uploadLabel(kindLabel)}
-        hint={m.fileLimits.docx}
-        accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        disabled={busy || running}
-        onFile={(file) => void upload(file)}
-      />
-      {issues.length > 0 && (
-        <div className="issues" role="alert">
-          <h3>{m.templates.rejectedHeading}</h3>
-          <p>{m.templates.rejectedIntro}</p>
-          <ul>
-            {issues.map((issue) => (
-              <li
-                key={`${issue.code}-${issue.tag ?? ""}-${issue.context ?? ""}`}
-              >
-                {issueText(issue, m)}
-                {issue.suggestion && (
-                  <> {m.templates.suggestion(issue.suggestion)}</>
-                )}
-                {issue.context && issue.context !== issue.tag && (
-                  <span className="hint">
-                    {" "}
-                    {m.templates.context(issue.context)}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {record && (
+      {record ? (
         <>
-          <h3>{m.templates.usedHeading}</h3>
-          {record.tags.length === 0 ? (
-            <p>{m.templates.noneUsed}</p>
-          ) : (
-            <ul className="tag-list">
-              {record.tags.map((tag) => (
-                <li key={tag}>
-                  <code>{`{${tag}}`}</code>
-                </li>
-              ))}
-            </ul>
-          )}
+          <FileField
+            primary
+            label={m.templates.replaceLabel(kindLabel)}
+            hint={m.fileLimits.docx}
+            accept={accept}
+            disabled={busy || running}
+            onFile={(file) => void upload(file)}
+          />
+          {issueList}
+          <details className="template-tags">
+            <summary>{m.templates.usedSummary(record.tags.length)}</summary>
+            {record.tags.length === 0 ? (
+              <p>{m.templates.noneUsed}</p>
+            ) : (
+              <ul className="tag-list">
+                {record.tags.map((tag) => (
+                  <li key={tag}>
+                    <code>{`{${tag}}`}</code>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
           {confirmRemove ? (
             <div className="confirm" role="alert">
               <p>{m.templates.removePrompt}</p>
@@ -219,17 +212,60 @@ function TemplateCard({ kind }: { kind: TemplateKind }) {
               </div>
             </div>
           ) : (
-            <button
-              type="button"
-              className="secondary"
-              disabled={busy}
-              ref={removeButton}
-              onClick={() => setConfirmRemove(true)}
-            >
-              {m.templates.removeOwn}
-            </button>
+            <div className="actions">
+              <button
+                type="button"
+                className="secondary"
+                disabled={running}
+                onClick={() => void downloadOwn(record.fileId, record.fileName)}
+              >
+                {m.templates.downloadOwn}
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={running}
+                onClick={() => void downloadDemo()}
+              >
+                {m.templates.downloadDemo}
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                ref={removeButton}
+                onClick={() => setConfirmRemove(true)}
+              >
+                {m.templates.removeOwn}
+              </button>
+            </div>
           )}
         </>
+      ) : (
+        <ol className="template-steps">
+          <li aria-current={downloaded ? undefined : "step"}>
+            <button
+              type="button"
+              className={downloaded ? "secondary" : undefined}
+              disabled={running}
+              onClick={() => void downloadDemo()}
+            >
+              {m.templates.downloadDemo}
+            </button>
+          </li>
+          <li>{m.templates.adjustStep}</li>
+          <li aria-current={downloaded ? "step" : undefined}>
+            <FileField
+              primary={downloaded}
+              label={m.templates.uploadLabel(kindLabel)}
+              hint={m.fileLimits.docx}
+              accept={accept}
+              disabled={busy || running}
+              onFile={(file) => void upload(file)}
+            />
+            {issueList}
+          </li>
+        </ol>
       )}
     </section>
   );

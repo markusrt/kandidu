@@ -1023,8 +1023,27 @@
   attempt 1 only. Live https://markusrt.github.io/kandidu/ returns 200 and
   shows the new intro ("So funktioniert Kandidu"); the bundle contains
   `so-funktionierts` and "Einrichtung starten".
-- Next action: C3 (US3 T025–T027, US4 T028–T031, polish T032–T034, GATE
-  T035) on branch `008-einstieg-einrichtung-c3`.
+- **C3 in progress** on `008-einstieg-einrichtung-c3`, rebased onto `main`
+  `eac21bf` (owner, chat 2026-12-10: "Erst 008 C3 abschließen, dann das
+  Backlog").
+- **US3 done (T025–T027, FR-008–FR-011, FR-015, FR-016, SC-004):** template
+  cards name the state first ("Aktiv: Demo-Vorlage" / "Eigene Vorlage aktiv:
+  Name, hochgeladen am …"). Demo: three numbered steps; the download is the
+  main action until it ran in this session, then the upload
+  (`aria-current="step"`). Own: "Vorlage für … ersetzen" is the main action
+  (`FileField primary`, filled picker button); download own, download demo,
+  and remove are secondary; used placeholders sit in `<details>`. The page
+  names the benefit (own look, PDFs dated by Kandidu). The page "Weiter" is
+  secondary so each card keeps one main action. "Platzhalter" left the main
+  navigation; `#/platzhalter` stays and links back to the templates. The
+  remove confirmation is unchanged (its open-position issue is backlog, per
+  the coordinator). Checks: lint (22 warnings, all pre-existing), typecheck,
+  unit 451 passed; e2e `008-setup`, `004-template-download`,
+  `c1-lead-journey`, `pdf-generation` 33 passed / 5 skipped; `design`,
+  `c2-a11y`, `c3-manage`, `008-start`, `008-demo-pdf` passed (chromium).
+  Existing tests now use the "ersetzen" label, the folded placeholders, and
+  "Eigene Vorlage aktiv:".
+- Next action: US4 (T028–T031), then polish T032–T034 and GATE T035.
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 

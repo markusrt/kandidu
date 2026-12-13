@@ -60,7 +60,12 @@ async function uploadTemplates(
     if (!paragraphs) continue;
     await page
       .getByRole("region", { name: kind, exact: true })
-      .getByLabel(`Eigene Vorlage für ${kind} hochladen (.docx)`)
+      // Upload in the demo state, "ersetzen" once an own template is active.
+      .getByLabel(
+        new RegExp(
+          `^(Eigene Vorlage für ${kind} hochladen|Vorlage für ${kind} ersetzen) \\(\\.docx\\)$`,
+        ),
+      )
       .setInputFiles(docxFile(`Meine_${kind}.docx`, paragraphs));
     await expect(page.getByRole("status")).toContainText(
       "Vorlage geprüft und gespeichert.",

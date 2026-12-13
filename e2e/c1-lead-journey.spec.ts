@@ -77,6 +77,8 @@ test("C1 journey: profile → templates → CV → project → prompt → answer
   await expect(page.getByRole("status")).toContainText(
     "Vorlage geprüft und gespeichert.",
   );
+  // The used placeholders are folded (008 FR-010).
+  await cover.getByText("Verwendete Platzhalter").click();
   await expect(
     cover.getByRole("list").getByText("{Vorname}", { exact: true }),
   ).toBeVisible();
