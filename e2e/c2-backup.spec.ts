@@ -12,6 +12,7 @@ import {
   zipEntries,
 } from "./fixtures";
 import {
+  alerts,
   createProject,
   gotoLeadStep,
   gotoProjectStep,
@@ -217,7 +218,7 @@ test("C2 backup: import asks before replacing, and invalid or newer backups chan
   await page
     .getByRole("button", { name: "Ja, aktuellen Stand ersetzen" })
     .click();
-  await expect(page.getByRole("alert")).toContainText(
+  await expect(alerts(page)).toContainText(
     "keine Kandidu-Sicherung. Es wurde nichts geändert.",
   );
 
@@ -229,9 +230,7 @@ test("C2 backup: import asks before replacing, and invalid or newer backups chan
   await page
     .getByRole("button", { name: "Ja, aktuellen Stand ersetzen" })
     .click();
-  await expect(page.getByRole("alert")).toContainText(
-    "neueren Kandidu-Version",
-  );
+  await expect(alerts(page)).toContainText("neueren Kandidu-Version");
   expect(await projectTitles(page)).toEqual(["Stand B", "Stand A"]);
 
   // Confirmed: the backup replaces everything.

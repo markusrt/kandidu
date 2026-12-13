@@ -542,9 +542,13 @@ ol.item-list {
 .banner.failure p {
   margin: 0;
 }
+/* 011 US3: an empty notice region stays in the accessibility tree, so screen
+   readers watch it before its first text; it has no height and its margins
+   collapse through it, so the page does not move (FR-007). */
 .live:empty,
 .live-alert:empty {
-  display: none;
+  padding: 0;
+  margin: 0;
 }
 .live {
   color: var(--ok);

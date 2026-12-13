@@ -9,6 +9,7 @@ import {
 } from "./fixtures";
 import {
   addProjectLink,
+  alerts,
   copyPrompt,
   createProject,
   gotoLeadStep,
@@ -143,9 +144,7 @@ test("C2 multi: partial import takes over only the valid entries", async ({
   const answer = page.getByLabel("Antwort des Sprachmodells");
   await answer.fill(text);
   await page.getByRole("button", { name: "Antwort einlesen" }).click();
-  await expect(page.getByRole("alert")).toContainText(
-    "Eintrag 2: Firmenname fehlt.",
-  );
+  await expect(alerts(page)).toContainText("Eintrag 2: Firmenname fehlt.");
   await expect(answer).toHaveValue(text);
   await page
     .getByRole("button", {
@@ -161,9 +160,9 @@ test("C2 multi: partial import takes over only the valid entries", async ({
   await gotoProjectStep(page, "Antwort");
   await answer.fill(text);
   await page.getByRole("button", { name: "Antwort einlesen" }).click();
-  await expect(page.getByRole("alert")).toContainText("schon eingelesen");
+  await expect(alerts(page)).toContainText("schon eingelesen");
   await page.getByRole("button", { name: "Abbrechen" }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(alerts(page)).toHaveCount(0);
   await gotoProjectStep(page, "Leads");
   await expect(page.locator("tbody tr")).toHaveCount(2);
 });

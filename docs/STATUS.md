@@ -60,7 +60,25 @@
   too (cards, cards, compact, table at 360/480/640/1280). Evidence,
   Chromium without retries: whole `e2e/007-lead-list-widths.spec.ts` 17
   passed; that test and "delete still asks" ×10: 20/20.
-- Next action: US3 T006, tests first on `41fd5c3`.
+- US3 done 2026-12-13 (T006–T008). Empty `.live`/`.live-alert` lose padding
+  and margin instead of `display: none`: they stay in the accessibility
+  tree, have 0 px height, and their margins collapse through them. Evidence,
+  Chromium without retries, block "011 notice regions" (both projects):
+  - T006 on `41fd5c3` (scratch worktree, new test file): 4 of 4 failed
+    (desktop and Pixel 7): no status region found on a fresh page
+    (expected 1, received 0).
+  - With the change both pass: one empty status and one empty alert region
+    by role on home, setup and a lead page, 0 px high; the h1 stands at
+    the same position as with the old `display: none` rule (SC-005,
+    measured in the same page by toggling that rule); "Gespeichert." appears
+    in the element that existed before the save, with its old padding.
+  - T008: the first full e2e run with the change had 22 failures (11 tests
+    × 2 projects), all page-wide `getByRole("alert")` that now also found
+    the empty region (strict mode, or one alert too many in counts). New
+    helper `alerts(page)` in `e2e/flows.ts` (alerts with text) replaces
+    those 21 calls in 8 files; assertions unchanged. The 9 affected files:
+    104 passed, 32 skipped.
+- Next action: T009, `pnpm verify`, captures, UX review.
 
 ## 010-lead-liste-layout (parallel feature, started 2026-12-09)
 

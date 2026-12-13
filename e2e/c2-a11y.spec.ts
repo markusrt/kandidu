@@ -13,6 +13,7 @@ import {
 } from "./fixtures";
 import {
   activate,
+  alerts,
   createProjectWithLeads,
   editReviewSection,
   openLead,
@@ -201,7 +202,7 @@ test("C2 a11y: axe finds no critical or serious violations in the main views", a
     .getByLabel("Antwort des Sprachmodells")
     .fill(await readFixture("invalid-missing-company"));
   await page.getByRole("button", { name: "Antwort einlesen" }).click();
-  await expect(page.getByRole("alert")).toContainText("Eintrag 1");
+  await expect(alerts(page)).toContainText("Eintrag 1");
   await expectNoSeriousViolations(page, "parse errors");
 });
 
@@ -232,7 +233,7 @@ test("C3 a11y: the links block of the lead review, also with errors", async ({
     .getByRole("form", { name: "Neue Quelle" })
     .getByRole("button", { name: "Speichern" })
     .click();
-  await expect(page.getByRole("alert")).toHaveCount(2);
+  await expect(alerts(page)).toHaveCount(2);
   await expectNoSeriousViolations(page, "links block with errors");
 });
 

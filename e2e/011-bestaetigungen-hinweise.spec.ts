@@ -17,6 +17,7 @@ import {
   openHome,
   openLead,
   openStatusAndHistory,
+  profileLabel,
   setupReleasedLead,
   uploadCvPdf,
 } from "./flows";
@@ -120,7 +121,9 @@ test.describe("011 confirmations open fully in view (US1)", () => {
 
     await page.setViewportSize({ width: 360, height: 800 });
     await open.click();
-    const height = await box.evaluate((el) => el.getBoundingClientRect().height);
+    const height = await box.evaluate(
+      (el) => el.getBoundingClientRect().height,
+    );
     await cancelIn(page).click();
     await page.setViewportSize({
       width: 360,
@@ -338,5 +341,73 @@ test.describe("011 confirmations open fully in view (US1)", () => {
       open: () =>
         page.getByRole("button", { name: "Antwort einlesen" }).click(),
     });
+  });
+});
+
+/**
+ * The page's two notice regions are in the accessibility tree while empty,
+ * have no height, and the heading stands where it stood when they were
+ * `display: none` (FR-007, SC-004, SC-005).
+ */
+async function expectEmptyRegions(page: Page, view: string): Promise<void> {
+  for (const role of ["status", "alert"] as const) {
+    const region = page.getByRole(role);
+    await expect(region, `${role} on ${view}`).toHaveCount(1);
+    await expect(region, `${role} on ${view}`).toBeEmpty();
+    expect(
+      await region.evaluate((el) => el.getBoundingClientRect().height),
+      `${role} height on ${view}`,
+    ).toBe(0);
+  }
+  const heading = page.getByRole("heading", { level: 1 });
+  const top = () => heading.evaluate((el) => el.getBoundingClientRect().top);
+  const shown = await top();
+  const hidden = await page.addStyleTag({
+    content: ".live:empty, .live-alert:empty { display: none !important; }",
+  });
+  expect(await top(), `heading on ${view}`).toBe(shown);
+  await hidden.evaluate((el) => (el as Element).remove());
+}
+
+test.describe("011 notice regions exist before their text (US3)", () => {
+  test("empty regions on home, setup and a lead take no space", async ({
+    page,
+  }) => {
+    await openHome(page);
+    await expectEmptyRegions(page, "home");
+    await page.goto("/#/einrichtung/profil");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Persönliche Daten",
+    );
+    await expectEmptyRegions(page, "setup");
+    await createProjectWithLeads(page, "valid-plain");
+    await openLead(page, "Beispiel GmbH");
+    await expectEmptyRegions(page, "lead");
+  });
+
+  test("a notice appears in the region that was already there", async ({
+    page,
+  }) => {
+    await page.goto("/#/einrichtung/profil");
+    const status = page.getByRole("status");
+    await expect(status).toHaveCount(1);
+    await status.evaluate((el) => {
+      el.dataset.probe = "before";
+    });
+    for (const [label, value] of Object.entries(PROFILE)) {
+      await page.getByLabel(profileLabel(label)).fill(value);
+    }
+    await page.getByRole("button", { name: "Speichern und weiter" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Vorlagen",
+    );
+    await expect(status).toHaveText("Gespeichert.");
+    await expect(page.locator('[data-probe="before"]')).toHaveText(
+      "Gespeichert.",
+    );
+    // Styled as before: padding and margins only go while it is empty.
+    expect(
+      await status.evaluate((el) => getComputedStyle(el).paddingTop),
+    ).not.toBe("0px");
   });
 });

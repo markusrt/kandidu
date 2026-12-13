@@ -11,6 +11,7 @@ import {
 } from "./fixtures";
 import {
   addProjectLink,
+  alerts,
   copyPrompt,
   createProject,
   createProjectWithLeads,
@@ -284,7 +285,7 @@ test("C2 recovery: a retried response import keeps its response, so pasting it a
   ).toHaveCount(1);
   await answer.fill(`${text}\n `);
   await page.getByRole("button", { name: "Antwort einlesen" }).click();
-  await expect(page.getByRole("alert")).toContainText("schon eingelesen");
+  await expect(alerts(page)).toContainText("schon eingelesen");
   await gotoProjectStep(page, "Leads");
   await expect(page.locator("tbody tr")).toHaveCount(1);
 });
@@ -411,9 +412,7 @@ test("C2 storage: almost full storage warns before uploads; a denied persistence
   await page
     .getByRole("button", { name: "Speicher dauerhaft anfordern" })
     .click();
-  await expect(page.getByRole("alert")).toContainText(
-    "dauerhaften Speicher abgelehnt",
-  );
+  await expect(alerts(page)).toContainText("dauerhaften Speicher abgelehnt");
 
   // Every upload field warns before a file is chosen.
   for (const route of [

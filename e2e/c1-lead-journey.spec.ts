@@ -14,6 +14,7 @@ import {
   zipEntries,
 } from "./fixtures";
 import {
+  alerts,
   copyPrompt,
   createProjectWithLeads,
   editReviewSection,
@@ -73,7 +74,7 @@ test("C1 journey: profile → templates → CV → project → prompt → answer
     "Eigene Vorlage für Anschreiben hochladen (.docx)",
   );
   await coverInput.setInputFiles(coverTemplate("{Vornahme}"));
-  await expect(page.getByRole("alert")).toContainText("Meinten Sie {Vorname}?");
+  await expect(alerts(page)).toContainText("Meinten Sie {Vorname}?");
   await expect(cover).toContainText("Aktiv: Demo-Vorlage");
   await coverInput.setInputFiles(coverTemplate("{Vorname}"));
   await expect(page.getByRole("status")).toContainText(
@@ -136,13 +137,11 @@ test("C1 journey: profile → templates → CV → project → prompt → answer
   const truncated = await readFixture("invalid-truncated");
   await answer.fill(truncated);
   await submit.click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(alerts(page)).toBeVisible();
   await expect(answer).toHaveValue(truncated);
   await answer.fill(await readFixture("invalid-missing-company"));
   await submit.click();
-  await expect(page.getByRole("alert")).toContainText(
-    "Eintrag 1: Firmenname fehlt.",
-  );
+  await expect(alerts(page)).toContainText("Eintrag 1: Firmenname fehlt.");
   const valid = await readFixture("valid-fenced");
   await answer.fill(valid);
   await submit.click();
@@ -151,7 +150,7 @@ test("C1 journey: profile → templates → CV → project → prompt → answer
   // The same answer again asks first instead of duplicating leads (FR-021).
   await answer.fill(valid);
   await submit.click();
-  await expect(page.getByRole("alert")).toContainText("schon eingelesen");
+  await expect(alerts(page)).toContainText("schon eingelesen");
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await expect(answer).toHaveValue(valid);
   await page.getByRole("link", { name: "Zu den Leads" }).click();
@@ -197,9 +196,7 @@ test("C1 journey: profile → templates → CV → project → prompt → answer
   await gotoLeadStep(page, "Freigabe");
   const coverUpload = page.getByLabel("Anschreiben-PDF hochladen");
   await coverUpload.setInputFiles(textFile("kaputt.pdf", "kein pdf"));
-  await expect(page.getByRole("alert")).toContainText(
-    "Das ist keine gültige PDF-Datei.",
-  );
+  await expect(alerts(page)).toContainText("Das ist keine gültige PDF-Datei.");
   await coverUpload.setInputFiles(
     await pdfFile("Anschreiben.pdf", 1, { width: 500 }),
   );
