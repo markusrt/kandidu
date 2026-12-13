@@ -1,5 +1,36 @@
 # Current handoff
 
+## 012-status-verlauf-aufraeumen (parallel feature, started 2026-12-13)
+
+- Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (chat
+  2026-12-13). Owner decision, verbatim: "Alles wie empfohlen, 1 und 2
+  parallel starten" (one date format for the app; drop the "Aktueller
+  Stand" card with a new focus target). Amp thread
+  T-01a2710a-5600-7686-8db1-92f4395c79d5.
+- Branch: **`012-status-verlauf-aufraeumen`** (local, from `origin/main`
+  `41fd5c3`). Number 012 set explicitly: 011 runs in parallel and is not on
+  `main` yet.
+- **Delivery Mode: Light** (one C3 gate), set by the brief. Reason: dates
+  and one card on a proven page; no workflow or data change.
+- Ship mode: **`auto-merge`** (AGENTS.md owner rule). Before shipping:
+  rebase on `origin/main` (011 changes live regions and confirmations),
+  rerun `pnpm verify`.
+- Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked), pnpm
+  10.34.7 via corepack, Playwright Chromium. Model routing: Amp session;
+  `pnpm models:check` not applicable; no `[ROUTINE]` tasks.
+- Spec decision (no marker): date form "1. Dez. 2026", with time "14. Jan.
+  2027, 10:30" (reasons in the spec overview). Not asked: the brief asked
+  for a clarify question only if readability or room at 360 px argued
+  against it. Open risk: the lead-list table may turn compact earlier;
+  009 SC-002 decides (T005); if it fails, the owner gets the question.
+- Before the change (`41fd5c3`, Chromium, 360×780): after "Versendet" the
+  page scrolls to "Aktueller Stand" (scrollY 172); the notice "Status
+  geändert" is above the window.
+- Analyze (by hand, 2026-12-13): FR-001–FR-010 and SC-001–SC-005 covered by
+  T001–T010 (table in tasks.md); no constitution conflict; no dependency,
+  schema or backup change. No gaps.
+- Next action: implement US1 (T001–T005).
+
 ## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (chat
