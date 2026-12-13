@@ -5,7 +5,7 @@ import { tagsInUse } from "../../domain/tags";
 import { MAX_PDF_BYTES } from "../../files/errors";
 import { FileField } from "../FileField";
 import { loadPdf, readPicked } from "../files";
-import { focusOnMount } from "../focus";
+import { focusOnMount, revealOnMount } from "../focus";
 import { useMessages } from "../i18n";
 import { useApp, useSnapshot, useTask } from "../state";
 import { newId, nowIso } from "../time";
@@ -385,7 +385,7 @@ function DeleteConfirm({
   }
 
   return (
-    <div className="confirm" role="alert">
+    <div className="confirm" role="alert" ref={revealOnMount}>
       <p>{m.evidence.deleteHeading(document.name)}</p>
       {usage.length === 0 ? (
         <p>{m.evidence.notUsed}</p>

@@ -14,6 +14,7 @@ import {
   setResponseDraft,
 } from "../../domain/project";
 import { parseResponse } from "../../llm/parse";
+import { revealOnMount } from "../focus";
 import { type Messages, useMessages } from "../i18n";
 import { Link } from "../router";
 import { useApp } from "../state";
@@ -239,7 +240,7 @@ export function ResponseStep({ project }: { project: Project }) {
             {m.response.submit}
           </button>
           {confirmDuplicate && duplicate && (
-            <div className="confirm" role="alert">
+            <div className="confirm" role="alert" ref={revealOnMount}>
               <p>
                 {m.response.duplicatePrompt(
                   m.format.timestamp(duplicate.receivedAt),

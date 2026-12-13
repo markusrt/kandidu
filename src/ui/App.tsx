@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { KandiduStore } from "../storage/port";
 import { BackupImport } from "./data/BackupImport";
 import { DataPage } from "./data/DataView";
-import { focusOnMount, useReturnFocus } from "./focus";
+import { focusOnMount, revealOnMount, useReturnFocus } from "./focus";
 import { Home } from "./Home";
 import { Intro } from "./Intro";
 import { errorMessage, useMessages } from "./i18n";
@@ -187,7 +187,7 @@ function Recovery({ cause }: { cause: unknown }) {
       <p>{m.backup.recoveryHint}</p>
       <BackupImport hasData />
       {confirming && (
-        <fieldset className="confirm" role="alert">
+        <fieldset className="confirm" role="alert" ref={revealOnMount}>
           <legend>{m.recovery.resetStart}</legend>
           <p>{m.recovery.resetPrompt}</p>
           <div className="actions">

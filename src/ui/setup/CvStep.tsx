@@ -18,7 +18,7 @@ import {
   loadPdf,
   readPicked,
 } from "../files";
-import { focusOnMount, useReturnFocus } from "../focus";
+import { focusOnMount, revealOnMount, useReturnFocus } from "../focus";
 import { errorMessage, letterFormatter, useMessages } from "../i18n";
 import { pdfAvailability } from "../isolation";
 import { PdfButton } from "../PdfButton";
@@ -227,7 +227,7 @@ export function CvStep() {
         </p>
         {cv &&
           (askDelete ? (
-            <div className="confirm" role="alert">
+            <div className="confirm" role="alert" ref={revealOnMount}>
               <p>
                 {fallback === "own"
                   ? m.cv.deletePromptOwnTemplate

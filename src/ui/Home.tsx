@@ -3,7 +3,7 @@ import { findCvDocument } from "../domain/documents";
 import { nextDate, statusCounts } from "../domain/overview";
 import { createProject, PROJECT_TITLE_MAX } from "../domain/project";
 import { type SetupKey, setupItems } from "../domain/setup";
-import { focusOnMount } from "./focus";
+import { focusOnMount, revealOnMount } from "./focus";
 import { IntroContent } from "./Intro";
 import { errorMessage, useMessages } from "./i18n";
 import { pdfAvailability } from "./isolation";
@@ -203,7 +203,7 @@ export function Home() {
                     )}
                   </div>
                   {deleting === project.id ? (
-                    <div className="confirm" role="alert">
+                    <div className="confirm" role="alert" ref={revealOnMount}>
                       <p>
                         {m.home.deletePrompt(
                           project.title,

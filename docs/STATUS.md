@@ -31,7 +31,30 @@
   schema or backup change; no open marker. Open question for the
   coordinator (not blocking): the project delete text on the home page also
   omits the leads' preparation notes (not in the brief).
-- Next action: US1 T001, tests first on `41fd5c3`.
+- US1 done 2026-12-13 (T001–T004). `revealOnMount` in `src/ui/focus.ts`
+  (box `scrollIntoView({ block: "nearest" })`) on all 14 confirmation boxes;
+  the lead list's own helper and the `.lead-list .confirm` rule are gone,
+  `.confirm` has `scroll-margin-block: var(--space-4)`. Evidence, Chromium
+  without retries, new file `e2e/011-bestaetigungen-hinweise.spec.ts`:
+  - T001 on `41fd5c3` (built from the unchanged `src`, new test file):
+    13 of 13 failed, each at 1280 and 360 px (box not fully in view; room
+    below the box 1280/360 px, negative = cut off): project delete −29/−29,
+    back to review −13/−13, status undo −13/−13, comment delete −29/−29,
+    switch to generated cover −29/−29, recovery reset −13/−13, Daten reset
+    −13/−13, backup replace −104/−194 (half the box below the edge), CV
+    delete −29/−29, evidence delete −29/−29, template remove −13/−5, source
+    remove −13/−13, duplicate answer −84/−136 (half the box). Focus
+    assertions passed on `41fd5c3` (focus targets unchanged, FR-002).
+  - With the change: the 13 tests and the whole
+    `e2e/007-lead-list-widths.spec.ts` (010 confirmation test included)
+    30 passed; the 011 file with the FR-003/FR-004 guard 14 passed. The
+    guard (box in view does not scroll; box taller than the window keeps
+    "Abbrechen" in view) also passes on `41fd5c3` (scratch worktree), as
+    intended: it protects behavior, it does not prove the defect.
+  - T004 (SC-002): the 011 file ×10 (`--repeat-each 10`, 2 workers on 4
+    cores): 140/140 passed; the 010 tests "the last lead's delete
+    confirmation opens fully in view" and "delete still asks" ×10: 20/20.
+- Next action: US2 T005.
 
 ## 010-lead-liste-layout (parallel feature, started 2026-12-09)
 

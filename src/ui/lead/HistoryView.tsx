@@ -20,7 +20,7 @@ import {
   undoLast,
 } from "../../domain/lifecycle";
 import { isHttpUrl } from "../../domain/profile";
-import { focusOnMount } from "../focus";
+import { focusOnMount, revealOnMount } from "../focus";
 import { errorMessage, type Messages, useMessages } from "../i18n";
 import { Link } from "../router";
 import { useApp } from "../state";
@@ -460,7 +460,7 @@ export function HistoryView({ lead }: { lead: Lead }) {
         )}
         {undoEntry &&
           (askUndo ? (
-            <div className="confirm" role="alert">
+            <div className="confirm" role="alert" ref={revealOnMount}>
               <p>
                 {(undoEntry.status === "ready"
                   ? m.history.undoPromptReady
@@ -614,7 +614,7 @@ export function HistoryView({ lead }: { lead: Lead }) {
                   </p>
                   <p className="comment-text">{comment.text}</p>
                   {deleting === comment.id ? (
-                    <div className="confirm" role="alert">
+                    <div className="confirm" role="alert" ref={revealOnMount}>
                       <p>{m.history.deletePrompt}</p>
                       <div className="actions">
                         <button

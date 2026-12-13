@@ -20,7 +20,7 @@ import {
   loadPdf,
   readPicked,
 } from "../files";
-import { focusOnMount, useReturnFocus } from "../focus";
+import { focusOnMount, revealOnMount, useReturnFocus } from "../focus";
 import { errorMessage, letterFormatter, useMessages } from "../i18n";
 import { pdfAvailability } from "../isolation";
 import { Link, type Route } from "../router";
@@ -295,7 +295,7 @@ export function GateStep({ lead }: { lead: Lead }) {
           </p>
           {lead.status === "ready" &&
             (askBack ? (
-              <div className="confirm" role="alert">
+              <div className="confirm" role="alert" ref={revealOnMount}>
                 <p>
                   {lead.coverLetterPdf
                     ? m.gate.backPrompt
@@ -359,7 +359,7 @@ export function GateStep({ lead }: { lead: Lead }) {
               </p>
               {coverGenerates &&
                 (askClear ? (
-                  <div className="confirm" role="alert">
+                  <div className="confirm" role="alert" ref={revealOnMount}>
                     <p>{m.gate.clearPrompt}</p>
                     <div className="actions">
                       <button

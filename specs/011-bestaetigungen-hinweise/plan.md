@@ -19,9 +19,10 @@ Playwright inside the slice. Set by the coordinator's brief (2026-12-13).
   move no focus and are not scrolled at all. 010 fixed only the lead list
   with a local `scrollIntoViewOnMount`. **Fix**: one stable ref callback
   `revealOnMount` in `src/ui/focus.ts` on every confirmation box: it calls
-  `scrollIntoView({ block: "nearest" })` on the box and then, if the focus is
-  already inside the box, on the focused element, so a box taller than the
-  window keeps its focused button visible (FR-003). `.confirm` gets
+  `scrollIntoView({ block: "nearest" })` on the box. For a box taller than
+  the window whose button already took focus (and so is in view), "nearest"
+  aligns the box's lower edge, so the focused button stays visible (FR-003;
+  a test guards it). `.confirm` gets
   `scroll-margin-block: var(--space-4)` (the 010 value, now for every box);
   the 010 rule `.lead-list .confirm` and the lead list's own helper go.
 - **(b) Lead delete text (US2).** `leads.deletePrompt` in `src/ui/i18n/de.ts`
