@@ -88,7 +88,7 @@ test("C3 lifecycle: sent, two interviews and acceptance fill the history", async
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   await expect(historyItems(page).nth(5)).toContainText("Zusage");
-  await expect(historyItems(page).nth(5)).toContainText("2. April 2027");
+  await expect(historyItems(page).nth(5)).toContainText("2. Apr. 2027");
   await expect(page.getByText("Status: Zusage")).toBeVisible();
 
   await page.reload();

@@ -29,7 +29,31 @@
 - Analyze (by hand, 2026-12-13): FR-001–FR-010 and SC-001–SC-005 covered by
   T001–T010 (table in tasks.md); no constitution conflict; no dependency,
   schema or backup change. No gaps.
-- Next action: implement US1 (T001–T005).
+- US1 (T001–T004) done 2026-12-13. `de.ts` has one short-month style for
+  `format.date` (UTC day), `format.day` (local day of an instant),
+  `format.dateTime`, `format.timestamp`; `format.shortDate`,
+  `leads.activityDate`, `leads.nextShort` removed; the letter keeps "18.
+  Oktober 2026" / "30.04.2001" through `letter.date`/`letter.birthDate`.
+  The lead list shows one appointment text in every layout. Evidence:
+  unit formatter tests failed on the old catalog ("1. Dezember 2026", "14.
+  Januar 2027 um 10:05"), pass now (453 unit tests); new
+  `e2e/012-status-verlauf.spec.ts` US1 test passes (Paket, Verlauf,
+  Vorbereitung, Start, lead list cards and table, CV page). Updated only
+  date text in e2e 006, 007, c3-lifecycle.
+- **T005 open: owner question (sent to the coordinator 2026-12-13).**
+  Sweep (Chromium, reload every 10 px, 680–1100 px, one appointment):
+  three leads cards→compact 740 (was 720), →table 850 (was 820); long
+  titles 920 (was 900), **1020 (was 1000, 009 SC-002)**. Recommendation A:
+  one form, 009 SC-002 becomes 1020 px; B: table keeps the numeric forms.
+  The 009 expectations in e2e/007 are set to A (marked pending); the whole
+  007 file then passes (17 passed, Chromium). Spec `## Clarifications`
+  holds the question.
+- Run of e2e 007/006/c3-lifecycle/c3-manage with 4 workers while a sweep
+  ran: besides the date expectations, two failures from load and
+  infrastructure: 010 "without the font … after the wait" 1283 ms > 1200 ms
+  (010 nit N5, load sensitive) and a missing trace file on mobile 006
+  SC-006. Alone ×3 with 1 worker: 12/12 passed.
+- Next action: US2 (T006–T008) while T005 waits for the owner.
 
 ## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
 

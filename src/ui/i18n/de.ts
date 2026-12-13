@@ -5,39 +5,38 @@ import type { DemoParagraph } from "../../files/demoTemplates";
 // words and letter phrases, lives here. Parameterized text is a function so a
 // translator controls word order.
 
-const dateFormat = new Intl.DateTimeFormat("de-DE", {
+// 012 FR-001, FR-002: one form for every date the app shows, "1. Dez. 2026",
+// with a time only where one is stored: "14. Jan. 2027, 10:30".
+const day = {
   day: "numeric",
-  month: "long",
+  month: "short",
   year: "numeric",
-  timeZone: "UTC",
-});
-const shortDateFormat = new Intl.DateTimeFormat("de-DE", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const timestampFormat = new Intl.DateTimeFormat("de-DE", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
-const activityDateFormat = new Intl.DateTimeFormat("de-DE", {
-  dateStyle: "medium",
-});
-const shortDateTimeFormat = new Intl.DateTimeFormat("de-DE", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
+} as const;
+const time = { hour: "2-digit", minute: "2-digit" } as const;
+/** Calendar days and local date-times are stored without a zone. */
+const dateFormat = new Intl.DateTimeFormat("de-DE", {
+  ...day,
   timeZone: "UTC",
 });
 const dateTimeFormat = new Intl.DateTimeFormat("de-DE", {
+  ...day,
+  ...time,
+  timeZone: "UTC",
+});
+/** Instants are shown in the device's zone. */
+const dayFormat = new Intl.DateTimeFormat("de-DE", day);
+const timestampFormat = new Intl.DateTimeFormat("de-DE", { ...day, ...time });
+// The cover letter follows letter convention, not the app (012 FR-005).
+const letterDateFormat = new Intl.DateTimeFormat("de-DE", {
   day: "numeric",
   month: "long",
   year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
+  timeZone: "UTC",
+});
+const letterBirthDateFormat = new Intl.DateTimeFormat("de-DE", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
   timeZone: "UTC",
 });
 const numberFormat = new Intl.NumberFormat("de-DE", {
@@ -64,8 +63,10 @@ export const de = {
   documentTitle: "Kandidu",
 
   format: {
+    /** A stored `YYYY-MM-DD` day. */
     date: (iso: string) => dateFormat.format(isoToDate(iso)),
-    shortDate: (iso: string) => shortDateFormat.format(isoToDate(iso)),
+    /** The local day of an instant, without time (007 FR-005). */
+    day: (iso: string) => dayFormat.format(new Date(iso)),
     timestamp: (iso: string) => timestampFormat.format(new Date(iso)),
     /** A local `YYYY-MM-DDTHH:mm` value, shown as typed (no zone shift). */
     dateTime: (local: string) =>
@@ -522,6 +523,10 @@ export const de = {
   },
 
   letter: {
+    /** "18. Oktober 2026" for `YYYY-MM-DD`. */
+    date: (iso: string) => letterDateFormat.format(isoToDate(iso)),
+    /** "30.04.2001" for `YYYY-MM-DD`. */
+    birthDate: (iso: string) => letterBirthDateFormat.format(isoToDate(iso)),
     female: (title: string, lastName: string) =>
       `Sehr geehrte Frau ${title ? `${title} ` : ""}${lastName},`,
     male: (title: string, lastName: string) =>
@@ -821,11 +826,6 @@ export const de = {
       actions: "Aktionen",
     },
     none: "–",
-    /** Local date of the last activity, without time (007 FR-005). */
-    activityDate: (iso: string) => activityDateFormat.format(new Date(iso)),
-    /** Next appointment in the table: "14.01.2027, 10:30" (007 FR-005). */
-    nextShort: (local: string) =>
-      shortDateTimeFormat.format(new Date(`${local}:00Z`)),
     filterLabel: "Status anzeigen",
     filterAll: "Alle",
     sortLabel: "Sortieren nach",

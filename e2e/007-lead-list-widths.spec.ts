@@ -295,7 +295,7 @@ test.describe("007 lead list widths", () => {
     // Last activity: a date on one line, no time (FR-005, FR-006).
     const activity = table.locator('td[data-label="Letzte Aktivität"]').first();
     await expect(activity).toBeVisible();
-    await expect(activity).toHaveText(/^\d{2}\.\d{2}\.\d{4}$/);
+    await expect(activity).toHaveText(/^\d{1,2}\. \S+ \d{4}$/);
     await expectNoViolations(page, "cards");
 
     // The delete confirmation is fully visible and usable in every layout.
@@ -320,16 +320,16 @@ test.describe("007 lead list widths", () => {
     const table = page.getByRole("table");
     await expect(table.getByRole("columnheader")).toHaveText(COLUMNS);
     const activity = table.getByRole("cell").filter({
-      hasText: /^\d{2}\.\d{2}\.\d{4}$/,
+      hasText: /^\d{1,2}\. \S+ \d{4}$/,
     });
     await expect(activity).toHaveCount(3);
-    // The appointment is short and on one line in tables, long in cards
-    // (FR-005, review S1).
+    // The appointment stands on one line in tables, in the app's one date
+    // form in every layout (FR-005, 012 FR-003).
     await addInterview(page, "Muster AG");
     const next = table.locator('td[data-label="Nächster Termin"]').filter({
       hasText: "2099",
     });
-    await expect(next).toHaveText("14.01.2099, 10:30");
+    await expect(next).toHaveText("14. Jan. 2099, 10:30");
     expect(
       await next.evaluate((cell) => {
         const range = document.createRange();
@@ -339,7 +339,7 @@ test.describe("007 lead list widths", () => {
     ).toBe(1);
     await setWidth(page, 480);
     await expectLayout(page, "cards");
-    await expect(next).toHaveText("14. Januar 2099 um 10:30");
+    await expect(next).toHaveText("14. Jan. 2099, 10:30");
     await setWidth(page, 1280);
     // The date stands on one line (FR-005).
     const lines = await activity.first().evaluate((cell) => {
@@ -445,25 +445,27 @@ test.describe("009 lead list full width", () => {
     [
       "valid-three-leads",
       "Muster AG",
-      // SC-001: a table from 720 px on, all columns from 820 px.
+      // SC-001: a table from 740 px on, all columns from 850 px; 20 and 30
+      // px later than before 012's one date form (pending owner decision).
       [
-        [700, "cards"],
-        [720, "compact"],
-        [800, "compact"],
-        [820, "table"],
+        [720, "cards"],
+        [740, "compact"],
+        [830, "compact"],
+        [850, "table"],
         [1600, "table"],
       ],
     ],
     [
       "valid-long-titles",
       "Stadtwerke Musterstadt Verkehrs- und Versorgungsgesellschaft mbH",
-      // SC-002: a table from 900 px on, all columns from 1000 px. Between
-      // 970 and 990 px the boundary depends on the pixel ratio (UX N1).
+      // SC-002: a table from 920 px on, all columns from 1020 px (1000
+      // before 012's one date form, pending owner decision). Near the
+      // boundary it depends on the pixel ratio (UX N1).
       [
-        [880, "cards"],
-        [900, "compact"],
-        [960, "compact"],
-        [1000, "table"],
+        [900, "cards"],
+        [920, "compact"],
+        [980, "compact"],
+        [1020, "table"],
         [1600, "table"],
       ],
     ],

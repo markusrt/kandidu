@@ -12,6 +12,19 @@
 
 **Input**: User description: Auftrag des Koordinators (Chat 2026-12-13): „Status und Verlauf aufräumen“, aus zwei Backlog-Punkten. Owner-Entscheidung (wörtlich): „Alles wie empfohlen, 1 und 2 parallel starten“. (1) Ein Datumsformat für die ganze App; heute stehen „01.12.2026“ und „1. Dezember 2026“ nebeneinander, Beispiel des Koordinators an den Owner: „1. Dez. 2026“. Uhrzeiten bleiben, wo sie heute stehen; ein Datum in einem Eingabefeld bleibt bei der Browser-Darstellung. (2) Die Karte „Aktueller Stand“ auf „Status und Verlauf“ fällt weg, weil sie nur das Status-Abzeichen darüber wiederholt (006, local-review N3). Sie ist heute das Fokusziel nach einer Statusänderung; die Spec braucht ein neues Fokusziel, die Änderung wird weiter angesagt, ein e2e-Test belegt Fokus und Ansage.
 
+## Clarifications
+
+### Session 2026-12-13
+
+- Q: Soll auch die Tabelle der Lead-Liste die neue Form zeigen? Gemessen
+  kostet sie dort etwa 20 px: Mit langen Namen erscheinen alle Spalten erst
+  ab 1020 statt 1000 px (009 SC-002), bei drei üblichen Leads ab 850 statt
+  820 px. (Empfehlung A: ja, eine Form in der ganzen App, 009 SC-002 heißt
+  dann „ab 1020 px“; B: die Tabelle behält „14.01.2027, 10:30“ und
+  „13.12.2026“ wie 007 FR-005) → A: offen, an den Owner über den
+  Koordinator gestellt; bis zur Antwort gilt die Empfehlung A als
+  Arbeitsstand (FR-003).
+
 ## Overview
 
 Die App zeigt Daten heute in drei Schreibweisen: „01.12.2026“ (Versanddatum im
@@ -149,7 +162,9 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
 - **FR-003** (US1): Die Regel gilt auch für die Lead-Liste: letzte
   Aktivität und nächster Termin in Tabelle und Karten. Die Angabe MUST in der
   Tabelle in einer Zeile stehen (007 FR-005), und Karten, kompakte und volle
-  Tabelle MUST weiter nach den Regeln aus 007, 009 und 010 erscheinen.
+  Tabelle MUST weiter nach den Regeln aus 007, 009 und 010 erscheinen. Die
+  längere Form verschiebt die gemessenen Grenzen um 20 bis 30 px (siehe
+  Clarifications; Entscheidung des Owners offen).
 - **FR-004** (US1): Datumsfelder zur Eingabe MUST unverändert bleiben
   (Browser-Darstellung).
 - **FR-005** (US1): Daten in erzeugten Dokumenten (Platzhalter „Datum“ und

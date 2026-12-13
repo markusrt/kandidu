@@ -300,16 +300,12 @@ export function LeadList({ project }: { project: Project }) {
                           </span>
                         </td>
                         <td data-label={columns.next}>
-                          {/* Tables show the short form on one line (007
-                              FR-005); cards keep the long form. */}
                           {next
-                            ? layout === "cards"
-                              ? m.format.dateTime(next.dateTime)
-                              : m.leads.nextShort(next.dateTime)
+                            ? m.format.dateTime(next.dateTime)
                             : m.leads.none}
                         </td>
                         <td data-label={columns.activity}>
-                          {m.leads.activityDate(lead.updatedAt)}
+                          {m.format.day(lead.updatedAt)}
                         </td>
                         <td data-label={columns.actions}>
                           <button

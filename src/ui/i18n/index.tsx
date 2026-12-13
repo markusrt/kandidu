@@ -58,8 +58,8 @@ export function errorMessage(cause: unknown, messages: Messages): string {
 /** Letter wording for the domain's letter data builder. */
 export function letterFormatter(messages: Messages): LetterFormatter {
   return {
-    longDate: messages.format.date,
-    shortDate: messages.format.shortDate,
+    longDate: messages.letter.date,
+    shortDate: messages.letter.birthDate,
     salutation: (kind, contact) => {
       const title = contact?.title?.trim() ?? "";
       const lastName = contact?.lastName?.trim() ?? "";

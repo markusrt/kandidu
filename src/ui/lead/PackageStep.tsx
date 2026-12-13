@@ -670,8 +670,7 @@ function Sending({
           )}
         </>
       ) : (
-        // Short date like the deadline above (UX review C2 N3).
-        sent?.date && <p>{t.sentOn(m.format.shortDate(sent.date))}</p>
+        sent?.date && <p>{t.sentOn(m.format.date(sent.date))}</p>
       )}
     </section>
   );

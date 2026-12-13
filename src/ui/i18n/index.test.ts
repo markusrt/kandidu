@@ -98,6 +98,24 @@ describe("demo templates (FR-003)", () => {
   );
 });
 
+describe("date wording (012 FR-001, FR-002)", () => {
+  it("shows every date as day, short month and year", () => {
+    expect(de.format.date("2026-12-01")).toBe("1. Dez. 2026");
+    expect(de.format.date("2026-09-30")).toBe("30. Sept. 2026");
+    expect(de.format.date("2027-03-15")).toBe("15. März 2027");
+  });
+
+  it("adds the time only where a time is stored", () => {
+    expect(de.format.dateTime("2027-01-14T10:05")).toBe("14. Jan. 2027, 10:05");
+    // Instants are shown in the device's zone, so build one from local parts.
+    const local = new Date(2026, 11, 13, 9, 30);
+    expect(de.format.timestamp(local.toISOString())).toBe(
+      "13. Dez. 2026, 09:30",
+    );
+    expect(de.format.day(local.toISOString())).toBe("13. Dez. 2026");
+  });
+});
+
 describe("letter wording", () => {
   it("builds German salutations and dates", () => {
     const fmt = letterFormatter(de);
