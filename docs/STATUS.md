@@ -2012,10 +2012,16 @@
   verify, pages-check and deploy success; live URL answered 200. This
   record is the first commit of local branch `ux-review-2026-12-d` (from
   `eac21bf`); it reaches `main` with the next PR of this thread.
-- Next action: ask the owner which backlog items become features. UX-review
-  the 008
-  C3 preview before its gate; present its gate page to the owner and pass
-  his answer on verbatim.
+- **Owner answer on the order (chat 2026-12-10, verbatim):** "Erst 008 C3
+  abschließen, dann das Backlog". The 008 thread had not started C3 (branch
+  `008-einstieg-einrichtung-c3` on `4fa30ff`, idle, no open question). It was
+  told to rebase onto `eac21bf` (010, 006 C3 and the docs PR are on `main`),
+  to start US3, to raise any success notice of "Speichern und weiter" after
+  navigation (006 US5), not to rework the templates confirmation (backlog),
+  and to send its preview before GATE T035.
+- Next action: UX-review the 008 C3 preview when it arrives; present its
+  gate page to the owner and pass his answer on verbatim; after its ship,
+  ask the owner which backlog items become features.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
