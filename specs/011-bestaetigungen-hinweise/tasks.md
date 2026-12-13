@@ -41,9 +41,9 @@ a test that fails on `41fd5c3` without retries before the fix (owner brief).
 
 **Goal**: The status and alert regions are in the accessibility tree while empty, take no space, and receive their text in place.
 
-- [ ] T006 [US3] e2e/011-bestaetigungen-hinweise.spec.ts: on a fresh page one empty status and one empty alert region exist by role and are 0 px high; saving shows "Gespeichert." in the same element; an error notice appears in the alert region; h1 top of home, a lead page and setup equals the value measured on `41fd5c3` (SC-004, SC-005, FR-007, FR-008). Run on `41fd5c3` and record
-- [ ] T007 [US3] src/ui/style.css: empty `.live`/`.live-alert` lose padding and margins instead of `display: none` (plan (c))
-- [ ] T008 [US3] Narrow alert locators and alert counts in existing e2e tests that now also see the empty region (plan R4); assertions unchanged
+- [x] T006 [US3] e2e/011-bestaetigungen-hinweise.spec.ts: on a fresh page one empty status and one empty alert region exist by role and are 0 px high; saving shows "Gespeichert." in the same element; an error notice appears in the alert region; h1 top of home, a lead page and setup equals the value measured on `41fd5c3` (SC-004, SC-005, FR-007, FR-008). Run on `41fd5c3` and record
+- [x] T007 [US3] src/ui/style.css: empty `.live`/`.live-alert` lose padding and margins instead of `display: none` (plan (c))
+- [x] T008 [US3] Narrow alert locators and alert counts in existing e2e tests that now also see the empty region (plan R4); assertions unchanged
 
 ---
 

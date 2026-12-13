@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
+  alerts,
   createProject,
   createProjectWithLeads,
   gotoProjectStep,
@@ -41,7 +42,7 @@ async function expectNoViolations(page: Page, view: string) {
 async function expectDeleteConfirm(page: Page, view: string) {
   const button = page.getByRole("button", { name: "Löschen: Lead Muster AG" });
   await button.click();
-  await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
+  await expect(alerts(page)).toBeInViewport({ ratio: 1 });
   await expect(
     page.getByRole("button", { name: "Ja, Lead löschen" }),
   ).toBeVisible();
@@ -623,12 +624,10 @@ test.describe("010 lead list measuring", () => {
       await expectLayout(page, name);
       await remove.click();
       await expect(cancel, name).toBeFocused();
-      await expect(page.getByRole("alert")).toContainText(
+      await expect(alerts(page)).toContainText(
         "seine Notiz zur Vorbereitung, seine Pakete",
       );
-      await expect
-        .soft(page.getByRole("alert"), name)
-        .toBeInViewport({ ratio: 1 });
+      await expect.soft(alerts(page), name).toBeInViewport({ ratio: 1 });
       await cancel.click();
       await expect(remove, name).toBeFocused();
     }

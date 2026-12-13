@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { splitRuns } from "../src/files/testing/docxFixture";
 import { docxFile, expect, PROFILE, pdfFile, test } from "./fixtures";
 import {
+  alerts,
   createProjectWithLeads,
   fillProfile,
   gotoProjectStep,
@@ -271,10 +272,10 @@ test("C3 manage: deleting a lead removes it and its cover letter file (FR-037, S
 
   // Cancel keeps the lead and returns focus to the row's button.
   await deleteButton.click();
-  await expect(page.getByRole("alert")).toContainText("Beispiel GmbH");
+  await expect(alerts(page)).toContainText("Beispiel GmbH");
   await expect(page.getByRole("button", { name: "Abbrechen" })).toBeFocused();
   await page.getByRole("button", { name: "Abbrechen" }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(alerts(page)).toHaveCount(0);
   await expect(deleteButton).toBeFocused();
   await expect(companies(page)).toHaveCount(3);
   expect(leadByCompany(await dumpDatabase(page), "Beispiel GmbH").id).toBe(
@@ -330,7 +331,7 @@ test("C3 manage: deleting a project removes its leads and files, keeps the rest 
     name: "Löschen: Projekt Projekt A",
   });
   await deleteButton.click();
-  const alert = page.getByRole("alert");
+  const alert = alerts(page);
   await expect(alert).toContainText("1 Lead");
   await expect(alert).toContainText("1 gespeicherte Antwort");
   await expect(page.getByRole("button", { name: "Abbrechen" })).toBeFocused();

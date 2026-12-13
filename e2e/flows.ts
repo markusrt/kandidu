@@ -65,6 +65,14 @@ export async function copyPrompt(page: Page): Promise<void> {
   await expect(next).toBeVisible();
 }
 
+/**
+ * Alerts on the page that say something. The app's notice region is an alert
+ * that stays in the accessibility tree while empty (011 US3), so a bare
+ * `getByRole("alert")` would also find it.
+ */
+export const alerts = (page: Page): Locator =>
+  page.getByRole("alert").filter({ hasText: /\S/ });
+
 export async function openLead(page: Page, company: string): Promise<void> {
   await page.getByRole("link", { name: company }).click();
   await expect(page.getByText(company).first()).toBeVisible();
