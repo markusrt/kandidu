@@ -2702,8 +2702,25 @@
   the status buttons. Pre-existing, reported by 012: "Vor Ort"/"Online"
   radios 702×44 px with a 12 px label at 1280 px (measured here too); put
   to the owner with the recommendation to fix it in 012.
-- Next action: pass the owner's answers (A/B, radios) to 012 verbatim;
-  re-check S1; then present the 012 gate; follow 011.
+  Re-check (`1e5a889`): deadline and start show "31. Jan. 2027" and
+  "1. Sept. 2027" on Paket, Prüfen and Vorbereitung, next to "Versendet am
+  13. Dez. 2026."; N1 is pre-existing (two fieldset borders, same on
+  `41fd5c3`), left as is. No open findings.
+- 011 UX review (branch `011-bestaetigungen-hinweise`, gate commit
+  `0988188`, local), 2026-12-13: its 8 images and its portal in Chromium
+  de-DE. Lead delete opened with "Löschen" at the bottom edge: 360×740 card
+  208-500 px; 800×700 and 1280×720 the dashed confirmation ends near
+  703 px (the table row reaches 705/725, the box does not); focus on
+  "Abbrechen", back on "Löschen" after cancel; no sideways scroll. Empty
+  status and alert regions are display:block, visible, 0 px high;
+  "Gespeichert." appears in role=status after saving the profile. No
+  blocker or should-fix; optional nit: the delete text says "0 Kommentare"
+  and names the preparation note even when there is none.
+- Both gates presented to the owner together, with the recommended ship
+  order 011 then 012 (011's `alerts(page)` helper and empty alert region
+  affect 012's tests).
+- Next action: pass the owner's answers to 011 and 012 verbatim; follow
+  both ships in order; verify PRs, main runs and live URL.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
