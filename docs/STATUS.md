@@ -54,7 +54,13 @@
   - T004 (SC-002): the 011 file ×10 (`--repeat-each 10`, 2 workers on 4
     cores): 140/140 passed; the 010 tests "the last lead's delete
     confirmation opens fully in view" and "delete still asks" ×10: 20/20.
-- Next action: US2 T005.
+- US2 done 2026-12-13 (T005). `leads.deletePrompt` names "seine Notiz zur
+  Vorbereitung" again (006 C1 N3). The 010 test "the last lead's delete
+  confirmation opens fully in view" now checks the text and runs at 360 px
+  too (cards, cards, compact, table at 360/480/640/1280). Evidence,
+  Chromium without retries: whole `e2e/007-lead-list-widths.spec.ts` 17
+  passed; that test and "delete still asks" ×10: 20/20.
+- Next action: US3 T006, tests first on `41fd5c3`.
 
 ## 010-lead-liste-layout (parallel feature, started 2026-12-09)
 
