@@ -1113,9 +1113,22 @@
 - GATE T035 prepared: gate page `specs/008-einstieg-einrichtung/review/C3.md`.
   `pnpm models:check`: not applicable (Amp session, no Claude Code
   transcripts); no tasks delegated besides the read-only review.
-- Next action: coordinator re-check of S1, S2, N1 at 360 px; then the owner's
-  C3 decision (accept, SC-001 with three test persons, the changed SC-004,
-  the two spec assumptions). Ship mode `auto-merge` (AGENTS.md rule).
+- Coordinator re-check after the edge-case fix: no open points.
+- **C3 decision (owner, chat 2026-12-13, relayed verbatim by the coordinator
+  thread T-01a23578-c538-731b-9580-20ee32e62c08):** "Alles annehmen wie
+  empfohlen, SC-001 noch nicht getestet". The recommendations it refers to:
+  (1) accept C3, ship `auto-merge`; (2) accept the changed highlight
+  (SC-004/FR-008: with own templates on both cards only "Weiter zum
+  Lebenslauf" is filled); (3) the demo CV does not count as done (assumption
+  confirmed); (4) "Platzhalter" stays out of the main navigation (assumption
+  confirmed); (5) SC-001 not tested yet. No feedback file. GATE T035 ticked.
+- **Open with the owner: SC-001** (three test persons understand the start
+  page in a minute) is not tested; it does not block the ship.
+- Next action (state after the merge): feature 008 (US1–US5) is live on
+  `main` and GitHub Pages; only SC-001 with test persons remains open with the
+  owner. The coordinator decides the backlog next (owner, 2026-12-10: "Erst
+  008 C3 abschließen, dann das Backlog"). The C3 ship result is recorded on
+  the next branch from the updated `main`.
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 
