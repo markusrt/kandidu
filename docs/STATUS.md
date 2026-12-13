@@ -2421,8 +2421,26 @@
   parallel, Light mode, ship mode auto-merge; (3) runs as a tooling fix in
   a third thread; (4) stays open as accepted nits; (5) this branch ships
   now.
-- Next action: ship this docs branch; follow 011, 012 and the ship-script
-  fix; UX-review each preview before its gate.
+- Threads started 2026-12-13 (orb, `anthropic/claude-opus-5-5`, effort
+  medium): 011 T-01a2710a-4a77-7427-98ff-81906b459113, 012
+  T-01a2710a-5600-7686-8db1-92f4395c79d5, ship-script fix
+  T-01a2710a-7cdb-72d9-9dc7-00755183ab4f. 011 and 012 send their preview
+  and gate page here before the owner sees them; the ship-script thread
+  reports its ship.
+- Docs PR shipped 2026-12-13: PR
+  [#26](https://github.com/markusrt/kandidu/pull/26), both `verify` checks
+  green, rebase-merged, `main` at `8c999c9`. `main` run
+  [49158875748](https://github.com/markusrt/kandidu/actions/runs/49158875748):
+  verify and pages-check success, but `deploy` failed in three attempts
+  with "Deployment failed, try again later." (error_count 10); the
+  `github-pages` artifact was deleted before each rerun, and githubstatus
+  showed Pages operational. `pnpm ship` exit 1. The PR changes only
+  `docs/STATUS.md`, so the live site (still `41fd5c3`'s build, 200) serves
+  the same app. The next merge deploys again; the case went to the
+  ship-script thread. This record is the first commit of local branch
+  `ux-review-2026-12-e` (from `8c999c9`).
+- Next action: follow 011, 012 and the ship-script fix; UX-review each
+  preview before its gate; check that the next `main` deploy succeeds.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
