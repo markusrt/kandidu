@@ -2666,8 +2666,31 @@
   the same app. The next merge deploys again; the case went to the
   ship-script thread. This record is the first commit of local branch
   `ux-review-2026-12-e` (from `8c999c9`).
-- Next action: follow 011, 012 and the ship-script fix; UX-review each
-  preview before its gate; check that the next `main` deploy succeeds.
+- Ship-script fix shipped 2026-12-13 (thread
+  T-01a2710a-7cdb-72d9-9dc7-00755183ab4f, tooling only, no spec): PR
+  [#27](https://github.com/markusrt/kandidu/pull/27), rebase-merged, `main`
+  at `d8c35ee`. `main` run
+  [49163080742](https://github.com/markusrt/kandidu/actions/runs/49163080742):
+  verify, pages-check and deploy success on attempt 1 (so the Pages
+  failure of the docs PR did not repeat); live URL 200. `pnpm ship` now
+  retries at most 3 times per step, logged as `ship: retry n/3 (<step>)`:
+  `gh` HTTP 401/408/429/5xx and network errors, watch commands that stop
+  while checks or runs are still going (GitHub's state decides), expired
+  waits, and the Pages deploy errors "No/Multiple artifacts named
+  github-pages" and "Deployment failed, try again later." (deletes the
+  run's `github-pages` artifacts, then `gh run rerun --failed`; exit 1 with
+  a hint after 3 reruns). Red or cancelled checks, merge conflicts and
+  other failures still exit 1 at once. `pnpm test` now also runs
+  `scripts/*.test.mjs`. Not tested against real GitHub failures: the retry
+  paths are covered by unit tests on real log lines and a fake-`gh`
+  simulation (8 scenarios). Thread archived.
+- 012 asked (2026-12-13) whether the lead list table also uses the new
+  date form "1. Dez. 2026": that moves the full-table threshold for long
+  names from 1000 px to 1020 px (009 SC-002). Recommended A (one form
+  app-wide, SC-002 becomes 1020 px); asked the owner, 012 continues with A
+  meanwhile.
+- Next action: pass the owner's A/B answer to 012 verbatim; follow 011 and
+  012; UX-review each preview before its gate.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
