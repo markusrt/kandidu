@@ -326,8 +326,9 @@ Lebenslauf-PDF, Projekte).
   besteht nur aus Platzhaltern und ist für echte Bewerbungen brauchbar.
 - Ein Probelauf mit Demo-Vorlagen wird nicht gesperrt, nur gekennzeichnet
   (FR-019); die Person bestätigt die Freigabe wie bisher selbst.
-- SC-001 prüft der Owner mit Testpersonen am Gate; automatisch prüfbar sind
-  SC-002 bis SC-007.
+- SC-001 prüft der Owner mit Testpersonen; automatisch prüfbar sind
+  SC-002 bis SC-007. Stand Gate C3 (2026-12-13): SC-001 noch nicht getestet,
+  offen beim Owner; der Ship wartet nicht darauf.
 - Die Einführung braucht keinen eigenen gespeicherten Zustand; sie richtet sich
   danach, ob es Projekte gibt.
 - Texte bleiben deutsch und in der Du-Form.
