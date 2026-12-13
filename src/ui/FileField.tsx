@@ -1,6 +1,15 @@
 import { type ReactNode, type Ref, useId } from "react";
 import { StorageWarning } from "./StorageWarning";
 
+/**
+ * Brings a new upload error into view: a picker tapped at the bottom of a
+ * phone screen would otherwise show it below the fold (008 C3 review).
+ * Focus stays put; role=alert announces it. Stable, so it runs on mount only.
+ */
+function revealError(element: HTMLDivElement | null): void {
+  element?.scrollIntoView({ block: "nearest" });
+}
+
 /** Labeled file picker; resets after each pick so the same file can be chosen again. */
 export function FileField({
   label,
@@ -50,7 +59,7 @@ export function FileField({
         {hint}
       </p>
       {error && (
-        <div id={`${id}-error`} role="alert">
+        <div id={`${id}-error`} role="alert" ref={revealError}>
           {error}
         </div>
       )}
