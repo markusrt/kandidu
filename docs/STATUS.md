@@ -1124,11 +1124,18 @@
   confirmed); (5) SC-001 not tested yet. No feedback file. GATE T035 ticked.
 - **Open with the owner: SC-001** (three test persons understand the start
   page in a minute) is not tested; it does not block the ship.
-- Next action (state after the merge): feature 008 (US1–US5) is live on
-  `main` and GitHub Pages; only SC-001 with test persons remains open with the
-  owner. The coordinator decides the backlog next (owner, 2026-12-10: "Erst
-  008 C3 abschließen, dann das Backlog"). The C3 ship result is recorded on
-  the next branch from the updated `main`.
+- **C3 shipped (2026-12-13):** PR https://github.com/markusrt/kandidu/pull/25,
+  both PR `verify` runs green, rebase-merged; `main` at `41fd5c3`. Main run
+  https://github.com/markusrt/kandidu/actions/runs/49151431788: verify,
+  pages-check, and deploy green on the first attempt; `ship` exit 0. Live
+  https://markusrt.github.io/kandidu/ returns 200; the bundle contains
+  "Weiter zum Lebenslauf", "Speichern und weiter", and "Lebenslauf (PDF
+  optional)", and the navigation shows Start, Einrichtung, Daten.
+- Next action: feature 008 (US1–US5) is done and live; only SC-001 with test
+  persons remains open with the owner. The coordinator decides the backlog
+  next (owner, 2026-12-10: "Erst 008 C3 abschließen, dann das Backlog"). This
+  record (008 thread commit `3868828`) reaches `main` with the
+  coordinator's docs branch.
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 
@@ -2055,9 +2062,15 @@
   "Platzhalter" is not in the nav. SC-001 (three-person test) stays open
   with the owner and does not block the ship. Passed on verbatim to the
   008 thread with the request to ship and report back.
-- Next action: wait for the 008 C3 ship report; verify PR, main run and
-  live URL; then present the backlog to the owner with a recommendation
-  per item.
+- 008 C3 ship verified by the coordinator (2026-12-13): PR #25 merged,
+  `main` at `41fd5c3`, main run 49151431788 success (verify, pages-check,
+  deploy); live https://markusrt.github.io/kandidu/ returns 200 and its
+  bundle has "Weiter zum Lebenslauf", "Speichern und weiter" and
+  "Lebenslauf (PDF optional)". Feature 008 is complete; its ship record is
+  carried on this branch, and the 008 thread is archived (owner's standing
+  request to archive finished threads).
+- Next action: owner decides the backlog (presented 2026-12-13 with a
+  recommendation per item) and whether this docs branch ships now.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
