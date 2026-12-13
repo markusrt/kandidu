@@ -117,12 +117,14 @@ test("012 US1: every date reads like 1. Dez. 2026 on every page", async ({
   await expectOneDateForm(page);
 
   // The appointment reads the same everywhere (AS2).
-  // Vorbereitung also lists the lead's facts, where "Beginn 01.08.2027" is
-  // free text from the language model and stays as written (FR-005).
+  // Vorbereitung also lists the lead's facts; the start "01.08.2027" from
+  // the answer is a plain date, so it reads like the rest (FR-005).
   await gotoLeadStep(page, "Vorbereitung");
   await expect(
     page.getByRole("region", { name: "Nächster Termin" }),
   ).toContainText("14. Jan. 2099, 10:30");
+  await expect(main).toContainText("1. Aug. 2027");
+  await expectOneDateForm(page);
 
   await page.getByRole("link", { name: /^Zurück zu den Leads/ }).click();
   const next = page.locator('td[data-label="Nächster Termin"]');
@@ -153,4 +155,56 @@ test("012 US1: every date reads like 1. Dez. 2026 on every page", async ({
     /hochgeladen am \d{1,2}\. \S+ \d{4}, \d{2}:\d{2}\)/,
   );
   await expectOneDateForm(page);
+});
+
+/** Writes the lead's deadline as the language model might have, then reloads. */
+async function setDeadline(page: Page, deadline: string): Promise<void> {
+  await page.evaluate(
+    (text) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open("kandidu:data");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction("leads", "readwrite");
+          const store = tx.objectStore("leads");
+          const all = store.getAll();
+          all.onsuccess = () => {
+            for (const lead of all.result) {
+              lead.application.deadline = text;
+              store.put(lead);
+            }
+          };
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    deadline,
+  );
+  await page.reload();
+}
+
+test("012 UX S1: Paket shows a plain-date deadline in the app's form, other text as written", async ({
+  page,
+}) => {
+  await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
+  await markSent(page, "2026-12-01");
+  await gotoLeadStep(page, "Paket");
+  const target = page.getByRole("region", { name: "Wohin die Bewerbung geht" });
+  const sending = page.getByRole("region", { name: "Versand" });
+  const deadline = target.locator("dt", { hasText: /^Frist$/ }).locator("+ dd");
+  await expect(sending).toContainText("Versendet am 1. Dez. 2026.");
+
+  for (const [stored, shown] of [
+    ["31.01.2027", "31. Jan. 2027"],
+    ["30. April 2027", "30. Apr. 2027"],
+    ["Ende Januar", "Ende Januar"],
+    ["31.02.2027", "31.02.2027"],
+  ] as const) {
+    await setDeadline(page, stored);
+    await expect(deadline).toHaveText(shown);
+  }
 });

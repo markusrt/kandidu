@@ -49,6 +49,50 @@ const percentFormat = new Intl.NumberFormat("de-DE", {
 
 const isoToDate = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
 
+const MONTHS = [
+  "januar",
+  "februar",
+  "märz",
+  "april",
+  "mai",
+  "juni",
+  "juli",
+  "august",
+  "september",
+  "oktober",
+  "november",
+  "dezember",
+];
+
+/**
+ * 012 UX S1: deadline and start are free text from the language model. Only
+ * a text that is exactly one valid date ("31.01.2027", "30. April 2027") is
+ * shown in the app's form; anything else stays as written.
+ */
+function freeDate(text: string): string {
+  const trimmed = text.trim();
+  const found =
+    /^(?<day>\d{1,2})\.(?<month>\d{1,2})\.(?<year>\d{4})$/.exec(trimmed) ??
+    /^(?<day>\d{1,2})\.\s*(?<name>\p{L}+)\s+(?<year>\d{4})$/u.exec(trimmed);
+  if (!found?.groups) return text;
+  const { groups } = found;
+  const day = Number(groups.day);
+  const year = Number(groups.year);
+  const month = groups.name
+    ? MONTHS.indexOf(groups.name.toLocaleLowerCase("de-DE")) + 1
+    : Number(groups.month);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    month < 1 ||
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return text;
+  }
+  return dateFormat.format(date);
+}
+
 function bytes(size: number): string {
   if (size < 1024) return `${numberFormat.format(size)} B`;
   if (size < 1024 * 1024) return `${numberFormat.format(size / 1024)} KB`;
@@ -68,6 +112,7 @@ export const de = {
     /** The local day of an instant, without time (007 FR-005). */
     day: (iso: string) => dayFormat.format(new Date(iso)),
     timestamp: (iso: string) => timestampFormat.format(new Date(iso)),
+    freeDate,
     /** A local `YYYY-MM-DDTHH:mm` value, shown as typed (no zone shift). */
     dateTime: (local: string) =>
       dateTimeFormat.format(new Date(`${local}:00Z`)),

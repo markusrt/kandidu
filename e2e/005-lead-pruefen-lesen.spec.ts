@@ -244,7 +244,8 @@ test("005 US3: a postal address shows only when it differs, and goes into the le
   await expect(first.getByLabel("Straße und Hausnummer")).toHaveCount(0);
   await first.getByLabel("Frist").fill("30. April 2027");
   await saveReviewSection(first);
-  await expect(application).toContainText("30. April 2027");
+  // Shown in the app's date form (012 UX S1).
+  await expect(application).toContainText("30. Apr. 2027");
 
   // Adding offers empty fields (N2); left empty, the stored one is kept.
   const form = await editReviewSection(page, "Bewerbungsweg");

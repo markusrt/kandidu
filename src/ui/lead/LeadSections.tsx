@@ -197,7 +197,7 @@ export function PositionSection({ lead }: { lead: Lead }) {
             [t.positionTitle, p.title],
             [t.referenceNumber, p.referenceNumber ?? ""],
             [t.location, p.location ?? ""],
-            [t.startDate, p.startDate ?? ""],
+            [t.startDate, m.format.freeDate(p.startDate ?? "")],
             [t.employmentType, p.employmentType ?? ""],
             [t.letterPositionRead, letterPosition(lead, project)],
           ]}
@@ -531,7 +531,7 @@ export function ApplicationSection({ lead }: { lead: Lead }) {
                   )}
                 </span>,
               ],
-              [t.deadline, app.deadline ?? ""],
+              [t.deadline, m.format.freeDate(app.deadline ?? "")],
               [t.notes, app.notes ?? ""],
             ]}
           />

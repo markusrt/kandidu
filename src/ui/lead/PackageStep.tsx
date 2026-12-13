@@ -528,7 +528,8 @@ function ApplicationTarget({
     [m.review.channel, m.review.channels[app.channel]],
   ];
   if (target) rows.push([t.target, target]);
-  if (app.deadline?.trim()) rows.push([m.review.deadline, app.deadline]);
+  if (app.deadline?.trim())
+    rows.push([m.review.deadline, m.format.freeDate(app.deadline)]);
   if (app.notes?.trim()) rows.push([m.review.notes, app.notes]);
   return (
     // review-section: the facts stack in a narrow card, as in the read view.

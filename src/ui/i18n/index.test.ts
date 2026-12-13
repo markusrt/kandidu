@@ -116,6 +116,35 @@ describe("date wording (012 FR-001, FR-002)", () => {
   });
 });
 
+describe("free-text dates from the answer (012 FR-005, UX S1)", () => {
+  it("shows a text that is exactly one valid date in the app's form", () => {
+    expect(de.format.freeDate("31.01.2027")).toBe("31. Jan. 2027");
+    expect(de.format.freeDate("1.8.2027")).toBe("1. Aug. 2027");
+    expect(de.format.freeDate(" 31.12.2026 ")).toBe("31. Dez. 2026");
+    expect(de.format.freeDate("30. April 2027")).toBe("30. Apr. 2027");
+    expect(de.format.freeDate("1. september 2027")).toBe("1. Sept. 2027");
+    expect(de.format.freeDate("29.02.2028")).toBe("29. Feb. 2028");
+  });
+
+  it("keeps everything else as written", () => {
+    for (const text of [
+      "ab sofort",
+      "Ende Januar 2027",
+      "31.02.2027",
+      "29.02.2027",
+      "31. Juni 2027",
+      "13.13.2027",
+      "31.12.26",
+      "31.12.2026 (verlängert)",
+      "bis 31.12.2026",
+      "31. Dez. 2026",
+      "",
+    ]) {
+      expect(de.format.freeDate(text)).toBe(text);
+    }
+  });
+});
+
 describe("letter wording", () => {
   it("builds German salutations and dates", () => {
     const fmt = letterFormatter(de);

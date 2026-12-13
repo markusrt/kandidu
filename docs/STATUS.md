@@ -106,6 +106,25 @@
 - Gate page `specs/012-status-verlauf-aufraeumen/review/C3.md` written;
   sent with portal and captures to the coordinator for the UX review
   before the owner sees it.
+- Coordinator UX review (2026-12-13, portal, Chromium de-DE, 360×740 and
+  1280×800): 0 blocker, 1 should-fix, 1 nit. Holds: focus on the `h1`
+  after "Zusage", `role=status` text, notice and `h1` fully in view, no
+  side scroll, "13. Dez. 2026" in Verlauf, lead list, CV; no focus ring on
+  the `h1` accepted. S1: Paket showed "Frist 31.01.2027" next to
+  "Versendet am 13. Dez. 2026.", "Beginn 01.09.2027" on Prüfen and
+  Vorbereitung → fixed (T011): `format.freeDate` shows deadline and start
+  in the app's form only when the whole text is one valid date
+  (`TT.MM.JJJJ`, `T. Monat JJJJ`); other text and invalid dates stay
+  verbatim; stored text and the input unchanged; spec FR-005, edge cases,
+  assumptions and gate page updated. Evidence: unit tests for both forms,
+  leap day, "31.02.2027", "31. Juni 2027", "Ende Januar 2027", trailing
+  text (455 unit tests pass); new e2e "012 UX S1" sets the stored deadline
+  to `31.01.2027`, `30. April 2027`, `Ende Januar`, `31.02.2027` and reads
+  Paket's Frist (`31. Jan. 2027`, `30. Apr. 2027`, verbatim, verbatim);
+  e2e 005 and 006 expectations follow. N1 (two divider lines below the
+  status buttons): the borders of two `fieldset`s, unchanged by 012 and
+  visible on `41fd5c3` (capture at 1280 px, lines at 676/701) → left as is.
+  The radio layout defect is with the owner (coordinator: do not touch).
 - Next action: fold in the coordinator's UX findings (T009), get the owner's
   answer to T005 and the C3 decision (T010). On approval: rebase on
   `origin/main` (011), `pnpm verify`, `pnpm ship --mode auto-merge`.
