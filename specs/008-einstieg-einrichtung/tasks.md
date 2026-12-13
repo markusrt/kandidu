@@ -90,9 +90,9 @@ before the update behave as before.
 
 ## Phase 4: User Story 3 - Vorlagen aufgeräumt (Priority: P2) C3
 
-- [ ] T025 [US3] src/ui/setup/TemplatesStep.tsx: benefit intro, state first, numbered demo steps with the next one primary, own card with "Vorlage ersetzen" primary, secondary download/remove, placeholders in `<details>` (FR-008–FR-010); catalog `templates`; styles
-- [ ] T026 [US3] Remove "Platzhalter" from the nav in src/ui/App.tsx; keep `#/platzhalter` (FR-011)
-- [ ] T027 [US3] e2e/008-setup.spec.ts: demo card and own card states, one primary per card (SC-004), placeholders collapsed, rejected upload keeps state, long file name at 360 px, `#/platzhalter` still works; existing template e2e tests adjusted (FR-015, FR-016)
+- [x] T025 [US3] src/ui/setup/TemplatesStep.tsx: benefit intro, state first, numbered demo steps with the next one primary, own card with "Vorlage ersetzen" primary, secondary download/remove, placeholders in `<details>` (FR-008–FR-010); catalog `templates`; styles
+- [x] T026 [US3] Remove "Platzhalter" from the nav in src/ui/App.tsx; keep `#/platzhalter` (FR-011)
+- [x] T027 [US3] e2e/008-setup.spec.ts: demo card and own card states, one primary per card (SC-004), placeholders collapsed, rejected upload keeps state, long file name at 360 px, `#/platzhalter` still works; existing template e2e tests adjusted (FR-015, FR-016)
 
 ## Phase 5: User Story 4 - Persönliche Daten und Lebenslauf-Schritt ohne Stolpern (Priority: P3) C3
 

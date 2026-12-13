@@ -85,9 +85,6 @@ function Shell() {
                 </Link>
               </li>
               <li>
-                <Link to={{ name: "placeholders" }}>{m.nav.placeholders}</Link>
-              </li>
-              <li>
                 <Link to={{ name: "data" }}>{m.nav.data}</Link>
               </li>
             </ul>

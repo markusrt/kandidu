@@ -1,5 +1,6 @@
 import { PLACEHOLDERS } from "../domain/placeholders";
 import { useMessages } from "./i18n";
+import { Link } from "./router";
 
 export function PlaceholderHelp() {
   const m = useMessages();
@@ -62,6 +63,12 @@ export function PlaceholderHelp() {
           </table>
         </div>
       </section>
+      {/* Not in the main navigation any more (008 FR-011). */}
+      <p>
+        <Link to={{ name: "setup", step: "vorlagen" }}>
+          {h.backToTemplates}
+        </Link>
+      </p>
     </>
   );
 }

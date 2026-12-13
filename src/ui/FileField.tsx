@@ -7,6 +7,7 @@ export function FileField({
   hint,
   accept,
   disabled,
+  primary = false,
   storageWarning = true,
   inputRef,
   onFile,
@@ -17,13 +18,15 @@ export function FileField({
   hint: string;
   accept: string;
   disabled?: boolean;
+  /** The picker is the page's or card's main action (008 FR-008). */
+  primary?: boolean;
   /** Warn before the upload when storage is almost full (FR-042). */
   storageWarning?: boolean;
   onFile: (file: File) => void;
 }) {
   const id = useId();
   return (
-    <div className="field file-field">
+    <div className={primary ? "field file-field primary" : "field file-field"}>
       {storageWarning && <StorageWarning />}
       <label htmlFor={id}>{label}</label>
       <input
