@@ -27,7 +27,7 @@ a test that fails on `41fd5c3` without retries before the fix (owner brief).
 **Independent Test**: per confirmation, a window that would cut the focused button (or the box) in half; open; the box is fully in the viewport.
 
 - [x] T001 [US1] e2e/011-bestaetigungen-hinweise.spec.ts: helper `expectOpensInView` (plan R2) and one test per confirmation of plan R3 except the lead list (13 tests), at 360 and 1280 px, desktop project: the box is fully in the viewport after opening, the focus is on the same element as before the change, cancelling returns focus as today (SC-001, FR-001, FR-002, US1 AS1–AS3). Run them without retries on `41fd5c3` and record each result in docs/STATUS.md
-- [x] T002 [US1] src/ui/focus.ts: `revealOnMount` ref callback (box `scrollIntoView({ block: "nearest" })`, then the focused element inside it); put it on every confirmation box of plan R3; src/ui/project/LeadList.tsx drops `scrollIntoViewOnMount` for it; src/ui/style.css: `.confirm { scroll-margin-block: var(--space-4) }` replaces the `.lead-list .confirm` rule (FR-001–FR-005)
+- [x] T002 [US1] src/ui/focus.ts: `revealOnMount` ref callback (box `scrollIntoView({ block: "nearest" })`); put it on every confirmation box of plan R3; src/ui/project/LeadList.tsx drops `scrollIntoViewOnMount` for it; src/ui/style.css: `.confirm { scroll-margin-block: var(--space-4) }` replaces the `.lead-list .confirm` rule (FR-001–FR-005)
 - [x] T003 [US1] e2e: a box taller than the window keeps its focused button in view (FR-003, US1 AS4); a box already in view does not scroll the page (FR-004)
 - [x] T004 [US1] Rerun T001/T003 10 times without retries and the 010 test in e2e/007-lead-list-widths.spec.ts (SC-002); record in docs/STATUS.md
 

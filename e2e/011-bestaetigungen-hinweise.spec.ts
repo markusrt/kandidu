@@ -410,4 +410,54 @@ test.describe("011 notice regions exist before their text (US3)", () => {
       await status.evaluate((el) => getComputedStyle(el).paddingTop),
     ).not.toBe("0px");
   });
+
+  // Guard (also passes on 41fd5c3, where the element existed but was hidden):
+  // the error must not get a region of its own created with it (FR-008).
+  test("an error notice appears in the alert region that was already there", async ({
+    page,
+  }) => {
+    await page.goto("/#/einrichtung/vorlagen");
+    const cv = page.getByRole("region", { name: "Lebenslauf", exact: true });
+    await cv
+      .getByLabel("Eigene Vorlage für Lebenslauf hochladen (.docx)")
+      .setInputFiles(
+        docxFile("Mein_Lebenslauf.docx", [["{Name}"], ["{Ort}, {Datum}"]]),
+      );
+    await expect(page.getByRole("status")).toContainText(
+      "Vorlage geprüft und gespeichert.",
+    );
+    const region = page.locator(".live-alert");
+    await expect(region).toHaveRole("alert");
+    await expect(region).toBeEmpty();
+    await region.evaluate((el) => {
+      el.dataset.probe = "before";
+    });
+    // A stored file that is gone makes the download fail (004 FR-004).
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const request = indexedDB.open("kandidu:data");
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            const tx = db.transaction("files", "readwrite");
+            tx.objectStore("files").clear();
+            tx.oncomplete = () => {
+              db.close();
+              resolve();
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+    );
+    await cv
+      .getByRole("button", {
+        name: "Eigene Vorlage herunterladen",
+        exact: true,
+      })
+      .click();
+    await expect(page.locator('[data-probe="before"]')).toContainText(
+      "Eine benötigte Datei fehlt im Speicher.",
+    );
+  });
 });
