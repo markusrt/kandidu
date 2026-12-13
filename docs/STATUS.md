@@ -93,8 +93,22 @@
 - Preview: orb service `kandidu-012-preview` (vite preview of `dist`),
   portal <https://t-03heu18nvdtxp10uaz7qad4gl-p26034.onamp.dev/> (Amp
   sign-in, only while this orb runs), HTTP 200.
-- Next action: T009 (captures, coordinator UX review) while T005 waits for
-  the owner.
+- T009 (2026-12-13): captures at 360 and 1280 px in
+  `.amp/in/artifacts/012/` (not committed; four copied to
+  `specs/012-status-verlauf-aufraeumen/review/img/`): Paket sent date,
+  Verlauf opened, after an interview by keyboard, history list, lead list.
+  Inspected: notice, badge and `h1` in view at both widths; no old date
+  form; table dates on one line. The `h1` focus has no ring (`h1:focus {
+  outline: none }`, like route focus; the old `h2` had none either).
+  Found on `41fd5c3` too, not 012: at 1280 px the "Vor Ort"/"Online" radio
+  inputs are 702 px wide and their labels 12 px (measured on both builds)
+  → backlog proposal to the coordinator.
+- Gate page `specs/012-status-verlauf-aufraeumen/review/C3.md` written;
+  sent with portal and captures to the coordinator for the UX review
+  before the owner sees it.
+- Next action: fold in the coordinator's UX findings (T009), get the owner's
+  answer to T005 and the C3 decision (T010). On approval: rebase on
+  `origin/main` (011), `pnpm verify`, `pnpm ship --mode auto-merge`.
 
 ## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
 
