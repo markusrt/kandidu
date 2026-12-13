@@ -2069,8 +2069,26 @@
   "Lebenslauf (PDF optional)". Feature 008 is complete; its ship record is
   carried on this branch, and the 008 thread is archived (owner's standing
   request to archive finished threads).
-- Next action: owner decides the backlog (presented 2026-12-13 with a
-  recommendation per item) and whether this docs branch ships now.
+- Backlog presented to the owner 2026-12-13, one recommendation per item:
+  (1) feature "Bestätigungen und Hinweise zuverlässig": the other
+  confirmations share the lead list's cut-off bug fixed in 010 (c), the
+  longer lead delete text naming the preparation note (006 C1 N3), and
+  empty notice regions hidden with display:none (later notices may not be
+  announced); Light mode. (2) feature "Status und Verlauf aufräumen": one
+  date format app-wide, and drop the "Aktueller Stand" card that repeats
+  the status badge, with a new focus target after a status change; Light
+  mode. (3) `scripts/ship.mjs`: retry transient failures (HTTP 401,
+  timeouts, Pages artifact) instead of exiting 1; tooling fix without a
+  spec. (4) 010 nits N3–N5: leave as is (dev-only or theoretical).
+  (5) ship this docs branch by auto-merge now.
+- **Owner answer on the backlog (chat 2026-12-13, verbatim):** "Alles wie
+  empfohlen, 1 und 2 parallel starten". So: (1) becomes feature 011 and
+  (2) feature 012, each in its own thread (Opus 5.5, effort medium), in
+  parallel, Light mode, ship mode auto-merge; (3) runs as a tooling fix in
+  a third thread; (4) stays open as accepted nits; (5) this branch ships
+  now.
+- Next action: ship this docs branch; follow 011, 012 and the ship-script
+  fix; UX-review each preview before its gate.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
