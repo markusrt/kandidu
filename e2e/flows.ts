@@ -104,7 +104,9 @@ export async function fillProfile(
   for (const [label, value] of Object.entries(values)) {
     await page.getByLabel(profileLabel(label)).fill(value);
   }
-  await page.getByRole("button", { name: "Speichern" }).click();
+  // Saving leads on to the templates and confirms there (008 FR-012).
+  await page.getByRole("button", { name: "Speichern und weiter" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vorlagen");
   await expect(page.getByRole("status")).toContainText("Gespeichert.");
 }
 

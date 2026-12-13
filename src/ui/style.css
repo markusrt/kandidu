@@ -1333,6 +1333,16 @@ button.icon-button {
   border-color: var(--line);
   color: var(--muted);
 }
+/* 008 US4: PLZ and Ort share a row, also on phones (FR-012). */
+.postal-row {
+  grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
+  margin-bottom: 0;
+}
+/* Two grids in a row keep the usual field gap (their negative margins would
+   otherwise halve it). */
+.postal-row + .field-grid {
+  margin-top: 0;
+}
 
 /* 006 lead flow: the lead stepper shows each step's own state (done: check
    mark, next: thick accent ring). The generic and 009 stepper rules stay as

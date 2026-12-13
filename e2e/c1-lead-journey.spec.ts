@@ -51,6 +51,8 @@ test("C1 journey: profile → templates → CV → project → prompt → answer
 }) => {
   // Profile: save, reload, values persist.
   await fillProfile(page, PROFILE);
+  // Saving led on to the templates (008 FR-012); come back to check.
+  await page.goto("/#/einrichtung/profil");
   await page.reload();
   for (const [label, value] of Object.entries(PROFILE)) {
     await expect(page.getByLabel(profileLabel(label))).toHaveValue(value);

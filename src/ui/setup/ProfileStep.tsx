@@ -10,7 +10,7 @@ import {
   validateProfile,
 } from "../../domain/profile";
 import { useMessages } from "../i18n";
-import { Link } from "../router";
+import { navigate } from "../router";
 import { useApp, useSnapshot } from "../state";
 import { nowIso, todayIso } from "../time";
 import { useUnsavedGuard } from "../unsaved";
@@ -37,18 +37,19 @@ const AUTOCOMPLETE: Readonly<Record<ProfileField, string>> = {
   website: "url",
 };
 
-const GRID_FIELDS: ReadonlySet<ProfileField> = new Set([
-  "street",
-  "postalCode",
-  "city",
-  "phone",
-  "email",
+// Rows of fields side by side: PLZ next to Ort, then phone next to e-mail
+// (008 FR-012).
+const POSTAL_ROW: readonly ProfileField[] = ["postalCode", "city"];
+const CONTACT_ROW: readonly ProfileField[] = ["phone", "email"];
+const ROW_FIELDS: ReadonlySet<ProfileField> = new Set([
+  ...POSTAL_ROW,
+  ...CONTACT_ROW,
 ]);
 
 export function ProfileStep() {
   const m = useMessages();
   const snapshot = useSnapshot();
-  const { commit, busy } = useApp();
+  const { commit, busy, announce } = useApp();
   const idBase = useId();
   const [input, setInput] = useState<ProfileInput>(() =>
     profileToInput(snapshot.profile),
@@ -68,11 +69,15 @@ export function ProfileStep() {
       return;
     }
     const profile = createProfile(input, todayIso(), nowIso());
-    await commit(
+    const ok = await commit(
       (store) => store.saveProfile(profile),
       (s) => ({ ...s, profile }),
-      m.common.saved,
     );
+    if (ok) {
+      navigate({ name: "setup", step: "vorlagen" });
+      // After the change, so the templates page shows and reads it (006 FR-012).
+      announce(m.common.saved);
+    }
   }
 
   function renderField(field: ProfileField) {
@@ -108,8 +113,7 @@ export function ProfileStep() {
     );
   }
 
-  const plain = PROFILE_FIELDS.filter((field) => !GRID_FIELDS.has(field));
-  const grid = PROFILE_FIELDS.filter((field) => GRID_FIELDS.has(field));
+  const plain = PROFILE_FIELDS.filter((field) => !ROW_FIELDS.has(field));
 
   return (
     <>
@@ -125,21 +129,19 @@ export function ProfileStep() {
             {m.profile.fixErrors(issues.length)}
           </p>
         )}
-        {plain.slice(0, 2).map(renderField)}
-        <div className="field-grid">{grid.map(renderField)}</div>
-        {plain.slice(2).map(renderField)}
+        {plain.slice(0, 3).map(renderField)}
+        <div className="field-grid postal-row">
+          {POSTAL_ROW.map(renderField)}
+        </div>
+        <div className="field-grid">{CONTACT_ROW.map(renderField)}</div>
+        {plain.slice(3).map(renderField)}
         <div className="actions">
           <button type="submit" disabled={busy}>
-            {m.common.save}
+            {m.profile.saveAndNext}
           </button>
           {dirty && <span className="hint">{m.common.unsaved}</span>}
         </div>
       </form>
-      <p>
-        <Link to={{ name: "setup", step: "vorlagen" }} className="button">
-          {m.common.next}
-        </Link>
-      </p>
     </>
   );
 }
