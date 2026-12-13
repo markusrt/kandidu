@@ -35,7 +35,7 @@ a test that fails on `41fd5c3` without retries before the fix (owner brief).
 
 **Goal**: The lead delete prompt names the preparation note and still opens fully in view.
 
-- [ ] T005 [US2] src/ui/i18n/de.ts `leads.deletePrompt`: add „seine Notiz zur Vorbereitung“ (plan, FR-006); e2e: the 010 test checks the text and passes at 1280×720 and 360 px in cards, compact and table (SC-003, US2 AS1–AS2); record in docs/STATUS.md
+- [x] T005 [US2] src/ui/i18n/de.ts `leads.deletePrompt`: add „seine Notiz zur Vorbereitung“ (plan, FR-006); e2e: the 010 test checks the text and passes at 1280×720 and 360 px in cards, compact and table (SC-003, US2 AS1–AS2); record in docs/STATUS.md
 
 ## Phase 3: User Story 3 - Screenreader lesen jeden Hinweis vor (Priority: P2)
 
