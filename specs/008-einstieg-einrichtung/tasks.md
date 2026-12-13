@@ -103,8 +103,8 @@ before the update behave as before.
 
 ## Phase 6: Polish & Acceptance (C3)
 
-- [ ] T032 Accessibility and localization pass over all changed screens (FR-016, SC-006)
-- [ ] T033 Run quickstart.md validation
+- [x] T032 Accessibility and localization pass over all changed screens (FR-016, SC-006)
+- [x] T033 Run quickstart.md validation
 - [ ] T034 UX review by the coordinator thread: templates page (demo and own), full start page set, release and package (1280 px and 360 px); fold in blocker and should-fix findings
 - [ ] T035 [GATE] C3 checkpoint: same procedure as T015; request explicit acceptance, including SC-001 with test persons and the two spec assumptions to veto. **STOP**; never mark accepted without a recorded human decision.
 
