@@ -39,6 +39,23 @@ choice between automatic merging and expert review. Constraints observed on
   `pages-check` job skips the deployment with a setup hint when Pages isn't
   configured, so `main` stays green. Auto-merge refuses to start until Pages is
   set up. Action versions are pinned by commit SHA.
+- **Transient failures are retried** (amended 2026-12-13, owner-approved
+  tooling fix). Ships 005, 006 and 008/009 exited 1 although nothing was
+  wrong: `gh` returned "HTTP 401: Bad credentials" mid-watch, the run search
+  lagged 5 minutes behind a running `main` run, and `actions/deploy-pages`
+  reported "No artifacts named github-pages" (main runs 48407782100,
+  48417209107), then "Multiple artifacts" after a plain rerun, or "Deployment
+  failed, try again later." (main run 49158875748). Ship now reads
+  the real PR, check and run state instead of trusting a watch's exit code,
+  retries `gh` errors matching 401/408/429/5xx or network failures and timed
+  out waits, and for these Pages failures deletes the run's `github-pages`
+  artifacts and reruns the failed job. Each step retries at most 3 times and
+  logs `ship: retry n/3 (<step>): <reason>`; run 49158875748 failed three
+  such reruns in a row, so a deploy that still fails then ends with exit 1
+  and a hint to read the log and check Settings > Pages. Failing or
+  cancelled checks, a merge conflict and any other job or deploy failure
+  still exit 1. The classification lives in `scripts/ship-retry.mjs` and is
+  unit-tested in `pnpm test` with the logged error lines.
 
 ## Consequences
 
