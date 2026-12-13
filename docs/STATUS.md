@@ -2689,8 +2689,21 @@
   names from 1000 px to 1020 px (009 SC-002). Recommended A (one form
   app-wide, SC-002 becomes 1020 px); asked the owner, 012 continues with A
   meanwhile.
-- Next action: pass the owner's A/B answer to 012 verbatim; follow 011 and
-  012; UX-review each preview before its gate.
+- 012 UX review (branch `012-status-verlauf-aufraeumen`, `6e28a82`, local),
+  2026-12-13: its 8 images and its portal in Chromium de-DE at 360×740 and
+  1280×800. Holds: after "Zusage" by keyboard focus is on h1 "Status und
+  Verlauf", "Status geändert: Zusage." in role=status, notice and h1 fully
+  in view (360: 84-126 / 318-352; 1280: 24-66 / 145-188), no sideways
+  scroll; history, lead list and CV page show "13. Dez. 2026". Should-fix
+  S1: "Paket" now shows "Frist 31.01.2027" next to "Versendet am 13. Dez.
+  2026." (before 012 both were numeric), "Beginn 01.09.2027" on Prüfen and
+  Vorbereitung; format free-text deadline/start for display only when the
+  whole text is a valid date. Nit N1: two dividers with a 25 px gap under
+  the status buttons. Pre-existing, reported by 012: "Vor Ort"/"Online"
+  radios 702×44 px with a 12 px label at 1280 px (measured here too); put
+  to the owner with the recommendation to fix it in 012.
+- Next action: pass the owner's answers (A/B, radios) to 012 verbatim;
+  re-check S1; then present the 012 gate; follow 011.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
