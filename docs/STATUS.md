@@ -1087,6 +1087,13 @@
     `aria-invalid`); a valid PDF clears it; loading the PDF module and saving
     stay with the banner. Gate page limit removed. e2e: inline error in view
     at 360 px, one copy only, cleared by a valid upload.
+  - Coordinator edge case (picker tapped at the bottom edge, message below
+    the fold): `FileField` scrolls a new error into view
+    (`scrollIntoView({ block: "nearest" })`, `scroll-margin-block` 1rem),
+    focus stays on the picker. Measured at 360 × 740 px with the picker's
+    bottom at 736 px: CV PDF message 695–724 px, CV template message
+    644–724 px (innerHeight 740). Both e2e tests now start from that
+    position; without the scroll they fail (control run).
   - New e2e in `008-setup`: inline error in view at 360 px with
     `aria-invalid` and one copy only; both-own state with one main action.
 - **Local review C3 (subagent, read-only, on `git diff eac21bf`):** no
@@ -1101,8 +1108,8 @@
   (`activate`); the current demo step's number is larger and in the accent
   color. Not changed: none.
 - `pnpm verify` on the final C3 tree after both reviews and the CV-step
-  follow-up: exit 0 (unit 451, e2e 274 passed / 24 skipped; lint 22
-  warnings, all pre-existing).
+  follow-up and the scroll-into-view fix: exit 0 (unit 451, e2e 274 passed
+  / 24 skipped; lint 22 warnings, all pre-existing).
 - GATE T035 prepared: gate page `specs/008-einstieg-einrichtung/review/C3.md`.
   `pnpm models:check`: not applicable (Amp session, no Claude Code
   transcripts); no tasks delegated besides the read-only review.

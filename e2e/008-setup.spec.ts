@@ -32,6 +32,18 @@ async function expectNoHorizontalScroll(page: Page, view: string) {
   expect(scroll, `${view} scrolls horizontally`).toBeLessThanOrEqual(client);
 }
 
+/** Scrolls so the picker's bottom edge sits at the bottom of the window, where
+ * phones often tap it (C3 review). */
+async function pickerAtBottomEdge(page: Page, picker: Locator) {
+  await picker.evaluate((el) => {
+    const { bottom } = el.getBoundingClientRect();
+    window.scrollBy(0, bottom - (window.innerHeight - 4));
+  });
+  const box = await picker.boundingBox();
+  const height = page.viewportSize()?.height ?? 0;
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThan(height - 10);
+}
+
 const LONG_NAME = `Lebenslauf_${"sehr_lang_".repeat(8)}2026.docx`;
 
 test("with the demo template each card leads through three steps and highlights the next (US3 AS1, AS2, SC-004)", async ({
@@ -126,12 +138,13 @@ test("a file that is no Word file is reported in the card, right below the picke
   const picker = cover.getByLabel(
     "Eigene Vorlage für Anschreiben hochladen (.docx)",
   );
-  await picker.scrollIntoViewIfNeeded();
+  await pickerAtBottomEdge(page, picker);
   await picker.setInputFiles(textFile("Notizen.docx", "kein Word"));
 
   const error = cover.getByRole("alert");
   await expect(error).toContainText("Das ist keine gültige Word-Datei");
-  await expect(error).toBeInViewport();
+  // Scrolled fully into view.
+  await expect(error).toBeInViewport({ ratio: 1 });
   await expect(page.getByText("Vorlage wird geprüft")).toHaveCount(0);
   await expect(picker).toHaveAttribute("aria-invalid", "true");
   await expect(picker).toHaveAccessibleDescription(/keine gültige Word-Datei/);
@@ -149,13 +162,13 @@ test("a file that is no PDF is reported in the CV step, right below the picker (
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/#/einrichtung/lebenslauf");
   const picker = page.getByLabel("Lebenslauf-PDF hochladen");
-  await picker.scrollIntoViewIfNeeded();
+  await pickerAtBottomEdge(page, picker);
   await picker.setInputFiles(textFile("Lebenslauf.pdf", "kein PDF"));
 
   const error = page
     .getByRole("alert")
     .filter({ hasText: "keine gültige PDF-Datei" });
-  await expect(error).toBeInViewport();
+  await expect(error).toBeInViewport({ ratio: 1 });
   await expect(picker).toHaveAttribute("aria-invalid", "true");
   await expect(picker).toHaveAccessibleDescription(/keine gültige PDF-Datei/);
   await expect(page.getByText("Das ist keine gültige PDF-Datei.")).toHaveCount(
