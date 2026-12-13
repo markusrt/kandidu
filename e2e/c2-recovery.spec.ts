@@ -127,6 +127,9 @@ test("C2 recovery: a failed save keeps the input, says nothing was saved and can
   await failure.getByRole("button", { name: "Erneut versuchen" }).click();
   await expect(failure).toHaveCount(0);
   await expect(page.getByRole("status")).toContainText("Gespeichert.");
+  // The retried save leads on like the first try would have (008 FR-012).
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vorlagen");
+  await page.goto("/#/einrichtung/profil");
   await page.reload();
   await expect(page.getByLabel(profileLabel("Ort"))).toHaveValue(PROFILE.Ort);
 });

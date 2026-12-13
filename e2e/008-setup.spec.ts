@@ -1,5 +1,13 @@
 import type { Locator, Page } from "@playwright/test";
-import { docxFile, expect, expectNoSeriousViolations, test } from "./fixtures";
+import {
+  docxFile,
+  expect,
+  expectNoSeriousViolations,
+  PROFILE,
+  pdfFile,
+  test,
+} from "./fixtures";
+import { createProject, profileLabel } from "./flows";
 
 // 008 C3: the templates page shows the state first and one main action per
 // card (US3).
@@ -131,4 +139,119 @@ test("the placeholder help left the main navigation but stays reachable (US3 AS5
   await expect(
     page.getByRole("heading", { name: "Vorlagen", level: 1 }),
   ).toBeVisible();
+});
+
+// 008 C3 US4: profile, CV step, and prompt hint.
+
+test("from the empty start page to the first project only the highlighted actions are needed, by keyboard (US4, SC-005, FR-012)", async ({
+  page,
+}) => {
+  await page.goto("/#/");
+  const main = page.locator("main");
+  await expect(primaryActions(main)).toHaveText(["Einrichtung starten"]);
+  await primaryActions(main).focus();
+  await page.keyboard.press("Enter");
+
+  // Profile: PLZ and Ort share a row (also on phones), contact comes after.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Persönliche Daten",
+  );
+  for (const [label, value] of Object.entries(PROFILE)) {
+    await page.getByLabel(profileLabel(label)).fill(value);
+  }
+  const top = async (label: string) =>
+    (await page.getByLabel(profileLabel(label)).boundingBox())?.y ?? -1;
+  expect(await top("PLZ")).toBe(await top("Ort"));
+  expect(await top("Telefon")).toBeGreaterThan(await top("Ort"));
+  expect(await top("PLZ")).toBeGreaterThan(await top("Straße und Hausnummer"));
+  await expect(primaryActions(main)).toHaveText(["Speichern und weiter"]);
+  await expectNoSeriousViolations(page, "profile");
+  await primaryActions(main).focus();
+  await page.keyboard.press("Enter");
+
+  // The confirmation shows on the templates page it led to.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vorlagen");
+  await expect(page.getByRole("status")).toContainText("Gespeichert.");
+
+  // The start page's setup list names the next step.
+  await page.goto("/#/");
+  await expect(primaryActions(main)).toHaveText(["Weiter mit: Lebenslauf"]);
+  await primaryActions(main).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Lebenslauf-PDF",
+  );
+  await page
+    .getByLabel("Lebenslauf-PDF hochladen")
+    .setInputFiles(await pdfFile("Lebenslauf.pdf", 1));
+  await expect(page.getByRole("status")).toContainText("gespeichert");
+
+  // Setup done: creating a project is the one main action.
+  await page.goto("/#/");
+  await expect(primaryActions(main)).toHaveText(["Projekt anlegen"]);
+  await page.getByLabel("Titel des Projekts").fill("Erstes Projekt");
+  await primaryActions(main).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Links zu Stellenausschreibungen",
+  );
+});
+
+test("an invalid profile stays on the page and focuses the first error (US4 AS2)", async ({
+  page,
+}) => {
+  await page.goto("/#/einrichtung/profil");
+  await page.getByRole("button", { name: "Speichern und weiter" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Persönliche Daten",
+  );
+  await expect(page.getByLabel(profileLabel("Vorname"))).toBeFocused();
+});
+
+test("the CV step is named after the person's path (US4 AS3, FR-013)", async ({
+  page,
+}) => {
+  const steps = page.getByRole("navigation", {
+    name: "Schritte der Einrichtung",
+  });
+  await page.goto("/#/einrichtung/lebenslauf");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Lebenslauf-PDF",
+  );
+  await expect(
+    steps.getByRole("link", { name: "Lebenslauf-PDF" }),
+  ).toBeVisible();
+
+  await page.goto("/#/einrichtung/vorlagen");
+  await card(page, "Lebenslauf")
+    .getByLabel("Eigene Vorlage für Lebenslauf hochladen (.docx)")
+    .setInputFiles(docxFile("Mein_Lebenslauf.docx", [["{Name}"]]));
+  await expect(page.getByRole("status")).toContainText(
+    "Vorlage geprüft und gespeichert.",
+  );
+  await steps.getByRole("link", { name: "Lebenslauf", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Lebenslauf (PDF optional)",
+  );
+});
+
+test("after copying, the prompt step says what to do in the model and what comes back (US4 AS4, FR-014)", async ({
+  page,
+}) => {
+  await createProject(page, "Prompt-Hinweis");
+  await page
+    .getByLabel("Link zur Stellenanzeige")
+    .fill("https://example.org/job");
+  await page.getByRole("button", { name: "Link hinzufügen" }).click();
+  await page.getByRole("link", { name: "Weiter zum Prompt" }).click();
+  await page.getByRole("button", { name: "Prompt kopieren" }).click();
+  const manual = page.getByRole("button", {
+    name: "Ich habe den Prompt kopiert",
+  });
+  const next = page.getByRole("link", { name: "Weiter zur Antwort" });
+  await expect(manual.or(next)).toBeVisible();
+  if (await manual.isVisible()) await manual.click();
+  await expect(page.locator("main")).toContainText(
+    "Füge den Prompt jetzt in ein Sprachmodell deiner Wahl ein und kopiere dessen komplette Antwort mit den gefundenen Stellen; die fügst du im Schritt „Antwort“ ein.",
+  );
 });

@@ -96,10 +96,10 @@ before the update behave as before.
 
 ## Phase 5: User Story 4 - Persönliche Daten und Lebenslauf-Schritt ohne Stolpern (Priority: P3) C3
 
-- [ ] T028 [P] [US4] src/ui/setup/ProfileStep.tsx: PLZ/Ort row, one primary "Speichern und weiter" (FR-012)
-- [ ] T029 [P] [US4] src/ui/setup/CvStep.tsx and src/ui/setup/SetupView.tsx: heading and stepper label per source (FR-013)
-- [ ] T030 [P] [US4] src/ui/project/PromptStep.tsx and `prompt.afterCopy`: what to do in the model and what to bring back (FR-014)
-- [ ] T031 [US4] e2e/008-setup.spec.ts: setup start to first project with only primary actions (SC-005), keyboard; flows.ts helpers adjusted where the profile button changed
+- [x] T028 [P] [US4] src/ui/setup/ProfileStep.tsx: PLZ/Ort row, one primary "Speichern und weiter" (FR-012)
+- [x] T029 [P] [US4] src/ui/setup/CvStep.tsx and src/ui/setup/SetupView.tsx: heading and stepper label per source (FR-013)
+- [x] T030 [P] [US4] src/ui/project/PromptStep.tsx and `prompt.afterCopy`: what to do in the model and what to bring back (FR-014)
+- [x] T031 [US4] e2e/008-setup.spec.ts: setup start to first project with only primary actions (SC-005), keyboard; flows.ts helpers adjusted where the profile button changed
 
 ## Phase 6: Polish & Acceptance (C3)
 

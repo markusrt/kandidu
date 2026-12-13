@@ -304,12 +304,14 @@ export const de = {
       profile: "Persönliche Daten",
       templates: "Vorlagen",
       cv: "Lebenslauf-PDF",
+      cvOwnTemplate: "Lebenslauf",
       evidence: "Nachweise",
     },
   },
 
   profile: {
     heading: "Persönliche Daten",
+    saveAndNext: "Speichern und weiter",
     intro:
       "Diese Angaben setzt Kandidu in deine Vorlagen ein. Sie werden nie in den Prompt für das Sprachmodell übernommen.",
     fields: {
@@ -536,6 +538,7 @@ export const de = {
 
   cv: {
     heading: "Lebenslauf-PDF",
+    headingOwnTemplate: "Lebenslauf (PDF optional)",
     intro:
       "Kandidu verwendet für alle Bewerbungen dasselbe Lebenslauf-PDF. So geht es: ausgefüllten Lebenslauf herunterladen, in Word oder LibreOffice prüfen, als PDF speichern und hier hochladen.",
     introOwnTemplate:
@@ -682,7 +685,7 @@ export const de = {
       "Der Prompt enthält deinen zusätzlichen Kontext. Dieser Text wird an das externe Sprachmodell übermittelt.",
     toResponse: "Weiter zur Antwort",
     afterCopy:
-      "Du kannst Kandidu jetzt schließen. Dein Stand bleibt gespeichert, bis du die Antwort einfügst.",
+      "Füge den Prompt jetzt in ein Sprachmodell deiner Wahl ein und kopiere dessen komplette Antwort mit den gefundenen Stellen; die fügst du im Schritt „Antwort“ ein. Du kannst Kandidu solange schließen, dein Stand bleibt gespeichert.",
     build: (input: {
       title: string;
       links: readonly string[];

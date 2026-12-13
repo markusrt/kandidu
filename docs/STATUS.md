@@ -1043,7 +1043,24 @@
   `c2-a11y`, `c3-manage`, `008-start`, `008-demo-pdf` passed (chromium).
   Existing tests now use the "ersetzen" label, the folded placeholders, and
   "Eigene Vorlage aktiv:".
-- Next action: US4 (T028–T031), then polish T032–T034 and GATE T035.
+- **US4 done (T028–T031, FR-012–FR-014, SC-005):** profile: PLZ and Ort
+  share a row (also at 360 px), phone and e-mail follow; one main action
+  "Speichern und weiter" saves, opens the templates step, and announces
+  "Gespeichert." after `navigate()` (006 FR-012 pattern); the separate
+  "Weiter" link is gone; a retried failed save also leads on. CV step: with
+  an own template that the browser can generate from, heading "Lebenslauf
+  (PDF optional)" and stepper label "Lebenslauf"; otherwise "Lebenslauf-PDF".
+  Prompt step `afterCopy`: what to do in the model and what comes back.
+  `fillProfile` in `e2e/flows.ts` clicks "Speichern und weiter" and expects
+  the templates page; `c1-lead-journey` and `c2-recovery` return to the
+  profile before checking persisted values. SC-005 e2e follows the highlighted
+  actions from the empty start page via the start page's setup list
+  ("Weiter mit: Lebenslauf"), because the templates page keeps one main
+  action per card and its "Weiter" is secondary (open question for the
+  coordinator's review). `pnpm verify` on the pre-fix tree: all green except
+  `c1-lead-journey` (now fixed; targeted rerun 24 passed).
+- Next action: polish T032–T033, full `pnpm verify`, then the coordinator's
+  UX review (T034) and GATE T035.
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 

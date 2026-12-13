@@ -146,7 +146,8 @@ export function CvStep() {
 
   return (
     <>
-      <h1>{m.cv.heading}</h1>
+      {/* The name follows the path: with an own template the PDF is optional (008 FR-013). */}
+      <h1>{fallback === "own" ? m.cv.headingOwnTemplate : m.cv.heading}</h1>
       <p>
         {fallback === "own"
           ? m.cv.introOwnTemplate
