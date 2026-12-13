@@ -1059,8 +1059,18 @@
   action per card and its "Weiter" is secondary (open question for the
   coordinator's review). `pnpm verify` on the pre-fix tree: all green except
   `c1-lead-journey` (now fixed; targeted rerun 24 passed).
-- Next action: polish T032–T033, full `pnpm verify`, then the coordinator's
-  UX review (T034) and GATE T035.
+- **Polish done (T032, T033):** axe scans in `e2e/008-setup.spec.ts`
+  (templates demo and own, profile) and the existing `design`/`c2-a11y`
+  scans have no serious findings; placeholders `<details>` and the demo steps
+  work by keyboard; all new text is in the catalog. Profile row gaps measured
+  in the DOM: 16 px between every field row. Quickstart gained the US4
+  scenario; its checks pass (unit 12, e2e `008-*` 31 passed / 1 skipped).
+  `pnpm verify` on the final C3 tree: exit 0 (unit 451, e2e 268 passed / 24
+  skipped; lint 22 warnings, all pre-existing).
+- Next action: coordinator UX review (T034) of the templates page (demo,
+  after download, own, rejected replacement), profile, start page, release
+  and package at 1280 and 360 px; fold in blocker and should-fix findings;
+  then GATE T035.
 
 ## 007-lead-liste-breiten (parallel feature, started 2026-12-02)
 

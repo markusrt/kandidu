@@ -40,4 +40,8 @@ KANDIDU_E2E_PORT=4191 pnpm verify
 5. **Templates (US3)**: demo card → numbered steps, download primary; after
    download, upload primary; own template → state first, "Vorlage ersetzen"
    primary, placeholders collapsed.
-6. 360 px and keyboard for every screen above; axe has no serious findings.
+6. **Profile, CV step, prompt (US4)**: PLZ and Ort in one row; "Speichern
+   und weiter" opens Vorlagen and shows "Gespeichert." there; own CV
+   template → CV step "Lebenslauf (PDF optional)"; after copying the prompt,
+   one sentence says what to do in the model and what comes back.
+7. 360 px and keyboard for every screen above; axe has no serious findings.
