@@ -38,8 +38,9 @@
   unit formatter tests failed on the old catalog ("1. Dezember 2026", "14.
   Januar 2027 um 10:05"), pass now (453 unit tests); new
   `e2e/012-status-verlauf.spec.ts` US1 test passes (Paket, Verlauf,
-  Vorbereitung, Start, lead list cards and table, CV page). Updated only
-  date text in e2e 006, 007, c3-lifecycle.
+  Vorbereitung, Start, lead list cards and table, CV page). Updated date
+  text in e2e 006, 007, c3-lifecycle, and the 009 widths in e2e/007 to
+  option A (T005, pending).
 - **T005 open: owner question (sent to the coordinator 2026-12-13).**
   Sweep (Chromium, reload every 10 px, 680–1100 px, one appointment):
   three leads cards→compact 740 (was 720), →table 850 (was 820); long
@@ -57,10 +58,12 @@
   card (`history.currentHeading`/`current` removed); "Nächste Einladung"
   is the paragraph right after the `h1`; the `h1` (`tabIndex=-1`) takes
   focus after a saved status change or interview, with `preventScroll`,
-  and in the next frame the page scrolls up only if `main`'s top is above
-  the window. Scrolling at once failed at 360 px: the notice is rendered
-  after the save resolves and scroll anchoring pushed it above the window
-  (captured in the first run). Evidence, Chromium without retries:
+  in a layout effect of the commit that shows the saved lead (and the
+  notice, same batch); the page scrolls up only if `main`'s top is above
+  the window, then keeps the `h1` in view on very short windows. Scrolling
+  right after the save failed at 360 px: the notice rendered later and
+  scroll anchoring pushed it above the window (captured in the first run);
+  a later frame fixed that but raced React's commit (review N1). Evidence, Chromium without retries:
   - New US2 tests at 360 and 1280 px (keyboard "Versendet", then
     "Einladung eintragen"; `h1` focused, `role="status"` text, notice,
     chip and `h1` fully in view, next interview after the `h1`): on
@@ -73,8 +76,25 @@
   - c2-a11y keyboard test now expects the `h1` as focus target.
   - Lint 22 warnings, 2 infos (all in untouched `style.css`), typecheck,
     unit 453 passed.
-- Next action: T009 (verify, captures, preview, coordinator UX review)
-  while T005 waits for the owner.
+- `KANDIDU_E2E_PORT=4196 pnpm verify` on `6d385ad` (2026-12-13): exit 0;
+  lint 22 warnings, 2 infos (untouched `style.css`), typecheck,
+  architecture, unit 35 files / 453 tests, build, e2e 277 passed / 27
+  skipped.
+- Local review (Amp subagent with `.claude/agents/speckit-reviewer.md`,
+  fresh context, read-only, on `6d385ad`): 0 blocker, 1 should-fix, 2 nits,
+  all fixed. S1 spec SC-002, plan, T004 and STATUS said only date text
+  changed in the 007/009 tests, but the 009 widths moved too (pending
+  T005) → reworded. N1 focus and scroll in a `requestAnimationFrame` after
+  the save could run before React commits the notice → layout effect on
+  the saved lead. N2 on very short windows the scroll could leave the
+  focused `h1` below the window → `scrollIntoView({ block: "nearest" })`
+  when needed. After the fix: 012 file, c2-a11y keyboard test and
+  c3-lifecycle ×3 with 2 workers: 57 passed, 9 skipped (mobile).
+- Preview: orb service `kandidu-012-preview` (vite preview of `dist`),
+  portal <https://t-03heu18nvdtxp10uaz7qad4gl-p26034.onamp.dev/> (Amp
+  sign-in, only while this orb runs), HTTP 200.
+- Next action: T009 (captures, coordinator UX review) while T005 waits for
+  the owner.
 
 ## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
 

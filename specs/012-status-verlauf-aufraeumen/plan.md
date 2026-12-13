@@ -48,13 +48,15 @@ All date text comes from `src/ui/i18n/de.ts`. Today it has six
 asymmetric dates such as 1 Dec, 30 Sep, 14 Jan 10:05, and the letter forms
 unchanged). Playwright: new `e2e/012-status-verlauf.spec.ts` (date journey
 across pages; focus and announcement at 360 and 1280 px). Existing e2e
-expectations with old date text are updated, nothing else.
+expectations with old date text are updated; the 009 width expectations
+move only as the owner decides (spec Clarifications, T005).
 
 **Target Platform**: Browser SPA, GitHub Pages
 
 **Project Type**: Single web app
 
-**Constraints**: lead list layout rules (007, 009, 010) unchanged; Feature
+**Constraints**: lead list layout rules (007, 009, 010) unchanged; their
+measured widths shift with the longer date (owner decision, T005); Feature
 011 changes live regions in parallel, so the announcement is asserted on the
 `role="status"` region's text, and the branch rebases on `origin/main` and
 reruns `pnpm verify` before shipping.

@@ -194,8 +194,9 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
   jede Datumsangabe in der Form aus FR-001/FR-002; keine Angabe in der Form
   „01.12.2026“ oder „1. Dezember 2026“ bleibt.
 - **SC-002** (US1): Die Tests aus 007, 009 und 010 zu Breiten und Darstellung
-  der Lead-Liste bestehen mit der neuen Schreibweise, nur mit angepassten
-  Datumstexten.
+  der Lead-Liste bestehen mit der neuen Schreibweise. Geändert sind nur die
+  Datumstexte und, nach der Entscheidung des Owners (Clarifications), die
+  Breitengrenzen aus 009 SC-001/SC-002.
 - **SC-003** (US2): Ein e2e-Test belegt nach einem Statuswechsel per Tastatur
   bei 360 px und 1280 px: Fokus auf der Überschrift, Meldung im
   Meldungsbereich, Meldung und Abzeichen im sichtbaren Bereich. Er scheitert
