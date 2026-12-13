@@ -2048,9 +2048,16 @@
   error at 644-724 px, window 740 px; the earlier review script still holds
   (nav, PLZ/Ort row, save focus, Weiter link, `#/platzhalter`). No open
   findings; gate page presented to the owner.
-- Next action: wait for the owner's 008 C3 gate answer and pass it on
-  verbatim; after its ship, verify PR, main run and live URL, then ask the
-  owner which backlog items become features.
+- **Owner answer on the 008 C3 gate (chat 2026-12-13, verbatim):** "Alles
+  annehmen wie empfohlen, SC-001 noch nicht getestet". The recommendations
+  it accepts: accept C3 (auto-merge); accept the changed emphasis (SC-004,
+  FR-008); confirm that the demo CV does not count as done and that
+  "Platzhalter" is not in the nav. SC-001 (three-person test) stays open
+  with the owner and does not block the ship. Passed on verbatim to the
+  008 thread with the request to ship and report back.
+- Next action: wait for the 008 C3 ship report; verify PR, main run and
+  live URL; then present the backlog to the owner with a recommendation
+  per item.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
