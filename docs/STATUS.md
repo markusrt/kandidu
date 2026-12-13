@@ -1081,8 +1081,12 @@
     clarification "Session 2026-12-13" added; named on the gate page.
   - N1: card head "Eigene Vorlage aktiv:" bold, file name below in normal
     weight with `overflow-wrap: anywhere`, date muted.
-  - Not changed: the CV step's PDF upload still reports file errors in the
-    page banner (not flagged; same pattern as before).
+  - Follow-up asked by the coordinator after the re-check (S1, S2, N1
+    confirmed at 360 px): the CV step's PDF upload uses the same inline
+    pattern (`FileField error`, below the picker, `role="alert"`,
+    `aria-invalid`); a valid PDF clears it; loading the PDF module and saving
+    stay with the banner. Gate page limit removed. e2e: inline error in view
+    at 360 px, one copy only, cleared by a valid upload.
   - New e2e in `008-setup`: inline error in view at 360 px with
     `aria-invalid` and one copy only; both-own state with one main action.
 - **Local review C3 (subagent, read-only, on `git diff eac21bf`):** no
@@ -1096,8 +1100,9 @@
   `common.next` removed; the SC-005 test reaches each main action with Tab
   (`activate`); the current demo step's number is larger and in the accent
   color. Not changed: none.
-- `pnpm verify` on the final C3 tree after both reviews: exit 0 (unit 451,
-  e2e 272 passed / 24 skipped; lint 22 warnings, all pre-existing).
+- `pnpm verify` on the final C3 tree after both reviews and the CV-step
+  follow-up: exit 0 (unit 451, e2e 274 passed / 24 skipped; lint 22
+  warnings, all pre-existing).
 - GATE T035 prepared: gate page `specs/008-einstieg-einrichtung/review/C3.md`.
   `pnpm models:check`: not applicable (Amp session, no Claude Code
   transcripts); no tasks delegated besides the read-only review.
