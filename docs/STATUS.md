@@ -2019,6 +2019,26 @@
   to start US3, to raise any success notice of "Speichern und weiter" after
   navigation (006 US5), not to rework the templates confirmation (backlog),
   and to send its preview before GATE T035.
+- 008 C3 UX review (branch `008-einstieg-einrichtung-c3`, rebased on
+  `eac21bf`, local; US3 templates page, US4 profile/CV/prompt), 2026-12-13:
+  no blocker, 2 should-fix, 1 nit sent to the 008 thread. Checked its 15
+  images and its portal in Chromium de-DE at 360 px: nav is Start,
+  Einrichtung, Daten; PLZ and Ort in one row; "Speichern und weiter" opens
+  the templates page with focus on the h1 and "Gespeichert." in role=status;
+  `#/platzhalter` still works. Should-fix: a rejected template upload shows
+  its error at the top of the page (92 px) while the page stands at scrollY
+  688, so it is out of view; show it at the field. On its question about
+  "Weiter": once both cards have an own template, make "Ersetzen" secondary
+  and "Weiter zum Lebenslauf" the filled action, reword SC-004 to "one main
+  action per open card", name it on the gate page. Nit: long file name in
+  bold breaks mid-word. Not checked: a valid own template live, no PDF
+  engine, other browsers, screen readers, devices, code.
+  Re-check (`a8cc676`), 360 px: the rejected-upload error now shows in the
+  card below the field and in view (scrollY 553, error at 972 px, window
+  740 px), role=alert, once; S2 and N1 match its images. The thread asked
+  whether a wrong CV PDF, still reported in the top banner, belongs in C3:
+  told yes (same defect as S1, CV step is US4), then verify and drop the
+  limit from the gate page; gate page goes to the owner after that.
 - Next action: UX-review the 008 C3 preview when it arrives; present its
   gate page to the owner and pass his answer on verbatim; after its ship,
   ask the owner which backlog items become features.
