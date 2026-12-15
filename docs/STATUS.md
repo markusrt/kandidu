@@ -2719,8 +2719,26 @@
 - Both gates presented to the owner together, with the recommended ship
   order 011 then 012 (011's `alerts(page)` helper and empty alert region
   affect 012's tests).
-- Next action: pass the owner's answers to 011 and 012 verbatim; follow
-  both ships in order; verify PRs, main runs and live URL.
+- **Owner answer on the 011 and 012 gates (chat 2026-12-15, verbatim):**
+  "Alles wie empfohlen aber prüfe bitte diesen Hinweis bevor etwas neues
+  gepusht wird: Deploy job keeps failing on kandidu main In GitHub
+  Actions, the Verify run on main (8c999c9) ended with a failed deploy job
+  on attempt 3 last night at 20:31 UTC, after attempts 1 and 2 also
+  failed; verify and pages-check passed." Accepted recommendations: 011
+  C3 and 012 C3 accepted (auto-merge, 011 first); 012 keeps option A (lead
+  table uses the new date form, 009 SC-002 becomes 1020 px) and also fixes
+  the "Vor Ort"/"Online" radios; project delete text and the "0
+  Kommentare" nit go to the backlog.
+- The deploy notice checked 2026-12-15 before any push: it is the docs
+  PR's run 49158875748 on `8c999c9` (recorded above). The next merge
+  `d8c35ee` deployed on attempt 1 (run 49163080742, Pages deployment
+  success at 21:07 UTC); no `main` run since; live URL 200. Nothing to
+  fix; re-running the old run would deploy an older commit, so it stays
+  red in the history.
+- Answers passed on verbatim. 011 ships now; 012 builds the radio fix,
+  sends images, and ships after 011 is on `main`.
+- Next action: review 012's radio fix; when 011 reports its ship, verify
+  PR, main run and live URL, then tell 012 to rebase and ship.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
