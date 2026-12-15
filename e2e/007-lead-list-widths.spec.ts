@@ -446,7 +446,7 @@ test.describe("009 lead list full width", () => {
       "valid-three-leads",
       "Muster AG",
       // SC-001: a table from 740 px on, all columns from 850 px; 20 and 30
-      // px later than before 012's one date form (pending owner decision).
+      // px later than before 012's one date form (owner, 2026-12-15).
       [
         [720, "cards"],
         [740, "compact"],
@@ -459,7 +459,7 @@ test.describe("009 lead list full width", () => {
       "valid-long-titles",
       "Stadtwerke Musterstadt Verkehrs- und Versorgungsgesellschaft mbH",
       // SC-002: a table from 920 px on, all columns from 1020 px (1000
-      // before 012's one date form, pending owner decision). Near the
+      // before 012's one date form; owner, 2026-12-15). Near the
       // boundary it depends on the pixel ratio (UX N1).
       [
         [900, "cards"],

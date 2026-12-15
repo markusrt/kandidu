@@ -125,8 +125,34 @@
   status buttons): the borders of two `fieldset`s, unchanged by 012 and
   visible on `41fd5c3` (capture at 1280 px, lines at 676/701) → left as is.
   The radio layout defect is with the owner (coordinator: do not touch).
-- Next action: fold in the coordinator's UX findings (T009), get the owner's
-  answer to T005 and the C3 decision (T010). On approval: rebase on
+- **Owner decision on the 011 and 012 gates (chat 2026-12-15, relayed
+  verbatim by the coordinator):** "Alles wie empfohlen aber prüfe bitte
+  diesen Hinweis bevor etwas neues gepusht wird: Deploy job keeps failing
+  on kandidu main In GitHub Actions, the Verify run on main (8c999c9)
+  ended with a failed deploy job on attempt 3 last night at 20:31 UTC,
+  after attempts 1 and 2 also failed; verify and pages-check passed."
+  Coordinator: the deploy note is settled (`8c999c9` a GitHub-side failure;
+  `d8c35ee` deployed green on attempt 1 at 21:07 UTC, live 200; `pnpm
+  ship` now retries it). Meaning for 012, per the recommendations: (1) C3
+  accepted, ship `auto-merge`, but only after 011 is on `main`; (2) T005 =
+  **A**: the lead-list table shows the same form, 009 SC-002 becomes "all
+  columns from 1020 px" (spec Clarifications, FR-003, SC-002); (3) fix the
+  "Vor Ort"/"Online" radios in 012 (FR-011, T012).
+- T012 (2026-12-15): the rule `input:not([type=checkbox]):not([type=file])`
+  gave radios `width: 100%`, padding and border; radios are now excluded
+  too (`style.css`), so `.check-field input` sizes them. Only these two
+  radios exist in the app. New e2e test at 360 and 1280 px (radio ≤ 32 px,
+  label beside it, one line, > 30 px wide, clicking the label checks it):
+  before the fix 0/2 (radio 294 px at 360, 702 px at 1280); after it 2/2.
+  Measured after: radio 21×21, label 53×26 ("Vor Ort") and 49×26
+  ("Online"), 15 px gap, both widths. Captures
+  `.amp/in/artifacts/012/auswahl-vor-ort-online-{360,1280}.png`.
+- `KANDIDU_E2E_PORT=4196 pnpm verify` with T012 (2026-12-15): exit 0; lint
+  22 warnings, 2 infos (= before), typecheck, architecture, unit 455, build,
+  e2e 281 passed / 29 skipped. Portal serves this build.
+- Next action: send T012 to the coordinator; wait for 011 on `main`; then
+  rebase on `origin/main` (011's `alerts(page)` and the empty alert
+  region), `pnpm verify`, tick T010, `pnpm ship --mode auto-merge`. On approval: rebase on
   `origin/main` (011), `pnpm verify`, `pnpm ship --mode auto-merge`.
 
 ## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
