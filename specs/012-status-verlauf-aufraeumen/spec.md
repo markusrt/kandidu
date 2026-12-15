@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Accepted (C3, 2026-12-15), ship after 011
+**Status**: Accepted (C3, 2026-12-15)
 
 **Spec Language**: de-DE
 

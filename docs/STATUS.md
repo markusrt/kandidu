@@ -150,10 +150,24 @@
 - `KANDIDU_E2E_PORT=4196 pnpm verify` with T012 (2026-12-15): exit 0; lint
   22 warnings, 2 infos (= before), typecheck, architecture, unit 455, build,
   e2e 281 passed / 29 skipped. Portal serves this build.
-- Next action: send T012 to the coordinator; wait for 011 on `main`; then
-  rebase on `origin/main` (011's `alerts(page)` and the empty alert
-  region), `pnpm verify`, tick T010, `pnpm ship --mode auto-merge`. On approval: rebase on
-  `origin/main` (011), `pnpm verify`, `pnpm ship --mode auto-merge`.
+- Coordinator check of T012 on the portal (2026-12-15): circle 21×21 at
+  360 and 1280 px, labels on one line, click on "Online" selects, no side
+  scroll, Paket still "Frist 31. Jan. 2027". No open review points.
+- Rebase (2026-12-15) onto `origin/main` `0f5c24c` (011 merged, live): one
+  conflict, both features added a section at the top of this file; kept
+  both. No code conflicts. 011 keeps empty notice regions in the tree;
+  012's tests read the announcement through the single `role="status"`
+  region and use no page-wide `getByRole("alert")`, so `alerts(page)` is
+  not needed. 012 file + c2-a11y + 011 file: 35 passed, 19 skipped.
+  `KANDIDU_E2E_PORT=4196 pnpm verify` on the rebased branch: exit 0; lint 22
+  warnings, 2 infos; typecheck, architecture, unit 455, build, e2e 301
+  passed / 43 skipped.
+- **C3 GATE T010 done** (owner decision above). Spec IDs delivered:
+  US1, US2, FR-001–FR-011, SC-001–SC-005.
+- Ship: `pnpm ship --mode auto-merge` (rebase merge) after this commit;
+  PR, merge commit, run and live URL go into the next branch's first commit.
+- Next action: none for 012 once the ship reports success; 012 is live on
+  `main`. Record the ship result as the first commit of the next branch.
 
 ## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
 
