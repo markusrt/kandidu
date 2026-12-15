@@ -208,3 +208,34 @@ test("012 UX S1: Paket shows a plain-date deadline in the app's form, other text
     await expect(deadline).toHaveText(shown);
   }
 });
+
+for (const width of [360, 1280]) {
+  test(`012 owner: the interview mode radios are normal size with the label beside them (${width} px)`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "both widths are set explicitly on desktop Chromium");
+    await page.setViewportSize({ width, height: 800 });
+    await setupReleasedLead(page, { cvPages: 1, coverPages: 1 });
+    await markSent(page, "2026-12-01");
+    await openStatusAndHistory(page);
+    const group = page.getByRole("group", { name: "Art des Gesprächs" });
+    for (const name of ["Vor Ort", "Online"]) {
+      const radio = group.getByRole("radio", { name });
+      const label = group.getByText(name, { exact: true });
+      const r = await radio.boundingBox();
+      const l = await label.boundingBox();
+      if (!r || !l) throw new Error(`no box for ${name}`);
+      // A normal circle, not a text field (was 702 × 44 px at 1280).
+      expect(r.width, `${name} radio width`).toBeLessThanOrEqual(32);
+      expect(r.height, `${name} radio height`).toBeLessThanOrEqual(32);
+      // The label stands beside the circle on one line.
+      expect(l.x, `${name} label beside`).toBeGreaterThan(r.x + r.width);
+      expect(l.height, `${name} label on one line`).toBeLessThan(40);
+      expect(l.width, `${name} label not squeezed`).toBeGreaterThan(30);
+    }
+    // Choosing by label still works.
+    await group.getByText("Online", { exact: true }).click();
+    await expect(group.getByRole("radio", { name: "Online" })).toBeChecked();
+  });
+}

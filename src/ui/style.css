@@ -231,7 +231,8 @@ textarea,
 button {
   font: inherit;
 }
-input:not([type="checkbox"]):not([type="file"]),
+/* Radios and checkboxes keep their own size (.check-field); 012 owner. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select,
 textarea {
   width: 100%;

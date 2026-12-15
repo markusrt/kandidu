@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: In review (C3 pending)
+**Status**: Accepted (C3, 2026-12-15), ship after 011
 
 **Spec Language**: de-DE
 
@@ -21,9 +21,16 @@
   ab 1020 statt 1000 px (009 SC-002), bei drei üblichen Leads ab 850 statt
   820 px. (Empfehlung A: ja, eine Form in der ganzen App, 009 SC-002 heißt
   dann „ab 1020 px“; B: die Tabelle behält „14.01.2027, 10:30“ und
-  „13.12.2026“ wie 007 FR-005) → A: offen, an den Owner über den
-  Koordinator gestellt; bis zur Antwort gilt die Empfehlung A als
-  Arbeitsstand (FR-003).
+  „13.12.2026“ wie 007 FR-005) → A (Owner, Chat 2026-12-15, über den
+  Koordinator, wörtlich): „Alles wie empfohlen“. Die Tabelle zeigt dieselbe
+  Form; 009 SC-002 heißt jetzt „alle Spalten ab 1020 px“ (FR-003).
+
+### Session 2026-12-15
+
+- Q: Werden die Auswahlpunkte „Vor Ort“/„Online“ auf „Status und Verlauf“
+  (am Desktop 702 px breit, Beschriftung 12 px, schon vor 012) in 012
+  mitbehoben? (Empfehlung des Koordinators: ja, dieselbe Seite) → A (Owner,
+  wörtlich): „Alles wie empfohlen“ (FR-011).
 
 ## Overview
 
@@ -166,8 +173,9 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
   Aktivität und nächster Termin in Tabelle und Karten. Die Angabe MUST in der
   Tabelle in einer Zeile stehen (007 FR-005), und Karten, kompakte und volle
   Tabelle MUST weiter nach den Regeln aus 007, 009 und 010 erscheinen. Die
-  längere Form verschiebt die gemessenen Grenzen um 20 bis 30 px (siehe
-  Clarifications; Entscheidung des Owners offen).
+  längere Form verschiebt die gemessenen Grenzen um 20 bis 30 px; mit
+  langen Namen erscheinen alle Spalten ab 1020 px (009 SC-002, Owner
+  2026-12-15, siehe Clarifications).
 - **FR-004** (US1): Datumsfelder zur Eingabe MUST unverändert bleiben
   (Browser-Darstellung).
 - **FR-005** (US1): Daten in erzeugten Dokumenten (Platzhalter „Datum“ und
@@ -187,6 +195,9 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
 - **FR-009** (US2): Die Meldung „Status geändert: …“ MUST nach dem Wechsel im
   ansagenden Meldungsbereich stehen, und Meldung, Status-Abzeichen und
   Überschrift MUST bei 360 px und 1280 px im sichtbaren Bereich liegen.
+- **FR-011** (US2): Die Auswahlpunkte „Vor Ort“ und „Online“ MUST bei 360
+  und 1280 px als Kreis in normaler Größe erscheinen, die Beschriftung
+  daneben in einer Zeile (Owner 2026-12-15).
 - **FR-010**: Alle Lead-Seiten und die Lead-Liste MUST bei 360 px ohne
   seitliches Scrollen auskommen, per Tastatur bedienbar bleiben und die
   automatische Barrierefreiheitsprüfung ohne Befund bestehen.
@@ -202,7 +213,7 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
 - **SC-002** (US1): Die Tests aus 007, 009 und 010 zu Breiten und Darstellung
   der Lead-Liste bestehen mit der neuen Schreibweise. Geändert sind nur die
   Datumstexte und, nach der Entscheidung des Owners (Clarifications), die
-  Breitengrenzen aus 009 SC-001/SC-002.
+  Breitengrenzen aus 009 SC-001/SC-002 (alle Spalten ab 850 bzw. 1020 px).
 - **SC-003** (US2): Ein e2e-Test belegt nach einem Statuswechsel per Tastatur
   bei 360 px und 1280 px: Fokus auf der Überschrift, Meldung im
   Meldungsbereich, Meldung und Abzeichen im sichtbaren Bereich. Er scheitert
