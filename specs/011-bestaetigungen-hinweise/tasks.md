@@ -49,8 +49,8 @@ a test that fails on `41fd5c3` without retries before the fix (owner brief).
 
 ## Phase 4: Polish & Acceptance (C3)
 
-- [ ] T009 Run `pnpm verify`; capture the affected states at 360 and 1280 px; send the preview URL, gate page and screenshots to the coordinator thread for the UX review and fold in blocker and should-fix findings
-- [ ] T010 [GATE] C3 checkpoint: same procedure as the C1 GATE of the template (run `pnpm verify`; local review with speckit-reviewer instructions; start the preview and confirm the URL responds; update docs/STATUS.md and the spec in the same commit; write specs/011-bestaetigungen-hinweise/review/C3.md from docs/templates/gate-review.md, ≤3 steps; commit); ship mode `auto-merge` (owner rule in AGENTS.md); request explicit acceptance. **STOP**; never mark accepted without a recorded human decision. Before shipping: rebase onto `origin/main` (012), rerun `pnpm verify` (plan R5).
+- [x] T009 Run `pnpm verify`; capture the affected states at 360 and 1280 px; send the preview URL, gate page and screenshots to the coordinator thread for the UX review and fold in blocker and should-fix findings
+- [x] T010 [GATE] C3 checkpoint: same procedure as the C1 GATE of the template (run `pnpm verify`; local review with speckit-reviewer instructions; start the preview and confirm the URL responds; update docs/STATUS.md and the spec in the same commit; write specs/011-bestaetigungen-hinweise/review/C3.md from docs/templates/gate-review.md, ≤3 steps; commit); ship mode `auto-merge` (owner rule in AGENTS.md); request explicit acceptance. **STOP**; never mark accepted without a recorded human decision. Before shipping: rebase onto `origin/main` (012), rerun `pnpm verify` (plan R5).
 
 ---
 
