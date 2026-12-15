@@ -2510,8 +2510,13 @@
   red in the history.
 - Answers passed on verbatim. 011 ships now; 012 builds the radio fix,
   sends images, and ships after 011 is on `main`.
-- Next action: review 012's radio fix; when 011 reports its ship, verify
-  PR, main run and live URL, then tell 012 to rebase and ship.
+- 012 radio fix (`998c753`, local; radios excluded from the text-input
+  rule like checkboxes, FR-011/T012) re-checked on its portal: radio
+  21×21 px at 360 and 1280 px, labels "Vor Ort" 54×26 and "Online" 49×26
+  in one line, clicking the label selects, no sideways scroll. No open
+  findings. 011 PR #28 open, `main` still `d8c35ee`; 012 waits for 011.
+- Next action: when 011 reports its ship, verify PR, main run and live
+  URL, then send 012 the merge commit to rebase and ship.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
