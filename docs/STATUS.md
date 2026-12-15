@@ -324,8 +324,19 @@
   US1, US2, FR-001–FR-011, SC-001–SC-005.
 - Ship: `pnpm ship --mode auto-merge` (rebase merge) after this commit;
   PR, merge commit, run and live URL go into the next branch's first commit.
-- Next action: none for 012 once the ship reports success; 012 is live on
-  `main`. Record the ship result as the first commit of the next branch.
+- **Ship result (2026-12-15, `pnpm ship --mode auto-merge`, exit 0, no
+  retries):** PR <https://github.com/markusrt/kandidu/pull/29>, PR checks
+  green (Verify runs 49476499724 and 49476507732), rebase-merged; `main` =
+  `ff9ca7b`. Main run
+  <https://github.com/markusrt/kandidu/actions/runs/49477591134>: verify,
+  pages-check and deploy green on the first attempt. Live
+  <https://markusrt.github.io/kandidu/> answers 200; bundle
+  `index-CrieGTmO.js` has "Nächste Einladung", no "Aktueller Stand", the
+  month list of `freeDate`; `index-x_96dKI4.css` has
+  `not([type=radio])`.
+- Next action: none for 012; the feature is complete and live. This record
+  (012 thread commit `b964dfb`) reaches `main` with the coordinator's docs
+  branch.
 
 ### Fix T013: lead table at 900 px depends on the date (2026-12-29)
 
@@ -2757,9 +2768,21 @@
   notes; lead delete text names only parts that exist ("0 Kommentare").
 - 012 told to rebase onto `0f5c24c`, use `alerts(page)` for page-wide
   alert lookups, verify and ship.
-- Next action: when 012 reports its ship, verify PR, main run and live
-  URL; then present the open backlog to the owner and ship this docs
-  branch.
+- 012 ship verified by the coordinator (2026-12-15): PR #29 merged 06:14
+  UTC, `main` at `ff9ca7b`, main run 49477591134 attempt 1 success
+  (verify, pages-check, deploy), no ship retries; live URL 200, bundle
+  `index-CrieGTmO.js` has "Nächste Einladung" and no "Aktueller Stand",
+  `index-x_96dKI4.css` has `not([type=radio])`. Feature 012 is complete;
+  its ship record is carried on this branch and the 012 thread is
+  archived. All backlog features from 2026-12-13 (011, 012, ship-script
+  fix) are live.
+- Open backlog presented to the owner 2026-12-15: (a) the project delete
+  text does not name the leads' preparation notes; (b) the lead delete
+  text names parts that do not exist ("0 Kommentare", the note without a
+  note). Recommended: one small Light feature for both delete texts.
+  Also open with the owner: SC-001 of 008 (three test persons).
+- Next action: owner decides on the delete-text feature and on shipping
+  this docs branch by auto-merge.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
