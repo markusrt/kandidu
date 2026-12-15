@@ -327,9 +327,15 @@
   `41fd5c3`; 012 not merged yet). `KANDIDU_E2E_PORT=4196 pnpm verify`:
   exit 0; lint 22 warnings, 2 infos, typecheck, architecture, unit 451
   passed, build, e2e 294 passed / 38 skipped.
-- Next action (state after the merge): 011 is live on `main` via
-  `pnpm ship --mode auto-merge`; the ship record is the first commit of
-  branch `011-bestaetigungen-hinweise-shipped`. 012 rebases onto that
+- **Shipped 2026-12-15** with `pnpm ship --mode auto-merge` (exit 0, no
+  retry needed): PR https://github.com/markusrt/kandidu/pull/28, PR checks
+  green (runs 49472724005, 49472733942), rebase-merged at 05:47 UTC,
+  `main` head `0f5c24c`. Main run 49473817781, attempt 1: `verify`,
+  `pages-check` and `deploy` success. Live https://markusrt.github.io/kandidu/
+  returns 200 and serves `index-CgBR7goz.js` with the new lead delete text
+  and the `.confirm` scroll margin. This record (011 thread commit
+  `a812b81`) reaches `main` with the coordinator's docs branch.
+- Next action: none for 011; the feature is complete. 012 rebases onto that
   `main` and uses `alerts(page)` for page-wide alert lookups. Backlog
   (coordinator): project delete text without the leads' preparation notes;
   N1 lead delete text names only parts that exist.
@@ -2515,8 +2521,18 @@
   21×21 px at 360 and 1280 px, labels "Vor Ort" 54×26 and "Online" 49×26
   in one line, clicking the label selects, no sideways scroll. No open
   findings. 011 PR #28 open, `main` still `d8c35ee`; 012 waits for 011.
-- Next action: when 011 reports its ship, verify PR, main run and live
-  URL, then send 012 the merge commit to rebase and ship.
+- 011 ship verified by the coordinator (2026-12-15): PR #28 merged 05:47
+  UTC, `main` at `0f5c24c`, main run 49473817781 attempt 1 success
+  (verify, pages-check, deploy), live URL 200 serving `index-CgBR7goz.js`
+  with "seine Notiz zur Vorbereitung". Feature 011 is complete; its ship
+  record is carried on this branch and the 011 thread is archived.
+  Backlog from 011: project delete text without the leads' preparation
+  notes; lead delete text names only parts that exist ("0 Kommentare").
+- 012 told to rebase onto `0f5c24c`, use `alerts(page)` for page-wide
+  alert lookups, verify and ship.
+- Next action: when 012 reports its ship, verify PR, main run and live
+  URL; then present the open backlog to the owner and ship this docs
+  branch.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
