@@ -128,10 +128,42 @@
   delete text on the home page also omits the leads' preparation notes.
   Limits: Chromium only, no real screen reader or device, Firefox and
   Safari not checked.
-- Next action: wait for the coordinator's UX review and the owner's C3
-  decision. On acceptance: rebase onto `origin/main` (012 may have merged;
-  watch `HistoryView.tsx`, `style.css`, `de.ts`, e2e alert/status
-  locators), rerun `pnpm verify`, then `pnpm ship --mode auto-merge`.
+- Coordinator UX review (2026-12-13, portal and the 8 captures, Chromium
+  de-DE): 0 blocker, 0 should-fix, 1 nit. Lead delete with "Löschen" at
+  the lower edge: 360×740 card 208–500 in view; 800×700 and 1280×720 the
+  box ends near 703 px (about 1 rem room); focus on "Abbrechen", back to
+  "Löschen" after cancel; no horizontal scroll. Notice regions: status
+  (polite) and alert empty, `display: block`, visible, 0 px; "Gespeichert."
+  lands in role=status on `#/einrichtung/vorlagen`. Nit N1: "0 Kommentare"
+  reads awkwardly and the note is named even without one → backlog.
+  Coordinator recommends 011 ships before 012 (`alerts(page)` and the
+  always-present alert region affect 012's tests).
+- **C3 decision (owner, chat 2026-12-15, relayed verbatim by the
+  coordinator):** "Alles wie empfohlen aber prüfe bitte diesen Hinweis
+  bevor etwas neues gepusht wird: Deploy job keeps failing on kandidu main
+  In GitHub Actions, the Verify run on main (8c999c9) ended with a failed
+  deploy job on attempt 3 last night at 20:31 UTC, after attempts 1 and 2
+  also failed; verify and pages-check passed." Coordinator's reading: C3
+  accepted, ship `auto-merge` first, before 012; the project delete text
+  (leads' notes) and N1 go to the backlog, not into 011. No feedback file.
+  GATE T010 ticked.
+- Deploy hint checked before pushing (2026-12-15): run 49158875748
+  (`8c999c9`) attempt 3 had verify and pages-check success, deploy failure
+  (GitHub side, "Deployment failed, try again later." per coordinator);
+  the next main run 49163080742 (`d8c35ee`, ship retry fix, PR #27) has
+  verify, pages-check and deploy success; https://markusrt.github.io/kandidu/
+  returns 200. No main run since. Nothing blocks the push.
+- Rebased 2026-12-15 onto `origin/main` `d8c35ee` without conflict (main
+  changed only the ship script, its test, README, ADR 007 and STATUS since
+  `41fd5c3`; 012 not merged yet). `KANDIDU_E2E_PORT=4196 pnpm verify`:
+  exit 0; lint 22 warnings, 2 infos, typecheck, architecture, unit 451
+  passed, build, e2e 294 passed / 38 skipped.
+- Next action (state after the merge): 011 is live on `main` via
+  `pnpm ship --mode auto-merge`; the ship record is the first commit of
+  branch `011-bestaetigungen-hinweise-shipped`. 012 rebases onto that
+  `main` and uses `alerts(page)` for page-wide alert lookups. Backlog
+  (coordinator): project delete text without the leads' preparation notes;
+  N1 lead delete text names only parts that exist.
 
 ## 010-lead-liste-layout (parallel feature, started 2026-12-09)
 

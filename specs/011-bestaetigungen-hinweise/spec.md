@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft
+**Status**: Accepted (C3, 2026-12-15)
 
 **Spec Language**: de-DE
 
