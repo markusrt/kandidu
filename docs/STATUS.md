@@ -2814,9 +2814,15 @@
   a dative list ("das Projekt mit 2 Links, 1 gespeicherte Antwort und 3
   Leads mit Verlauf, 2 Kommentaren, …"); split into two nominative
   sentences. Gate goes to the owner after S1.
-- Next action: owner answers the SC-003 fix question; re-check 013 S1 and
-  present its gate; after the fix is on `main`, merge PR #30 and let 013
-  ship.
+  Re-check (`338e41b`): full project text now "Entfernt werden: das
+  Projekt, 2 Links, 1 gespeicherte Antwort und 3 Leads mit ihrem Verlauf.
+  Mit ihnen werden auch 2 Kommentare, 1 Notiz zur Vorbereitung, 2 Pakete
+  und 1 Anschreiben-PDF gelöscht."; second sentence only when present,
+  singular forms for 1 lead / 1 part (FR-004). Box fully in view at 360 px
+  on its image (it reports 349 px margin at 360, 136 px at 1280). No open
+  findings; gate presented to the owner together with the SC-003 question.
+- Next action: owner answers the 013 gate and the SC-003 fix question;
+  after the fix is on `main`, merge PR #30 and let 013 ship.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
