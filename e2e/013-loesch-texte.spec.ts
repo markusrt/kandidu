@@ -146,7 +146,7 @@ test.describe("013 delete prompts", () => {
     });
     await remove.click();
     await expect(confirmation(page).locator("p")).toHaveText(
-      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt mit 2 Links, 1 gespeicherte Antwort und 3 Leads mit Verlauf, 2 Kommentaren, 1 Notiz zur Vorbereitung, 2 Paketen und 1 Anschreiben-PDF. ${KEPT}`,
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt, 2 Links, 1 gespeicherte Antwort und 3 Leads mit ihrem Verlauf. Mit ihnen werden auch 2 Kommentare, 1 Notiz zur Vorbereitung, 2 Pakete und 1 Anschreiben-PDF gelöscht. ${KEPT}`,
     );
     await cancelIn(page).click();
     await expect(remove).toBeFocused();

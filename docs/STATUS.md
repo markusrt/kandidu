@@ -108,9 +108,35 @@
 - Gate page `specs/013-loesch-texte/review/C3.md` written; sent with portal
   and captures to the coordinator for the UX review before the owner sees
   it.
-- Next action: coordinator UX review; fold in blocker and should-fix
-  findings; then the C3 gate (T008) with the owner's answer relayed by the
-  coordinator. Ship only after `main` is green again (coordinator).
+- Coordinator UX review (2026-12-28, the 8 captures and the portal,
+  Chromium de-DE, empty lead at 360×740 and 1280×720): 0 blocker, 1
+  should-fix. Holds: empty lead text live, focus on "Abbrechen", box at
+  233–499 px at 360 px, box ends before the edge at 1280 px as in 011, no
+  side scroll. Answers: packages counted, yes; links counted (only "das
+  Projekt" without links), yes. S1 (was review nit N5): the full project
+  text mixed nominative and dative ("das Projekt mit 2 Links, 1
+  gespeicherte Antwort und 3 Leads mit Verlauf, 2 Kommentaren, …") → two
+  nominative sentences: "Entfernt werden: das Projekt, 2 Links, 1
+  gespeicherte Antwort und 3 Leads mit ihrem Verlauf. Mit ihnen werden auch
+  2 Kommentare, 1 Notiz zur Vorbereitung, 2 Pakete und 1 Anschreiben-PDF
+  gelöscht."; the second sentence only when the leads have such parts; 1
+  lead: "1 Lead mit seinem Verlauf. Mit ihm …"; "wird" when the leads have
+  exactly one such part. Lead text unchanged. Spec US2, FR-003, FR-004,
+  clarifications, plan and gate page updated. Evidence: unit (now 6
+  project cases, also 1 lead + 1 comment, links + answer without leads)
+  failed on the old text, pass now (i18n 53 passed); 013, 011 and
+  `c3-manage` e2e 36 passed, 18 skipped (mobile); new captures: full
+  project text in view at 360 px (room 349 px) and 1280 px (136 px), 013
+  e2e asserts > 15 px. Portal restarted on the new build (bundle has the
+  new text), HTTP 200.
+- `KANDIDU_E2E_PORT=4196 pnpm verify` after S1 (2026-12-28): exit 1 from
+  the 009 SC-003 test only (the `main` failure, allowed by the
+  coordinator); lint 22 warnings, 2 infos, typecheck, architecture, unit
+  35 files / 457 tests, build, e2e 304 passed / 47 skipped / 1 failed.
+- Next action: send the commit, full project text and the 360 px capture
+  to the coordinator; then the C3 gate (T008) with the owner's answer
+  relayed by the coordinator. Ship only after `main` is green again
+  (coordinator); do not ship before that.
 
 ## 012-status-verlauf-aufraeumen (parallel feature, started 2026-12-13)
 

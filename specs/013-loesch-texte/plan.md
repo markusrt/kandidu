@@ -25,8 +25,9 @@ always list every part. The callers are `LeadList.tsx` (one lead) and
 - Both join their parts with one catalog helper: `Intl.ListFormat("de-DE",
   { type: "conjunction" })` ("A, B und C"), and choose "Entfernt wird" /
   "Entfernt werden" by the number of parts. Counts use the existing
-  `plural` helper (`Intl.NumberFormat`), with dative forms for the project's
-  "mit …" list (FR-004).
+  `plural` helper (`Intl.NumberFormat`). The project prompt names the
+  leads' parts in a second nominative sentence ("Mit ihnen werden auch …
+  gelöscht."), only when there are some (FR-004, UX review S1).
 
 ## Technical Context
 
