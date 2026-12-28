@@ -183,6 +183,15 @@ describe("delete prompts name only what exists (013)", () => {
     ).toBe(
       `Lead „Muster AG“ endgültig löschen? Entfernt werden: der Lead mit seinem Verlauf, 1.000 Kommentare und 1 Paket. ${kept}`,
     );
+    expect(
+      de.leads.deletePrompt("Muster AG", {
+        ...noLeadParts,
+        note: true,
+        coverPdf: true,
+      }),
+    ).toBe(
+      `Lead „Muster AG“ endgültig löschen? Entfernt werden: der Lead mit seinem Verlauf, seine Notiz zur Vorbereitung und das hochgeladene Anschreiben-PDF. ${kept}`,
+    );
   });
 
   const emptyProject = {

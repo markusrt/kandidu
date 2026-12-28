@@ -70,7 +70,47 @@
     and `c3-manage`: 36 passed, 18 skipped (mobile). `c3-manage` unchanged:
     its "1 Lead" and "1 gespeicherte Antwort" still hold.
   - Lint 22 warnings, 2 infos (untouched `style.css`), typecheck clean.
-- Next action: T007 (verify, captures, preview, coordinator UX review).
+- `KANDIDU_E2E_PORT=4196 pnpm verify` on `3032691` (2026-12-28): exit 1
+  from one e2e test only. Lint 22 warnings, 2 infos (untouched
+  `style.css`), typecheck, architecture, unit 35 files / 457 tests +
+  script tests, build; e2e 304 passed / 47 skipped / **1 failed: 009
+  SC-003 "at 900 px three usual leads take at most 300 px"** (the `main`
+  failure above, not 013).
+- Local review (Amp subagent with `.claude/agents/speckit-reviewer.md`,
+  fresh context, read-only, on `3032691`): 0 blocker, 2 should-fix, 4 nits.
+  Confirmed: wording matches FR-002/FR-004; verb agreement, plural and
+  dative forms right for every combination; counts match what
+  `deleteLead`/`deleteProject` remove; a stored note is never empty
+  (domain trims, schema `.min(1)`); no text outside the catalog. Fixed: S1
+  gate page cited captures not yet in `review/img/` → added; S2 plan said
+  the 007 test was unchanged → reworded; N3 T001 named 1 package → 2; N4
+  SC-001 coverage: unit case "note + cover PDF only" added (i18n 53
+  passed). Left: N5 "das Projekt mit 1 Link, 1 gespeicherte Antwort …"
+  could read as if "mit" also governed the answer; grammatical and as in
+  FR-004, for the coordinator's UX review. N6 the local `sum` in
+  `Home.tsx` (one prompt, four uses) is fine.
+- T007 (2026-12-28): captures at 360 and 1280 px (2x, Chromium) in
+  `.amp/in/artifacts/013/` (not committed; four copied to
+  `specs/013-loesch-texte/review/img/`, 1x, 64 colors): lead empty (Probe
+  KG) and full (Muster AG), project empty ("Neues Projekt") and full
+  ("Ausbildung 2027"). Inspected: text word for word, both buttons in
+  view, no side scroll; room below the box 43–349 px. A first capture
+  right after a reload showed the empty-lead box at 360 px only about 4 px
+  above the edge: the web font arrived after the box scrolled into view
+  (010's late-font case). With the font loaded, the same box has 16.5 px
+  room (measured in a scratch test), and the 013/011 tests (> 15 px) pass.
+  Not changed by 013: its texts are shorter than or as long as before for
+  that lead.
+- Preview: orb service `kandidu-013-preview` (vite preview of a copy of
+  `dist` in `/tmp/kandidu-013-dist`), portal
+  <https://t-03hi0zhprs5q9tmvm9izs73lh-p20449.onamp.dev/> (Amp sign-in,
+  only while this orb runs), HTTP 200.
+- Gate page `specs/013-loesch-texte/review/C3.md` written; sent with portal
+  and captures to the coordinator for the UX review before the owner sees
+  it.
+- Next action: coordinator UX review; fold in blocker and should-fix
+  findings; then the C3 gate (T008) with the owner's answer relayed by the
+  coordinator. Ship only after `main` is green again (coordinator).
 
 ## 012-status-verlauf-aufraeumen (parallel feature, started 2026-12-13)
 

@@ -44,9 +44,9 @@ separator). Playwright, new `e2e/013-loesch-texte.spec.ts`: the four spec
 texts in the running app (SC-003), the full prompts fully in view at 360 and
 1280 px (SC-004) with the same two-step window technique as 011. Existing
 expectations: `e2e/007-lead-list-widths.spec.ts` (010/011 test that checked
-"seine Notiz zur Vorbereitung, seine Pakete" on leads without them) and
-`e2e/c3-manage.spec.ts` (project text counts) still holds unchanged;
-the 011 file runs unchanged.
+"seine Notiz zur Vorbereitung, seine Pakete" on leads without them) now
+expects the empty-lead text; `e2e/c3-manage.spec.ts` (project text counts)
+still holds unchanged; the 011 file runs unchanged.
 
 **Target Platform**: Browser SPA, GitHub Pages
 

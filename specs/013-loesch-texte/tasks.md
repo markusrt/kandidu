@@ -24,7 +24,7 @@ prompts; Playwright for the texts in the running app and the box in view.
 
 **Independent Test**: empty and full lead in the lead list; compare with FR-002; cancel.
 
-- [x] T001 [US1] src/ui/i18n/index.test.ts: exact `leads.deletePrompt` texts for no parts, 1 comment only, 2 comments + note + 1 package + cover PDF, 1.000 comments (FR-001, FR-002, FR-005, SC-001); see them fail on the old signature/text
+- [x] T001 [US1] src/ui/i18n/index.test.ts: exact `leads.deletePrompt` texts for no parts, 1 comment only, 2 comments + note + 2 packages + cover PDF, note + cover PDF only, 1.000 comments + 1 package (FR-001, FR-002, FR-005, SC-001); see them fail on the old signature/text
 - [x] T002 [US1] src/ui/i18n/de.ts, src/ui/project/LeadList.tsx: `leads.deletePrompt(company, { comments, note, packages, coverPdf })`, parts joined with `Intl.ListFormat`, "Entfernt wird"/"Entfernt werden" by count (FR-001, FR-002, FR-005, plan R1)
 - [x] T003 [US1] e2e/013-loesch-texte.spec.ts: lead list texts for a fresh lead (US1 AS1) and a lead with 2 comments, a note, saved packages and the cover PDF (US1 AS2), box in view at 360 and 1280 px, focus on "Abbrechen" (SC-003, SC-004, FR-006); e2e/007-lead-list-widths.spec.ts expects the empty-lead text
 
