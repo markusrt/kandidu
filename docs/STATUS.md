@@ -2554,8 +2554,16 @@
   text names parts that do not exist ("0 Kommentare", the note without a
   note). Recommended: one small Light feature for both delete texts.
   Also open with the owner: SC-001 of 008 (three test persons).
-- Next action: owner decides on the delete-text feature and on shipping
-  this docs branch by auto-merge.
+- **Owner answer on the delete-text feature and the docs branch (chat
+  2026-12-15, verbatim):** "Okay" to the recommendation of one small Light
+  feature 013 for both delete texts (own thread, Opus 5.5 medium,
+  auto-merge), and "Okay" to shipping this docs branch by auto-merge now.
+- 013 thread started 2026-12-15: T-01a2bccd-1d1e-712e-bfa5-0d6b32c875f5
+  (orb, `anthropic/claude-opus-5-5`, effort medium), from `ff9ca7b`. It
+  sends its preview, gate page and images of both confirmations (empty and
+  full, 360 and 1280 px) here before the owner sees them.
+- Next action: UX-review the 013 preview before its gate; record this
+  docs branch's ship on the next docs branch.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
