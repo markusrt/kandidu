@@ -2803,9 +2803,20 @@
   layout has only about 2 px of slack at 900 px, and the test depends on
   the real date. PR #30 stays open, not merged. 013 was told not to fix it
   and not to ship until `main` is green.
-- Next action: owner decides how to fix the 012 regression of 009 SC-003
-  (recommended: a small fix thread, auto-merge after a coordinator UX
-  check); then merge PR #30 and let 013 ship.
+- Asked the owner 2026-12-28 how to fix it (recommended: a small fix
+  thread, auto-merge after a coordinator UX check); no answer yet.
+- 013 UX review (branch `013-loesch-texte`, gate commit `2f78006`, local),
+  2026-12-28: its 8 images and its portal in Chromium de-DE. Empty lead
+  text live "Entfernt wird: der Lead mit seinem Verlauf." (no "0
+  Kommentare"), focus on "Abbrechen", box 233-499 px at 360×740, no
+  sideways scroll. Its questions: counting packages and links accepted.
+  Should-fix S1 (its nit N5): the full project text mixes a nominative and
+  a dative list ("das Projekt mit 2 Links, 1 gespeicherte Antwort und 3
+  Leads mit Verlauf, 2 Kommentaren, …"); split into two nominative
+  sentences. Gate goes to the owner after S1.
+- Next action: owner answers the SC-003 fix question; re-check 013 S1 and
+  present its gate; after the fix is on `main`, merge PR #30 and let 013
+  ship.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
