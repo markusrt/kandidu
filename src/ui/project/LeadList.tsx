@@ -335,11 +335,12 @@ export function LeadList({ project }: { project: Project }) {
                               ref={revealOnMount}
                             >
                               <p>
-                                {m.leads.deletePrompt(
-                                  lead.company.name,
-                                  lead.comments.length,
-                                  Boolean(lead.coverLetterPdf),
-                                )}
+                                {m.leads.deletePrompt(lead.company.name, {
+                                  comments: lead.comments.length,
+                                  note: Boolean(lead.preparationNote),
+                                  packages: lead.packages.length,
+                                  coverPdf: Boolean(lead.coverLetterPdf),
+                                })}
                               </p>
                               <div className="actions">
                                 <button

@@ -64,10 +64,10 @@ jeweils den Text der Nachfrage mit FR-002 vergleichen, abbrechen.
    der Lead mit seinem Verlauf. Profil, Vorlagen, Nachweise und das
    Lebenslauf-PDF bleiben erhalten.“
 2. **Given** ein Lead mit 2 Kommentaren, einer Notiz zur Vorbereitung,
-   1 Paket und hochgeladenem Anschreiben-PDF, **When** die Person „Löschen“
+   2 Paketen und hochgeladenem Anschreiben-PDF, **When** die Person „Löschen“
    wählt, **Then** lautet die Nachfrage „Lead „Muster AG“ endgültig löschen?
    Entfernt werden: der Lead mit seinem Verlauf, 2 Kommentare, seine Notiz zur
-   Vorbereitung, 1 Paket und das hochgeladene Anschreiben-PDF. Profil,
+   Vorbereitung, 2 Pakete und das hochgeladene Anschreiben-PDF. Profil,
    Vorlagen, Nachweise und das Lebenslauf-PDF bleiben erhalten.“
 3. **Given** ein Lead mit genau 1 Kommentar und sonst nichts, **When** die
    Person „Löschen“ wählt, **Then** heißt es „Entfernt werden: der Lead mit
@@ -101,11 +101,11 @@ abbrechen; bei 360 und 1280 px steht die Nachfrage ganz im Fenster.
    „Projekt „Ausbildung 2027“ endgültig löschen? Entfernt wird: das Projekt.
    Profil, Vorlagen, Nachweise und das Lebenslauf-PDF bleiben erhalten.“
 2. **Given** ein Projekt mit 2 Links, 1 gespeicherten Antwort und 3 Leads,
-   die zusammen 2 Kommentare, 1 Notiz zur Vorbereitung, 3 Pakete und
+   die zusammen 2 Kommentare, 1 Notiz zur Vorbereitung, 2 Pakete und
    1 Anschreiben-PDF haben, **When** die Person „Löschen“ wählt, **Then**
    lautet die Nachfrage „Projekt „Ausbildung 2027“ endgültig löschen?
    Entfernt werden: das Projekt mit 2 Links, 1 gespeicherte Antwort und
-   3 Leads mit Verlauf, 2 Kommentaren, 1 Notiz zur Vorbereitung, 3 Paketen und
+   3 Leads mit Verlauf, 2 Kommentaren, 1 Notiz zur Vorbereitung, 2 Paketen und
    1 Anschreiben-PDF. Profil, Vorlagen, Nachweise und das Lebenslauf-PDF
    bleiben erhalten.“
 3. **Given** ein Projekt mit 1 Link, 1 Antwort und 1 Lead ohne weitere

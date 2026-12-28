@@ -30,7 +30,32 @@
 - Analyze (by hand, 2026-12-28): FR-001–FR-006 and SC-001–SC-004 covered by
   T001–T008 (table in tasks.md); no constitution conflict; no dependency,
   schema or backup change. No gaps.
-- Next action: US1 (T001–T003).
+- Spec examples changed while writing tests: the full lead has 2 packages
+  (not 1), so both "Paket" forms are covered across the examples.
+- US1 done 2026-12-28 (T001–T003). `leads.deletePrompt(company, { comments,
+  note, packages, coverPdf })`; parts joined by `Intl.ListFormat` de-DE,
+  "Entfernt wird"/"Entfernt werden" by count. `expectOpensInView` and
+  `confirmation` moved unchanged from the 011 file to `e2e/flows.ts` so 013
+  reuses the same in-window check. Evidence, Chromium without retries:
+  - Unit (hand-written texts: no parts, 1 comment, full lead, 1.000
+    comments + 1 package) failed on the old catalog ("NaN Kommentare, seine
+    Notiz zur Vorbereitung, seine Pakete"), pass now (i18n 52 passed).
+  - New `e2e/013-loesch-texte.spec.ts` US1 tests (fresh lead text; full lead
+    with 2 comments, note, 2 saved packages, cover PDF; Probe KG in the same
+    project without parts; full prompt in view at 1280 and 360 px with
+    > 15 px room, focus on "Abbrechen"): on `ff9ca7b` (scratch worktree
+    build) 2 of 2 failed ("Entfernt werden: der Lead mit seinem Verlauf, 0
+    Kommentare, seine Notiz zur Vorbereitung, seine Pakete."; "seine Pakete"
+    instead of "2 Pakete"); with the change 2 passed.
+  - `e2e/007-lead-list-widths.spec.ts` (010/011 test now expects the empty
+    lead text) and the 011 file: 36 passed, 31 skipped, **1 failed: 009
+    "at 900 px three usual leads take at most 300 px (SC-003)"**, 314 px.
+    Not 013: the coordinator reported it failing on `main` `ff9ca7b` too
+    (2026-12-28; since 012 "Letzte Aktivität" shows today's date, and on
+    days with wide digits the title wraps to three lines). Owner decides
+    the fix; 013 ships only after `main` is green again (coordinator).
+  - Lint 22 warnings, 2 infos (untouched `style.css`), typecheck clean.
+- Next action: US2 (T004–T006).
 
 ## 012-status-verlauf-aufraeumen (parallel feature, started 2026-12-13)
 

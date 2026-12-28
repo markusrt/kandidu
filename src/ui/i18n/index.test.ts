@@ -145,6 +145,47 @@ describe("free-text dates from the answer (012 FR-005, UX S1)", () => {
   });
 });
 
+describe("delete prompts name only what exists (013)", () => {
+  const kept =
+    "Profil, Vorlagen, Nachweise und das Lebenslauf-PDF bleiben erhalten.";
+  const noLeadParts = {
+    comments: 0,
+    note: false,
+    packages: 0,
+    coverPdf: false,
+  };
+
+  it("lists a lead's parts that exist, with counted forms (FR-001, FR-002)", () => {
+    expect(de.leads.deletePrompt("Muster AG", noLeadParts)).toBe(
+      `Lead „Muster AG“ endgültig löschen? Entfernt wird: der Lead mit seinem Verlauf. ${kept}`,
+    );
+    expect(
+      de.leads.deletePrompt("Muster AG", { ...noLeadParts, comments: 1 }),
+    ).toBe(
+      `Lead „Muster AG“ endgültig löschen? Entfernt werden: der Lead mit seinem Verlauf und 1 Kommentar. ${kept}`,
+    );
+    expect(
+      de.leads.deletePrompt("Muster AG", {
+        comments: 2,
+        note: true,
+        packages: 2,
+        coverPdf: true,
+      }),
+    ).toBe(
+      `Lead „Muster AG“ endgültig löschen? Entfernt werden: der Lead mit seinem Verlauf, 2 Kommentare, seine Notiz zur Vorbereitung, 2 Pakete und das hochgeladene Anschreiben-PDF. ${kept}`,
+    );
+    expect(
+      de.leads.deletePrompt("Muster AG", {
+        ...noLeadParts,
+        comments: 1000,
+        packages: 1,
+      }),
+    ).toBe(
+      `Lead „Muster AG“ endgültig löschen? Entfernt werden: der Lead mit seinem Verlauf, 1.000 Kommentare und 1 Paket. ${kept}`,
+    );
+  });
+});
+
 describe("letter wording", () => {
   it("builds German salutations and dates", () => {
     const fmt = letterFormatter(de);

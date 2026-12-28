@@ -102,6 +102,15 @@ function bytes(size: number): string {
 const plural = (n: number, one: string, many: string) =>
   `${numberFormat.format(n)} ${n === 1 ? one : many}`;
 
+const listFormat = new Intl.ListFormat("de-DE", { type: "conjunction" });
+
+/** "Entfernt wird: A." or "Entfernt werden: A, B und C." (013 FR-002). */
+const removed = (parts: readonly string[]) =>
+  `${parts.length === 1 ? "Entfernt wird" : "Entfernt werden"}: ${listFormat.format(parts)}.`;
+
+const keptOnDelete =
+  "Profil, Vorlagen, Nachweise und das Lebenslauf-PDF bleiben erhalten.";
+
 export const de = {
   locale: "de-DE",
   documentTitle: "Kandidu",
@@ -882,8 +891,27 @@ export const de = {
         : `${numberFormat.format(shown)} von ${plural(total, "Lead", "Leads")}`,
     filteredEmpty: "Keine Leads mit diesem Status.",
     deleteLabel: (company: string) => `Löschen: Lead ${company}`,
-    deletePrompt: (company: string, comments: number, coverPdf: boolean) =>
-      `Lead „${company}“ endgültig löschen? Entfernt werden: der Lead mit seinem Verlauf, ${plural(comments, "Kommentar", "Kommentare")}, seine Notiz zur Vorbereitung, seine Pakete${coverPdf ? " und das hochgeladene Anschreiben-PDF" : ""}. Profil, Vorlagen, Nachweise und das Lebenslauf-PDF bleiben erhalten.`,
+    /** Names only the parts the lead has (013 FR-001, FR-002). */
+    deletePrompt: (
+      company: string,
+      lead: {
+        comments: number;
+        note: boolean;
+        packages: number;
+        coverPdf: boolean;
+      },
+    ) =>
+      `Lead „${company}“ endgültig löschen? ${removed([
+        "der Lead mit seinem Verlauf",
+        ...(lead.comments > 0
+          ? [plural(lead.comments, "Kommentar", "Kommentare")]
+          : []),
+        ...(lead.note ? ["seine Notiz zur Vorbereitung"] : []),
+        ...(lead.packages > 0
+          ? [plural(lead.packages, "Paket", "Pakete")]
+          : []),
+        ...(lead.coverPdf ? ["das hochgeladene Anschreiben-PDF"] : []),
+      ])} ${keptOnDelete}`,
     deleteConfirm: "Ja, Lead löschen",
     deleted: (company: string) => `Lead „${company}“ gelöscht.`,
     open: (company: string) => `Lead öffnen: ${company}`,
