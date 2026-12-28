@@ -311,10 +311,11 @@ export const de = {
         coverPdfs: number;
       },
     ) => {
-      const leadParts = [
-        "Verlauf",
+      const one = parts.leads === 1;
+      // The leads' own parts, in a second sentence (013 UX review S1).
+      const withLeads = [
         ...(parts.comments > 0
-          ? [plural(parts.comments, "Kommentar", "Kommentaren")]
+          ? [plural(parts.comments, "Kommentar", "Kommentare")]
           : []),
         ...(parts.notes > 0
           ? [
@@ -326,16 +327,22 @@ export const de = {
             ]
           : []),
         ...(parts.packages > 0
-          ? [plural(parts.packages, "Paket", "Paketen")]
+          ? [plural(parts.packages, "Paket", "Pakete")]
           : []),
         ...(parts.coverPdfs > 0
           ? [plural(parts.coverPdfs, "Anschreiben-PDF", "Anschreiben-PDFs")]
           : []),
       ];
+      // "wird" only for exactly one thing, such as "1 Kommentar".
+      const single =
+        parts.comments + parts.notes + parts.packages + parts.coverPdfs === 1;
+      const alsoDeleted =
+        parts.leads > 0 && withLeads.length > 0
+          ? ` Mit ${one ? "ihm" : "ihnen"} ${single ? "wird" : "werden"} auch ${listFormat.format(withLeads)} gelöscht.`
+          : "";
       return `Projekt „${project}“ endgültig löschen? ${removed([
-        parts.links > 0
-          ? `das Projekt mit ${plural(parts.links, "Link", "Links")}`
-          : "das Projekt",
+        "das Projekt",
+        ...(parts.links > 0 ? [plural(parts.links, "Link", "Links")] : []),
         ...(parts.responses > 0
           ? [
               plural(
@@ -347,10 +354,10 @@ export const de = {
           : []),
         ...(parts.leads > 0
           ? [
-              `${plural(parts.leads, "Lead", "Leads")} mit ${listFormat.format(leadParts)}`,
+              `${plural(parts.leads, "Lead", "Leads")} mit ${one ? "seinem" : "ihrem"} Verlauf`,
             ]
           : []),
-      ])} ${keptOnDelete}`;
+      ])}${alsoDeleted} ${keptOnDelete}`;
     },
     deleteConfirm: "Ja, Projekt löschen",
     deleted: (project: string) => `Projekt „${project}“ gelöscht.`,

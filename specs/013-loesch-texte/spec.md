@@ -36,7 +36,10 @@ unverändert.
 ## Clarifications
 
 Keine offenen Fragen. Die genauen Formulierungen legt diese Spec fest (FR-002,
-FR-004); der Koordinator prüft sie im UX-Review vor dem Gate.
+FR-004). Im UX-Review (Koordinator, 2026-12-28) blieben Pakete und Links
+gezählt; der Projekt-Text bekam zwei Sätze im Nominativ statt einer Liste,
+die Nominativ und Dativ mischte („das Projekt mit 2 Links, 1 gespeicherte
+Antwort … 2 Kommentaren“).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -80,10 +83,10 @@ jeweils den Text der Nachfrage mit FR-002 vergleichen, abbrechen.
 
 ### User Story 2 - Projekt löschen nennt alles, was mit den Leads verschwindet (Priority: P2)
 
-Wer ein Projekt löscht, liest in der Nachfrage das Projekt mit seinen Links,
-die gespeicherten Antworten und die Leads mit allem, was an ihnen hängt,
-einschließlich der Notizen zur Vorbereitung, jeweils mit Anzahl und nur,
-wenn vorhanden.
+Wer ein Projekt löscht, liest in der Nachfrage das Projekt, seine Links, die
+gespeicherten Antworten und die Leads mit ihrem Verlauf, dann in einem
+zweiten Satz, was an den Leads hängt, einschließlich der Notizen zur
+Vorbereitung, jeweils mit Anzahl und nur, wenn vorhanden.
 
 **Why this priority**: Das Projekt-Löschen entfernt am meisten auf einmal;
 die Notizen zur Vorbereitung sind eigener Text der Person und fehlen heute in
@@ -104,14 +107,15 @@ abbrechen; bei 360 und 1280 px steht die Nachfrage ganz im Fenster.
    die zusammen 2 Kommentare, 1 Notiz zur Vorbereitung, 2 Pakete und
    1 Anschreiben-PDF haben, **When** die Person „Löschen“ wählt, **Then**
    lautet die Nachfrage „Projekt „Ausbildung 2027“ endgültig löschen?
-   Entfernt werden: das Projekt mit 2 Links, 1 gespeicherte Antwort und
-   3 Leads mit Verlauf, 2 Kommentaren, 1 Notiz zur Vorbereitung, 2 Paketen und
-   1 Anschreiben-PDF. Profil, Vorlagen, Nachweise und das Lebenslauf-PDF
-   bleiben erhalten.“
+   Entfernt werden: das Projekt, 2 Links, 1 gespeicherte Antwort und 3 Leads
+   mit ihrem Verlauf. Mit ihnen werden auch 2 Kommentare, 1 Notiz zur
+   Vorbereitung, 2 Pakete und 1 Anschreiben-PDF gelöscht. Profil, Vorlagen,
+   Nachweise und das Lebenslauf-PDF bleiben erhalten.“
 3. **Given** ein Projekt mit 1 Link, 1 Antwort und 1 Lead ohne weitere
    Teile, **When** die Person „Löschen“ wählt, **Then** heißt es „Entfernt
-   werden: das Projekt mit 1 Link, 1 gespeicherte Antwort und 1 Lead mit
-   Verlauf.“
+   werden: das Projekt, 1 Link, 1 gespeicherte Antwort und 1 Lead mit seinem
+   Verlauf.“ ohne zweiten Satz; hat dieser Lead 1 Kommentar, folgt „Mit ihm
+   wird auch 1 Kommentar gelöscht.“
 4. **Given** die längste dieser Nachfragen, **When** sie bei 360 px oder
    1280 px Breite erscheint, **Then** steht sie ganz im Fenster mit Abstand
    zum unteren Rand (011 FR-001), der Fokus liegt auf „Abbrechen“.
@@ -121,8 +125,8 @@ abbrechen; bei 360 und 1280 px steht die Nachfrage ganz im Fenster.
 ### Edge Cases
 
 - Ein Lead hat immer einen Verlauf (beim Übernehmen entsteht der erste
-  Eintrag); „der Lead mit seinem Verlauf“ und „mit Verlauf“ stehen daher
-  immer.
+  Eintrag); „der Lead mit seinem Verlauf“ und „mit ihrem/seinem Verlauf“
+  stehen daher immer.
 - Eine Notiz zur Vorbereitung gilt als vorhanden, wenn sie gespeichert ist;
   ein leeres Feld speichert keine Notiz (006 FR-006).
 - Große Zahlen stehen mit deutschem Tausenderpunkt („1.000 Kommentare“), wie
@@ -149,20 +153,23 @@ abbrechen; bei 360 und 1280 px steht die Nachfrage ganz im Fenster.
   „Entfernt wird“ bei einem Teil, sonst „Entfernt werden“. Die Teile stehen
   mit Komma, die letzten zwei mit „und“ („A, B und C“).
 - **FR-003**: Die Nachfrage zum Löschen eines Projekts nennt nur Teile, die
-  vorhanden sind: das Projekt (immer), mit seinen Links (ab 1), die
-  gespeicherten Antworten (ab 1), die Leads (ab 1) mit allem, was an ihnen
-  hängt, zusammengezählt über alle Leads: Verlauf (immer, wenn es Leads
-  gibt), Kommentare, Notizen zur Vorbereitung, Pakete, Anschreiben-PDFs
-  (jeweils ab 1).
+  vorhanden sind: das Projekt (immer), seine Links (ab 1), die gespeicherten
+  Antworten (ab 1), die Leads (ab 1) mit ihrem Verlauf; in einem zweiten
+  Satz, zusammengezählt über alle Leads, Kommentare, Notizen zur
+  Vorbereitung, Pakete, Anschreiben-PDFs (jeweils ab 1). Ohne diese Teile
+  fällt der zweite Satz weg. Beide Sätze stehen im Nominativ (UX-Review S1,
+  Koordinator 2026-12-28).
 - **FR-004**: Wortlaut der Projekt-Nachfrage: „Projekt „{Titel}“ endgültig
-  löschen? {Verb}: {Liste}. Profil, Vorlagen, Nachweise und das
-  Lebenslauf-PDF bleiben erhalten.“ Listenteile: „das Projekt“ oder „das
-  Projekt mit 1 Link“ / „… mit {n} Links“, „1 gespeicherte Antwort“ / „{n}
-  gespeicherte Antworten“, „1 Lead mit {Teile}“ / „{n} Leads mit {Teile}“.
-  {Teile} der Leads: „Verlauf“, „1 Kommentar“ / „{n} Kommentaren“, „1 Notiz
-  zur Vorbereitung“ / „{n} Notizen zur Vorbereitung“, „1 Paket“ / „{n}
-  Paketen“, „1 Anschreiben-PDF“ / „{n} Anschreiben-PDFs“. {Verb} und die
-  Verbindung mit Komma und „und“ wie FR-002, für beide Listen.
+  löschen? {Verb}: {Liste}.[ Mit {ihm|ihnen} {wird|werden} auch {Teile}
+  gelöscht.] Profil, Vorlagen, Nachweise und das Lebenslauf-PDF bleiben
+  erhalten.“ Listenteile: „das Projekt“, „1 Link“ / „{n} Links“, „1
+  gespeicherte Antwort“ / „{n} gespeicherte Antworten“, „1 Lead mit seinem
+  Verlauf“ / „{n} Leads mit ihrem Verlauf“. {Teile} der Leads: „1 Kommentar“
+  / „{n} Kommentare“, „1 Notiz zur Vorbereitung“ / „{n} Notizen zur
+  Vorbereitung“, „1 Paket“ / „{n} Pakete“, „1 Anschreiben-PDF“ / „{n}
+  Anschreiben-PDFs“. „Mit ihm“ bei 1 Lead, sonst „Mit ihnen“; „wird“, wenn
+  die Leads zusammen genau ein solches Teil haben, sonst „werden“. {Verb}
+  und die Verbindung mit Komma und „und“ wie FR-002, für beide Listen.
 - **FR-005**: Alle Wörter und Zahlenformen der Nachfragen kommen aus dem
   Nachrichtenkatalog (de-DE); Zahlen mit deutscher Zahlenformatierung, die
   Verbindung der Teile mit der Listenformatierung der Sprache (Konstitution
@@ -204,7 +211,8 @@ abbrechen; bei 360 und 1280 px steht die Nachfrage ganz im Fenster.
   mit „seine“ / „das hochgeladene“.
 - Die Links eines Projekts werden mitgezählt, weil ein neues Projekt noch
   keine hat; „das Projekt mit seinen Links“ wäre sonst wieder ein Teil, den
-  es nicht gibt (Prinzip aus Punkt 2 des Auftrags).
+  es nicht gibt (Prinzip aus Punkt 2 des Auftrags). Pakete und Links zählen
+  bestätigt der Koordinator im UX-Review (2026-12-28).
 - Der Antwort-Entwurf und der Kontext eines Projekts gehören zu „das
   Projekt“ und werden nicht eigens genannt (wie bisher).
 - Nur die Sprache de-DE wird ausgeliefert; eine weitere Sprache bräuchte

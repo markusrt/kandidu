@@ -216,7 +216,7 @@ describe("delete prompts name only what exists (013)", () => {
         leads: 1,
       }),
     ).toBe(
-      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt mit 1 Link, 1 gespeicherte Antwort und 1 Lead mit Verlauf. ${kept}`,
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt, 1 Link, 1 gespeicherte Antwort und 1 Lead mit seinem Verlauf. ${kept}`,
     );
     expect(
       de.home.deletePrompt("Ausbildung 2027", {
@@ -229,7 +229,7 @@ describe("delete prompts name only what exists (013)", () => {
         coverPdfs: 1,
       }),
     ).toBe(
-      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt mit 2 Links, 1 gespeicherte Antwort und 3 Leads mit Verlauf, 2 Kommentaren, 1 Notiz zur Vorbereitung, 2 Paketen und 1 Anschreiben-PDF. ${kept}`,
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt, 2 Links, 1 gespeicherte Antwort und 3 Leads mit ihrem Verlauf. Mit ihnen werden auch 2 Kommentare, 1 Notiz zur Vorbereitung, 2 Pakete und 1 Anschreiben-PDF gelöscht. ${kept}`,
     );
     expect(
       de.home.deletePrompt("Ausbildung 2027", {
@@ -242,7 +242,25 @@ describe("delete prompts name only what exists (013)", () => {
         coverPdfs: 2,
       }),
     ).toBe(
-      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt, 2 gespeicherte Antworten und 2 Leads mit Verlauf, 1 Kommentar, 2 Notizen zur Vorbereitung, 1 Paket und 2 Anschreiben-PDFs. ${kept}`,
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt, 2 gespeicherte Antworten und 2 Leads mit ihrem Verlauf. Mit ihnen werden auch 1 Kommentar, 2 Notizen zur Vorbereitung, 1 Paket und 2 Anschreiben-PDFs gelöscht. ${kept}`,
+    );
+    expect(
+      de.home.deletePrompt("Ausbildung 2027", {
+        ...emptyProject,
+        leads: 1,
+        comments: 1,
+      }),
+    ).toBe(
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt und 1 Lead mit seinem Verlauf. Mit ihm wird auch 1 Kommentar gelöscht. ${kept}`,
+    );
+    expect(
+      de.home.deletePrompt("Ausbildung 2027", {
+        ...emptyProject,
+        links: 2,
+        responses: 1,
+      }),
+    ).toBe(
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt, 2 Links und 1 gespeicherte Antwort. ${kept}`,
     );
   });
 });
