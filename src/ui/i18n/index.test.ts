@@ -184,6 +184,58 @@ describe("delete prompts name only what exists (013)", () => {
       `Lead „Muster AG“ endgültig löschen? Entfernt werden: der Lead mit seinem Verlauf, 1.000 Kommentare und 1 Paket. ${kept}`,
     );
   });
+
+  const emptyProject = {
+    links: 0,
+    responses: 0,
+    leads: 0,
+    comments: 0,
+    notes: 0,
+    packages: 0,
+    coverPdfs: 0,
+  };
+
+  it("lists a project's parts and its leads' parts that exist (FR-003, FR-004)", () => {
+    expect(de.home.deletePrompt("Ausbildung 2027", emptyProject)).toBe(
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt wird: das Projekt. ${kept}`,
+    );
+    expect(
+      de.home.deletePrompt("Ausbildung 2027", {
+        ...emptyProject,
+        links: 1,
+        responses: 1,
+        leads: 1,
+      }),
+    ).toBe(
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt mit 1 Link, 1 gespeicherte Antwort und 1 Lead mit Verlauf. ${kept}`,
+    );
+    expect(
+      de.home.deletePrompt("Ausbildung 2027", {
+        links: 2,
+        responses: 1,
+        leads: 3,
+        comments: 2,
+        notes: 1,
+        packages: 2,
+        coverPdfs: 1,
+      }),
+    ).toBe(
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt mit 2 Links, 1 gespeicherte Antwort und 3 Leads mit Verlauf, 2 Kommentaren, 1 Notiz zur Vorbereitung, 2 Paketen und 1 Anschreiben-PDF. ${kept}`,
+    );
+    expect(
+      de.home.deletePrompt("Ausbildung 2027", {
+        ...emptyProject,
+        responses: 2,
+        leads: 2,
+        comments: 1,
+        notes: 2,
+        packages: 1,
+        coverPdfs: 2,
+      }),
+    ).toBe(
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt, 2 gespeicherte Antworten und 2 Leads mit Verlauf, 1 Kommentar, 2 Notizen zur Vorbereitung, 1 Paket und 2 Anschreiben-PDFs. ${kept}`,
+    );
+  });
 });
 
 describe("letter wording", () => {

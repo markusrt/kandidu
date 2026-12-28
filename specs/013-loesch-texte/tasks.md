@@ -34,9 +34,9 @@ prompts; Playwright for the texts in the running app and the box in view.
 
 **Independent Test**: empty and full project on the home page; compare with FR-004; in view at 360 and 1280 px.
 
-- [ ] T004 [US2] src/ui/i18n/index.test.ts: exact `home.deletePrompt` texts for an empty project, 1 link + 1 answer + 1 lead, and the full example of US2 AS2 (FR-003, FR-004, SC-002); see them fail first
-- [ ] T005 [US2] src/ui/i18n/de.ts, src/ui/Home.tsx: `home.deletePrompt(project, { links, responses, leads, comments, notes, packages, coverPdfs })`, lead counts summed in Home over the project's leads (FR-003–FR-005, plan R2)
-- [ ] T006 [US2] e2e/013-loesch-texte.spec.ts: empty project text (US2 AS1) and the full project text (US2 AS2 shape) on the home page, box in view at 360 and 1280 px with > 15 px room, focus on "Abbrechen" (SC-003, SC-004, FR-006); e2e/c3-manage.spec.ts expects the new text; e2e/011-bestaetigungen-hinweise.spec.ts unchanged and green
+- [x] T004 [US2] src/ui/i18n/index.test.ts: exact `home.deletePrompt` texts for an empty project, 1 link + 1 answer + 1 lead, and the full example of US2 AS2 (FR-003, FR-004, SC-002); see them fail first
+- [x] T005 [US2] src/ui/i18n/de.ts, src/ui/Home.tsx: `home.deletePrompt(project, { links, responses, leads, comments, notes, packages, coverPdfs })`, lead counts summed in Home over the project's leads (FR-003–FR-005, plan R2)
+- [x] T006 [US2] e2e/013-loesch-texte.spec.ts: empty project text (US2 AS1) and the full project text (US2 AS2 shape) on the home page, box in view at 360 and 1280 px with > 15 px room, focus on "Abbrechen" (SC-003, SC-004, FR-006); e2e/c3-manage.spec.ts ("1 Lead", "1 gespeicherte Antwort" still hold, unchanged) green; e2e/011-bestaetigungen-hinweise.spec.ts unchanged and green
 
 ---
 

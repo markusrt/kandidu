@@ -298,8 +298,60 @@ export const de = {
       `${status}: ${numberFormat.format(n)}`,
     nextInterview: (when: string) => `Nächster Gesprächstermin: ${when}`,
     deleteLabel: (project: string) => `Löschen: Projekt ${project}`,
-    deletePrompt: (project: string, leads: number, responses: number) =>
-      `Projekt „${project}“ endgültig löschen? Entfernt werden: das Projekt mit seinen Links, ${plural(responses, "gespeicherte Antwort", "gespeicherte Antworten")} und ${plural(leads, "Lead", "Leads")} mit Verlauf, Kommentaren, Paketen und Anschreiben-PDFs. Profil, Vorlagen, Nachweise und das Lebenslauf-PDF bleiben erhalten.`,
+    /** Names only the parts that exist; lead parts summed (013 FR-003, FR-004). */
+    deletePrompt: (
+      project: string,
+      parts: {
+        links: number;
+        responses: number;
+        leads: number;
+        comments: number;
+        notes: number;
+        packages: number;
+        coverPdfs: number;
+      },
+    ) => {
+      const leadParts = [
+        "Verlauf",
+        ...(parts.comments > 0
+          ? [plural(parts.comments, "Kommentar", "Kommentaren")]
+          : []),
+        ...(parts.notes > 0
+          ? [
+              plural(
+                parts.notes,
+                "Notiz zur Vorbereitung",
+                "Notizen zur Vorbereitung",
+              ),
+            ]
+          : []),
+        ...(parts.packages > 0
+          ? [plural(parts.packages, "Paket", "Paketen")]
+          : []),
+        ...(parts.coverPdfs > 0
+          ? [plural(parts.coverPdfs, "Anschreiben-PDF", "Anschreiben-PDFs")]
+          : []),
+      ];
+      return `Projekt „${project}“ endgültig löschen? ${removed([
+        parts.links > 0
+          ? `das Projekt mit ${plural(parts.links, "Link", "Links")}`
+          : "das Projekt",
+        ...(parts.responses > 0
+          ? [
+              plural(
+                parts.responses,
+                "gespeicherte Antwort",
+                "gespeicherte Antworten",
+              ),
+            ]
+          : []),
+        ...(parts.leads > 0
+          ? [
+              `${plural(parts.leads, "Lead", "Leads")} mit ${listFormat.format(leadParts)}`,
+            ]
+          : []),
+      ])} ${keptOnDelete}`;
+    },
     deleteConfirm: "Ja, Projekt löschen",
     deleted: (project: string) => `Projekt „${project}“ gelöscht.`,
     created: "Projekt angelegt.",
