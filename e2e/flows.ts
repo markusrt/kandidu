@@ -10,6 +10,60 @@ import {
 // UI flows shared by journeys. Selectors use visible German labels and roles,
 // the way a person (or a screen reader) finds them.
 
+export const confirmation = (page: Page): Locator => page.locator(".confirm");
+
+/**
+ * 011: opens a confirmation twice per width (plan R2). The first time finds
+ * the element the browser would scroll into view: the focused button, or the
+ * box when the focus stays outside. The second time the window ends in the
+ * middle of that element, so focusing it alone would leave the box's lower
+ * edge outside (010 US3, now for every confirmation).
+ */
+export async function expectOpensInView(
+  page: Page,
+  options: {
+    open: () => Promise<void>;
+    /** The element that takes focus when the box opens, if any. */
+    focus?: Locator;
+    cancel?: () => Promise<void>;
+  },
+): Promise<void> {
+  const box = confirmation(page);
+  const cancel =
+    options.cancel ??
+    (() => box.getByRole("button", { name: "Abbrechen" }).click());
+  for (const width of [1280, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await options.open();
+    await expect(box).toBeVisible();
+    if (options.focus) await expect(options.focus).toBeFocused();
+    const { top, height } = await (options.focus ?? box).evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { top: rect.top + window.scrollY, height: rect.height };
+    });
+    await cancel();
+    await expect(box).toHaveCount(0);
+
+    await page.setViewportSize({ width, height: Math.round(top + height / 2) });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await options.open();
+    if (options.focus) {
+      await expect(options.focus, `${width} px`).toBeFocused();
+    } else {
+      await expect(box.locator(":focus"), `${width} px`).toHaveCount(0);
+    }
+    await expect.soft(box, `${width} px`).toBeInViewport({ ratio: 1 });
+    // Some room to the window edge (011 FR-001: 1rem, minus whole-pixel rounding).
+    const room = await box.evaluate(
+      (el) => window.innerHeight - el.getBoundingClientRect().bottom,
+    );
+    expect.soft(room, `room below the box at ${width} px`).toBeGreaterThan(15);
+    await cancel();
+    await expect(box).toHaveCount(0);
+  }
+}
+
 export async function openHome(page: Page): Promise<void> {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(

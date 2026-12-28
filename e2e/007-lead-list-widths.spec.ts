@@ -619,7 +619,8 @@ test.describe("010 lead list measuring", () => {
     // row by position (plan R5).
     const remove = page.getByRole("button", { name: /^Löschen: Lead / }).last();
     const cancel = page.getByRole("button", { name: "Abbrechen" });
-    // 011 US2: the longer prompt that names the preparation note.
+    // 011 US2; 013: these leads have only their history, so the prompt
+    // names nothing else.
     for (const [width, name] of [
       [360, "cards"],
       [480, "cards"],
@@ -648,7 +649,7 @@ test.describe("010 lead list measuring", () => {
       await remove.click();
       await expect(cancel, name).toBeFocused();
       await expect(alerts(page)).toContainText(
-        "seine Notiz zur Vorbereitung, seine Pakete",
+        "Entfernt wird: der Lead mit seinem Verlauf.",
       );
       await expect.soft(alerts(page), name).toBeInViewport({ ratio: 1 });
       await cancel.click();
