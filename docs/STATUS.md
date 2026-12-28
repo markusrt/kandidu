@@ -2789,8 +2789,23 @@
   (orb, `anthropic/claude-opus-5-5`, effort medium), from `ff9ca7b`. It
   sends its preview, gate page and images of both confirmations (empty and
   full, 360 and 1280 px) here before the owner sees them.
-- Next action: UX-review the 013 preview before its gate; record this
-  docs branch's ship on the next docs branch.
+- Docs PR [#30](https://github.com/markusrt/kandidu/pull/30) (this branch)
+  2026-12-28: `pnpm ship` exit 1, PR `verify` red on
+  `e2e/007-lead-list-widths.spec.ts` "at 900 px three usual leads take at
+  most 300 px (SC-003)": 314 px, also on retry. The PR changes only
+  `docs/STATUS.md`, so `main` `ff9ca7b` has the same failure. Cause,
+  reproduced with a fixed clock (Playwright `clock.setFixedTime`): since
+  012 the "Letzte Aktivität" cell shows today's date as "28. Dez. 2026";
+  with proportional digits it is 2 px wider than "15. Dez. 2026", so
+  "Stelle" shrinks from 186 to 184 px and the title wraps to three lines
+  (rows 84 instead of 62 px). 2026-12-15 passes, 2026-12-28 fails;
+  `tabular-nums` makes it worse (fails on 8./15./28.12. and 20.01.). The
+  layout has only about 2 px of slack at 900 px, and the test depends on
+  the real date. PR #30 stays open, not merged. 013 was told not to fix it
+  and not to ship until `main` is green.
+- Next action: owner decides how to fix the 012 regression of 009 SC-003
+  (recommended: a small fix thread, auto-merge after a coordinator UX
+  check); then merge PR #30 and let 013 ship.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
