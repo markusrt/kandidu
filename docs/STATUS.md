@@ -55,7 +55,22 @@
     days with wide digits the title wraps to three lines). Owner decides
     the fix; 013 ships only after `main` is green again (coordinator).
   - Lint 22 warnings, 2 infos (untouched `style.css`), typecheck clean.
-- Next action: US2 (T004–T006).
+- US2 done 2026-12-28 (T004–T006). `home.deletePrompt(project, { links,
+  responses, leads, comments, notes, packages, coverPdfs })`, lead parts
+  summed in `Home.tsx`; dative forms in the leads' "mit …" list. Evidence,
+  Chromium without retries:
+  - Unit (empty project; 1 link + 1 answer + 1 lead; full example of US2
+    AS2; no links with plural notes and cover PDFs) failed on the old
+    catalog, pass now (i18n 53 passed).
+  - New US2 e2e tests (new project; full project with 2 links, 1 answer,
+    3 leads, 2 comments, 1 note, 2 packages, 1 cover PDF, in view at 1280
+    and 360 px with > 15 px room): on `ff9ca7b` 2 of 2 failed ("das
+    Projekt mit seinen Links, 0 gespeicherte Antworten und 0 Leads …";
+    full: no notes, no counts); with the change the 013 file, the 011 file
+    and `c3-manage`: 36 passed, 18 skipped (mobile). `c3-manage` unchanged:
+    its "1 Lead" and "1 gespeicherte Antwort" still hold.
+  - Lint 22 warnings, 2 infos (untouched `style.css`), typecheck clean.
+- Next action: T007 (verify, captures, preview, coordinator UX review).
 
 ## 012-status-verlauf-aufraeumen (parallel feature, started 2026-12-13)
 

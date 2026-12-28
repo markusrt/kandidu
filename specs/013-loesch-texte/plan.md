@@ -45,7 +45,7 @@ texts in the running app (SC-003), the full prompts fully in view at 360 and
 1280 px (SC-004) with the same two-step window technique as 011. Existing
 expectations: `e2e/007-lead-list-widths.spec.ts` (010/011 test that checked
 "seine Notiz zur Vorbereitung, seine Pakete" on leads without them) and
-`e2e/c3-manage.spec.ts` (project text counts) are updated to the new text;
+`e2e/c3-manage.spec.ts` (project text counts) still holds unchanged;
 the 011 file runs unchanged.
 
 **Target Platform**: Browser SPA, GitHub Pages
@@ -85,4 +85,4 @@ catalog.
 ## Risks
 
 - A test elsewhere asserts the old wording → found by grep (`007`,
-  `c3-manage`) and updated in the same story.
+  `c3-manage`) and updated where the wording changed (007).

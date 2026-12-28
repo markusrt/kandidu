@@ -18,6 +18,9 @@ const SETUP_STEP: Readonly<Record<SetupKey, SetupStep>> = {
   coverLetter: "vorlagen",
 };
 
+const sum = <T,>(items: readonly T[], count: (item: T) => number) =>
+  items.reduce((total, item) => total + count(item), 0);
+
 export function Home() {
   const m = useMessages();
   const snapshot = useSnapshot();
@@ -205,11 +208,17 @@ export function Home() {
                   {deleting === project.id ? (
                     <div className="confirm" role="alert" ref={revealOnMount}>
                       <p>
-                        {m.home.deletePrompt(
-                          project.title,
-                          leads.length,
-                          project.responses.length,
-                        )}
+                        {m.home.deletePrompt(project.title, {
+                          links: project.links.length,
+                          responses: project.responses.length,
+                          leads: leads.length,
+                          comments: sum(leads, (l) => l.comments.length),
+                          notes: sum(leads, (l) => (l.preparationNote ? 1 : 0)),
+                          packages: sum(leads, (l) => l.packages.length),
+                          coverPdfs: sum(leads, (l) =>
+                            l.coverLetterPdf ? 1 : 0,
+                          ),
+                        })}
                       </p>
                       <div className="actions">
                         <button

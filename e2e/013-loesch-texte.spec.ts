@@ -4,11 +4,13 @@ import {
   addProjectLink,
   alerts,
   confirmation,
+  createProject,
   createProjectWithLeads,
   expectOpensInView,
   fillProfile,
   gotoLeadStep,
   gotoProjectStep,
+  openHome,
   openLead,
   openStatusAndHistory,
   releaseLead,
@@ -110,6 +112,44 @@ test.describe("013 delete prompts", () => {
       `Lead „Probe KG“ endgültig löschen? Entfernt wird: der Lead mit seinem Verlauf. ${KEPT}`,
     );
     await cancelIn(page).click();
+
+    await expectOpensInView(page, {
+      open: () => remove.click(),
+      focus: cancelIn(page),
+    });
+  });
+
+  test("US2: a new project's prompt names only the project", async ({
+    page,
+  }) => {
+    await createProject(page, "Ausbildung 2027");
+    await openHome(page);
+    const remove = page.getByRole("button", {
+      name: "Löschen: Projekt Ausbildung 2027",
+    });
+    await remove.click();
+    await expect(confirmation(page).locator("p")).toHaveText(
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt wird: das Projekt. ${KEPT}`,
+    );
+    await expect(cancelIn(page)).toBeFocused();
+    await cancelIn(page).click();
+    await expect(remove).toBeFocused();
+  });
+
+  test("US2: a full project's prompt names its leads' notes and counts, in view at 1280 and 360 px", async ({
+    page,
+  }) => {
+    await fullProject(page);
+    await openHome(page);
+    const remove = page.getByRole("button", {
+      name: "Löschen: Projekt Ausbildung 2027",
+    });
+    await remove.click();
+    await expect(confirmation(page).locator("p")).toHaveText(
+      `Projekt „Ausbildung 2027“ endgültig löschen? Entfernt werden: das Projekt mit 2 Links, 1 gespeicherte Antwort und 3 Leads mit Verlauf, 2 Kommentaren, 1 Notiz zur Vorbereitung, 2 Paketen und 1 Anschreiben-PDF. ${KEPT}`,
+    );
+    await cancelIn(page).click();
+    await expect(remove).toBeFocused();
 
     await expectOpensInView(page, {
       open: () => remove.click(),
