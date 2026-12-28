@@ -1,5 +1,37 @@
 # Current handoff
 
+## 013-loesch-texte (active feature, started 2026-12-28)
+
+- Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (chat
+  2026-12-28), from two 011 review items (STATUS 011: project delete text
+  without the leads' preparation notes; nit N1 lead delete text names parts
+  that do not exist). Owner decision (chat 2026-12-15, verbatim, on the
+  recommendation to build both as one small Light feature): "Okay". Amp
+  thread T-01a2bccd-1d1e-712e-bfa5-0d6b32c875f5.
+- Branch: **`013-loesch-texte`** (local, from `origin/main` `ff9ca7b`, 011
+  and 012 shipped).
+- **Delivery Mode: Light** (one C3 gate), set by the brief. Reason: wording
+  of two existing confirmations; no workflow, data, or deletion change.
+- Ship mode: **`auto-merge`** (AGENTS.md owner rule). Before shipping:
+  rebase on `origin/main`, rerun `pnpm verify`.
+- Environment: Node 24.21.0 in `~/.local/node` (SHA-256 checked against
+  nodejs.org SHASUMS256), pnpm 10.34.7 via corepack. Model routing: Amp
+  session; `pnpm models:check` not applicable; no `[ROUTINE]` tasks.
+- Findings before any change (`ff9ca7b`, code reading): the lead prompt
+  always lists comments (also "0 Kommentare"), the note and the packages;
+  the project prompt omits the leads' preparation notes and always lists
+  links, answers and leads, though a new project has no links (domain
+  `createProject` starts with `links: []`). Deletion itself
+  (`deleteLead`/`deleteProject` in storage) removes the lead record with
+  history, comments, note, packages and the cover PDF file.
+- Spec decisions (no marker, for the coordinator's UX review): exact texts
+  in spec FR-002/FR-004; packages counted like comments ("1 Paket"); links
+  counted ("das Projekt mit 2 Links", or "das Projekt" without links).
+- Analyze (by hand, 2026-12-28): FR-001–FR-006 and SC-001–SC-004 covered by
+  T001–T008 (table in tasks.md); no constitution conflict; no dependency,
+  schema or backup change. No gaps.
+- Next action: US1 (T001–T003).
+
 ## 012-status-verlauf-aufraeumen (parallel feature, started 2026-12-13)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (chat
