@@ -1,6 +1,6 @@
 # Current handoff
 
-## 013-loesch-texte (active feature, started 2026-12-28)
+## 013-loesch-texte (C3 accepted 2026-12-29; ship waits for a green main)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (chat
   2026-12-28), from two 011 review items (STATUS 011: project delete text
@@ -133,10 +133,30 @@
   the 009 SC-003 test only (the `main` failure, allowed by the
   coordinator); lint 22 warnings, 2 infos, typecheck, architecture, unit
   35 files / 457 tests, build, e2e 304 passed / 47 skipped / 1 failed.
-- Next action: send the commit, full project text and the 360 px capture
-  to the coordinator; then the C3 gate (T008) with the owner's answer
-  relayed by the coordinator. Ship only after `main` is green again
-  (coordinator); do not ship before that.
+- Coordinator confirmed S1 (2026-12-28): two clear sentences, box and
+  buttons fully in view at 360 px, gate page fits; nothing left open from
+  the UX review. Gate presented to the owner.
+- **C3 decision (owner, chat 2026-12-29, relayed verbatim by the
+  coordinator):** "Alles wie empfohlen". The coordinator's recommendations
+  it refers to: (1) accept C3, ship `auto-merge`, but only once `main` is
+  green again; (2) the 009 SC-003 failure on `main` is fixed by a separate
+  fix thread, not by 013. No feedback file. GATE T008 ticked; spec status
+  Accepted (C3, 2026-12-29).
+- Before shipping (coordinator): wait for the coordinator's message with
+  the merge commit of the SC-003 fix on `main`; then rebase onto
+  `origin/main`, `pnpm verify` must pass completely, `pnpm ship --mode
+  auto-merge`; report PR, merge commit, main run, live URL and open items
+  to the coordinator.
+- Rebased 2026-12-29 onto `origin/main` `1e1c9bc` (SC-003 fix `0cd7eb5`,
+  PR #31) without conflict. `KANDIDU_E2E_PORT=4196 pnpm verify`: exit 0;
+  lint 22 warnings, 2 infos (untouched `style.css`), typecheck,
+  architecture, unit 35 files / 457 tests, build, e2e 306 passed / 48
+  skipped, 0 failed.
+- Exact next action (state after the merge): 013 is live on `main` via
+  `pnpm ship --mode auto-merge`: both delete prompts name only what exists
+  (lead list and home page). The ship record (PR, merge commit, main run,
+  live URL) is the first commit of branch `013-loesch-texte-shipped`, which
+  reaches `main` with the next PR. No open 013 items.
 
 ## 012-status-verlauf-aufraeumen (parallel feature, started 2026-12-13)
 
