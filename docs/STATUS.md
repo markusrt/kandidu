@@ -2834,8 +2834,21 @@
   real slack at 900 px for any date, same date form in the table (owner's
   choice A), thresholds unchanged unless asked, date-independent test with
   a fixed clock and the widest date.
-- Next action: UX-check the fix at 900 and 1280 px; after it is on
-  `main`, rebase and ship PR #30, then let 013 rebase and ship.
+- Fix UX check (branch `012-lead-table-900-fix`, `1059567`, local),
+  2026-12-29. Its finding: the widest date is "30. Sept. 2028" (94 px);
+  on `ff9ca7b` September dates also break 009 SC-001/SC-002 (only compact
+  table at 850 and 1020 px). Fix: the full table drops the outer padding of
+  its first and last column ("Stelle" +16 px, text flush with heading and
+  filters); compact table unchanged, tested 830/850/980/1020 px grid holds
+  for any date. With "30. Sept. 2028" and three leads at 900 px: table
+  247 px, title wraps to three lines only below about 891 px (9 px slack).
+  All e2e/007 tests run with a fixed clock; on `ff9ca7b` 4 fail, with the
+  fix 18 pass. Checked here: its 4 images, and its portal (real date
+  29.12., one lead) at 880/890/900/1280 px: full table, rows 62 px, first
+  column text at the h1's left edge (32/144 px), no sideways scroll.
+  Thresholds stay (no shift for more slack). OK given to ship.
+- Next action: verify the fix's ship; then rebase and ship PR #30, and
+  send 013 the merge commit to rebase and ship.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
