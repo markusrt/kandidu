@@ -20,6 +20,16 @@ const COLUMNS = [
   "Aktionen",
 ];
 
+/** Since 012 "Letzte Aktivität" shows the day a lead was saved, so widths
+ * depend on the date. Every test here runs on the day with the widest date
+ * in the table font ("30. Sept. 2028", 94 px; "1. Juli 2031" is 71 px), so
+ * results do not change with the real date. */
+const WIDEST_DAY = new Date("2028-09-30T12:00:00Z");
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(WIDEST_DAY);
+});
+
 const layout = (page: Page) =>
   page.locator(".lead-list").getAttribute("data-layout");
 
@@ -481,17 +491,28 @@ test.describe("009 lead list full width", () => {
     });
   }
 
-  test("at 900 px three usual leads take at most 300 px (SC-003)", async ({
-    page,
-  }) => {
-    await createProjectWithLeads(page, "valid-three-leads");
-    await addInterview(page, "Muster AG");
-    await reloadAt(page, 900);
-    const height = await page
-      .locator(".lead-table")
-      .evaluate((el) => el.getBoundingClientRect().height);
-    expect(height).toBeLessThanOrEqual(300);
-  });
+  // The widest date, and the day main failed with 314 px: "Stelle" lost 2 px
+  // to the date against "15. Dez. 2026" and wrapped to three lines.
+  for (const [day, shown] of [
+    [WIDEST_DAY, "30. Sept. 2028"],
+    [new Date("2026-12-28T12:00:00Z"), "28. Dez. 2026"],
+  ] as const) {
+    test(`at 900 px three usual leads take at most 300 px on ${shown} (SC-003)`, async ({
+      page,
+    }) => {
+      await page.clock.setFixedTime(day);
+      await createProjectWithLeads(page, "valid-three-leads");
+      await addInterview(page, "Muster AG");
+      expect(await reloadAt(page, 900)).toBe("table");
+      await expect(
+        page.locator('td[data-label="Letzte Aktivität"]').first(),
+      ).toHaveText(shown);
+      const height = await page
+        .locator(".lead-table")
+        .evaluate((el) => el.getBoundingClientRect().height);
+      expect(height).toBeLessThanOrEqual(300);
+    });
+  }
 
   test("the bar keeps its steps, mark and keyboard order; other steps keep the column (US2)", async ({
     page,

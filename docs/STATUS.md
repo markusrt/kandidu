@@ -169,6 +169,60 @@
 - Next action: none for 012 once the ship reports success; 012 is live on
   `main`. Record the ship result as the first commit of the next branch.
 
+### Fix T013: lead table at 900 px depends on the date (2026-12-29)
+
+- Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08, owner
+  decision (chat 2026-12-29, verbatim): "Alles wie empfohlen" (a small fix
+  thread; the table gets real room at 900 px; the test no longer depends on
+  the date; the coordinator checks 900 px before the merge). Triage: bug
+  within the accepted spec → fix task T013 in 012 (009 SC-003). Amp thread
+  T-01a2c1ab-378c-70d9-ba16-fb61448872ee. Branch `012-lead-table-900-fix`
+  from `ff9ca7b`. Ship mode `auto-merge` (owner rule). Feature 013 and the
+  coordinator's docs PR #30 wait for this merge; their files are untouched.
+- Cause (`ff9ca7b`, Chromium, 900 px, three usual leads + appointment):
+  every column except "Stelle" is at its minimum (header "Unternehmen" 104
+  px, nowrap status chip 200, appointment 142, activity date, "Löschen" 96),
+  so "Stelle" gets the rest. It needs about 186 px for two lines. With
+  "15. Dez. 2026" it got 186.2 (table 247 px), with "28. Dez. 2026" 184.4
+  and with "30. Sept. 2028" 181 → three lines, rows 84 px, table 314 px.
+  Widest date in the table font (all days 2026–2035, rendered width):
+  "30. Sept. 2028" and other September days with digits 0/2/4/8, 94 px;
+  "28. Dez. 2026" 87 px; narrowest "1. Juli 2031" 71 px.
+- The switch points depend on the date too (table min-content + 64 px
+  gutters): full table for usual leads from 829 px ("1. Mai 2027") to
+  about 851 px (Sept.), for long names 1003 to about 1025 px. So on `ff9ca7b` 009 SC-001/
+  SC-002 fail on September days: with the clock at 30 Sept 2028 the 009
+  reload test shows "compact" at 850 and at 1020 px.
+- Fix (`style.css`): the full table (only `data-layout="table"`, not the
+  compact one, not the delete confirmation row) drops the left padding of
+  its first and the right padding of its last column, so text lines up with
+  heading and filters and "Stelle" gains 16 px. The compact table keeps its
+  padding, so its switch points (741/915 px) do not move. The full table's
+  switch points move 16 px earlier: usual leads 813 to about 835 px, long
+  names 987 to about 1009 px, i.e. at the widest date still compact at 830/980 px and
+  full at 850/1020 px, now for every date.
+- Measured with the fix, 900 px, "30. Sept. 2028": table 247 px (header 61,
+  rows 62), columns 99 / 195 / 200 / 142 / 112 / 88 px; "Stelle" wraps to
+  three lines below about 891 px (9 px room; before: none). With "28. Dez.
+  2026": columns 99 / 198.5 / 200 / 142 / 108 / 88, wraps below 886 px.
+  More room would need the full table to appear earlier than the 830/850
+  px grid (owner question, not done).
+- Tests (`e2e/007-lead-list-widths.spec.ts`): every test runs on a fixed
+  clock at 30 Sept 2028 (`page.clock.setFixedTime`); SC-003 runs on that
+  day and on 28 Dec 2026 and also checks the layout and the shown date.
+  On `ff9ca7b` (`style.css` stashed, rebuilt): both SC-003 tests fail with
+  314 px; the whole file 4 failed (both SC-003, 009 reload at 850 and 1020
+  px) / 14 passed. With the fix: whole file 18 passed (Chromium).
+- Captures (not committed): `.amp/in/artifacts/lead-list-900-before.png`,
+  `lead-list-900-after.png`, `lead-list-1280-after.png`,
+  `lead-list-1280-confirm-after.png`.
+- Preview: orb service `kandidu-preview`, portal
+  <https://t-03hi8ddel6vdtsbkfc4rp327i-p26974.onamp.dev/> (Amp sign-in,
+  only while this orb runs).
+- Next action: coordinator checks 900 px; after the OK rebase on
+  `origin/main`, `pnpm verify`, `pnpm ship --mode auto-merge`, record the
+  ship result as the first commit of the next branch.
+
 ## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (chat

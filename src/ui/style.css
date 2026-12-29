@@ -775,6 +775,19 @@ td {
 .lead-list[data-layout="compact"] .lead-table :is(th, td):nth-child(5) {
   display: none;
 }
+/* The full table aligns its outer columns with the list's edges: the 16 px
+   go to "Stelle", which at 900 px otherwise wrapped to three lines on days
+   with a wide date such as "30. Sept. 2028" (009 SC-003). The compact table
+   keeps its padding, so its switch points stay where 009/012 set them. */
+.lead-list[data-layout="table"]
+  .lead-table
+  tr:not(.confirm-row)
+  > :first-child {
+  padding-inline-start: 0;
+}
+.lead-list[data-layout="table"] .lead-table tr:not(.confirm-row) > :last-child {
+  padding-inline-end: 0;
+}
 th {
   color: var(--muted);
   font-weight: var(--weight-bold);

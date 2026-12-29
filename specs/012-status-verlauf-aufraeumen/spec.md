@@ -143,6 +143,10 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
   führende Null.
 - Monate ohne Abkürzung (März, Mai, Juni, Juli) stehen ausgeschrieben, wie
   von `Intl` vorgegeben; „Sept.“ hat vier Buchstaben.
+- Die Breite des Datums wechselt mit dem Tag: „30. Sept. 2028“ ist in der
+  Tabellenschrift 94 px breit, „28. Dez. 2026“ 87 px, „1. Juli 2031“ 71 px.
+  Lead-Liste und Breitengrenzen (009 SC-001 bis SC-003) gelten für jedes
+  Datum (Fix 2026-12-29, T013).
 - Ein Datum ohne Tageszeitzone (Statuswechsel, Kommentar, Versand) zeigt den
   gespeicherten Tag, in jeder Zeitzone des Geräts (wie heute).
 - Frist und Beginn sind Freitext aus der Antwort des Sprachmodells. Ist der
@@ -214,6 +218,9 @@ Meldung und Abzeichen bei 360 px und 1280 px im sichtbaren Bereich liegen.
   der Lead-Liste bestehen mit der neuen Schreibweise. Geändert sind nur die
   Datumstexte und, nach der Entscheidung des Owners (Clarifications), die
   Breitengrenzen aus 009 SC-001/SC-002 (alle Spalten ab 850 bzw. 1020 px).
+  Die Tests laufen mit fester Uhr am Tag mit dem breitesten Datum („30.
+  Sept. 2028“), damit ihr Ergebnis nicht vom echten Datum abhängt (Fix
+  2026-12-29, T013).
 - **SC-003** (US2): Ein e2e-Test belegt nach einem Statuswechsel per Tastatur
   bei 360 px und 1280 px: Fokus auf der Überschrift, Meldung im
   Meldungsbereich, Meldung und Abzeichen im sichtbaren Bereich. Er scheitert

@@ -51,6 +51,12 @@ formatters; Playwright for dates across pages and for focus and announcement.
 
 ---
 
+## Phase 4: Fix after acceptance (bug within the spec)
+
+- [x] T013 [US1] Coordinator 2026-12-29 (owner: "Alles wie empfohlen"): `main` `ff9ca7b` failed 009 SC-003 on 28 Dec 2026 (314 px > 300): the activity date "28. Dez. 2026" took 2 px from "Stelle", which wrapped to three lines. e2e/007-lead-list-widths.spec.ts runs every test on a fixed clock at the widest date "30. Sept. 2028" and checks SC-003 on that day and on 28 Dec 2026; src/ui/style.css drops the outer padding of the full table (not the compact one) so "Stelle" gains 16 px and the tested switch points stay (009 SC-001–SC-003, 012 FR-003, SC-002). Record that the SC-003 tests and the 850/1020 px boundaries fail on `ff9ca7b` with that clock
+
+---
+
 ## Dependencies & Execution Order
 
 T001 → T002 → T003 → T004 → T005 (US1, one commit) → T006 → T007 → T008
@@ -71,7 +77,7 @@ the catalog change is cross-cutting and the rest is small.
 | FR-011 | T012 |
 | FR-010 | T005, T009 (existing 360 px and axe tests) |
 | SC-001 | T004 |
-| SC-002 | T005 |
+| SC-002 | T005, T013 |
 | SC-003 | T006 |
 | SC-004 | T008 |
 | SC-005 | T009, T010 |
