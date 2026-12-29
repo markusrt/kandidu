@@ -219,9 +219,24 @@
 - Preview: orb service `kandidu-preview`, portal
   <https://t-03hi8ddel6vdtsbkfc4rp327i-p26974.onamp.dev/> (Amp sign-in,
   only while this orb runs).
-- Next action: coordinator checks 900 px; after the OK rebase on
-  `origin/main`, `pnpm verify`, `pnpm ship --mode auto-merge`, record the
-  ship result as the first commit of the next branch.
+- Coordinator check and OK (2026-12-29, portal, Chromium de-DE, real date
+  29 Dec, one lead): full table at 880, 890 and 900 px, rows 62 px, no side
+  scroll; first column flush with the `h1` (32 px at 900, 144 px at 1280);
+  delete confirmation at 1280 px as before; measurement with
+  "30. Sept. 2028" accepted. Verbatim: "Grenzen bitte nicht verschieben.
+  9 px für das breiteste mögliche Datum reichen, solange der Test es
+  bewacht, und die Grenzen sind vom Owner angenommen." Then: "OK von mir,
+  bitte shippen".
+- `origin/main` still `ff9ca7b`: no rebase needed.
+- `KANDIDU_E2E_PORT=4300 pnpm verify` on `1059567` (2026-12-29, Node
+  24.21.0, pnpm 10.34.7): exit 0; lint 22 warnings, 2 infos (= before),
+  typecheck, architecture, unit 35 files / 455 tests, build, e2e 302 passed
+  / 44 skipped. Model routing: Amp session, `pnpm models:check` not
+  applicable; nothing delegated.
+- Ship: `pnpm ship --mode auto-merge` after this commit.
+- Next action (state after the merge): T013 is live on `main`, which is
+  green again; Feature 013 and docs PR #30 can merge. Record the ship
+  result as the first commit of the next branch.
 
 ## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
 
