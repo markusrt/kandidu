@@ -42,8 +42,8 @@ prompts; Playwright for the texts in the running app and the box in view.
 
 ## Phase 3: Polish & Acceptance (C3)
 
-- [ ] T007 Run `pnpm verify`; capture both confirmations empty and full at 360 and 1280 px; start a preview portal; send URL, gate page and captures to the coordinator thread for the UX review and fold in blocker and should-fix findings
-- [ ] T008 [GATE] C3 checkpoint: same procedure as AGENTS.md "Checkpoints and handoff" (run `pnpm verify`; local review with speckit-reviewer instructions; check the preview URL; update docs/STATUS.md and the spec in the same commit; write specs/013-loesch-texte/review/C3.md from docs/templates/gate-review.md, ≤3 steps; commit); request explicit acceptance. **STOP**; never mark accepted without a recorded human decision. Ship mode `auto-merge` (AGENTS.md owner rule); before shipping rebase on `origin/main` and rerun `pnpm verify`.
+- [x] T007 Run `pnpm verify`; capture both confirmations empty and full at 360 and 1280 px; start a preview portal; send URL, gate page and captures to the coordinator thread for the UX review and fold in blocker and should-fix findings
+- [x] T008 [GATE] C3 checkpoint: same procedure as AGENTS.md "Checkpoints and handoff" (run `pnpm verify`; local review with speckit-reviewer instructions; check the preview URL; update docs/STATUS.md and the spec in the same commit; write specs/013-loesch-texte/review/C3.md from docs/templates/gate-review.md, ≤3 steps; commit); request explicit acceptance. **STOP**; never mark accepted without a recorded human decision. Ship mode `auto-merge` (AGENTS.md owner rule); before shipping rebase on `origin/main` and rerun `pnpm verify`.
 
 ---
 
