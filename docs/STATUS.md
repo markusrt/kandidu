@@ -1,6 +1,6 @@
 # Current handoff
 
-## 013-loesch-texte (C3 accepted 2026-12-29; ship waits for a green main)
+## 013-loesch-texte (done and shipped 2026-12-29)
 
 - Brief: coordinator thread T-01a23578-c538-731b-9580-20ee32e62c08 (chat
   2026-12-28), from two 011 review items (STATUS 011: project delete text
@@ -152,11 +152,22 @@
   lint 22 warnings, 2 infos (untouched `style.css`), typecheck,
   architecture, unit 35 files / 457 tests, build, e2e 306 passed / 48
   skipped, 0 failed.
-- Exact next action (state after the merge): 013 is live on `main` via
-  `pnpm ship --mode auto-merge`: both delete prompts name only what exists
-  (lead list and home page). The ship record (PR, merge commit, main run,
-  live URL) is the first commit of branch `013-loesch-texte-shipped`, which
-  reaches `main` with the next PR. No open 013 items.
+- Ship result (2026-12-29, `pnpm ship --mode auto-merge`, exit 0, no
+  retries): PR <https://github.com/markusrt/kandidu/pull/32>, both PR
+  verify runs (52524646597, 52524657891) success; merged by rebase, `main`
+  `2d188ca` (013 commits `d3b6e9e`..`2d188ca` on top of `1e1c9bc`); main
+  run <https://github.com/markusrt/kandidu/actions/runs/52526103474>,
+  attempt 1: verify, pages-check and deploy success. Live
+  <https://markusrt.github.io/kandidu/> HTTP 200; bundle
+  `assets/index-k0z5gY8-.js` contains `Mit ${r?"ihm":"ihnen"}
+  ${c?"wird":"werden"} auch … gelöscht.` and "Entfernt wird"/"Entfernt
+  werden". The script commented the deploy on PR #32; remote branch
+  deleted.
+- Exact next action: 013 is live on `main`: both delete prompts name only
+  what exists (lead list and home page). This ship record (013 thread commit
+  `a31294d`) reaches `main` with the coordinator's docs PR #30. No open
+  013 items. Next
+  on `main`: the coordinator's docs PR #30.
 
 ## 012-status-verlauf-aufraeumen (parallel feature, started 2026-12-13)
 
@@ -2789,10 +2800,10 @@
   note). Recommended: one small Light feature for both delete texts.
   Also open with the owner: SC-001 of 008 (three test persons).
 - **Owner answer on the delete-text feature and the docs branch (chat
-  2026-12-15, verbatim):** "Okay" to the recommendation of one small Light
+  2026-12-28, verbatim):** "Okay" to the recommendation of one small Light
   feature 013 for both delete texts (own thread, Opus 5.5 medium,
   auto-merge), and "Okay" to shipping this docs branch by auto-merge now.
-- 013 thread started 2026-12-15: T-01a2bccd-1d1e-712e-bfa5-0d6b32c875f5
+- 013 thread started 2026-12-28: T-01a2bccd-1d1e-712e-bfa5-0d6b32c875f5
   (orb, `anthropic/claude-opus-5-5`, effort medium), from `ff9ca7b`. It
   sends its preview, gate page and images of both confirmations (empty and
   full, 360 and 1280 px) here before the owner sees them.
@@ -2860,8 +2871,15 @@
   `main` is green again. Its ship record is carried on this branch and the
   fix thread is archived. 013 told to rebase onto `1e1c9bc`, verify and
   ship first; this docs branch (PR #30) follows.
-- Next action: verify 013's ship; then carry its ship record, archive the
-  013 thread, and ship PR #30.
+- 013 ship verified by the coordinator (2026-12-29): PR #32 merged 13:01
+  UTC, `main` at `2d188ca`, main run 52526103474 attempt 1 success
+  (verify, pages-check, deploy), no ship retries; live URL 200, bundle
+  `index-k0z5gY8-.js` has "Entfernt wird"/"Entfernt werden". Feature 013
+  is complete; its ship record is carried on this branch and the 013
+  thread is archived. No feature thread is running. Open with the owner:
+  008 SC-001 (three test persons).
+- Next action: this docs branch ships as PR #30 by auto-merge (owner
+  "Okay", 2026-12-28); record its ship on the next docs branch.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
