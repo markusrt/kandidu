@@ -132,7 +132,10 @@ Schritte vergleichen.
   Spalten (heute: Karten bis 1600 px). Geändert am Gate C3 (Skizze: 980 px;
   gemessen 1000 px bei Pixelverhältnis 1, 980 px bei Pixelverhältnis 2).
 - **SC-003**: Bei 900 px Fensterbreite ist die Liste mit drei Leads üblicher
-  Namenslänge höchstens 300 px hoch (heute 772 px als Karten).
+  Namenslänge höchstens 300 px hoch (heute 772 px als Karten), an jedem Tag:
+  Seit 012 steht das Datum der letzten Aktivität in der Tabelle. Geprüft mit
+  fester Uhr am breitesten Datum „30. Sept. 2028“ (Fix 2026-12-29, siehe
+  012 T013).
 - **SC-004**: Bei keiner geprüften Breite von 320 px bis 1600 px scrollt die
   Seite seitlich.
 - **SC-005**: Die Schritte „Links“, „Prompt“ und „Antwort“ sehen bei 1280 px
