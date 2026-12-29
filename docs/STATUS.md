@@ -2821,8 +2821,21 @@
   singular forms for 1 lead / 1 part (FR-004). Box fully in view at 360 px
   on its image (it reports 349 px margin at 360, 136 px at 1280). No open
   findings; gate presented to the owner together with the SC-003 question.
-- Next action: owner answers the 013 gate and the SC-003 fix question;
-  after the fix is on `main`, merge PR #30 and let 013 ship.
+- **Owner answer on the 013 gate and the SC-003 fix (chat 2026-12-29,
+  verbatim):** "Alles wie empfohlen". So: 013 C3 accepted (auto-merge once
+  `main` is green); the SC-003 regression gets its own fix thread
+  (recorded as a fix task in 009/012, no new feature), coordinator UX check
+  at 900 px before its auto-merge. Passed on verbatim to 013, which records
+  it and waits. 013 reported gate step 8 done (`763739a`, local: answer
+  verbatim in STATUS, T007/T008 ticked, spec Accepted C3 2026-12-29); it
+  ships only after the fix's merge commit and a fully green verify.
+- Fix thread started 2026-12-29: T-01a2c1ab-378c-70d9-ba16-fb61448872ee
+  (orb, `anthropic/claude-opus-5-5`, effort medium), from `ff9ca7b`. Brief:
+  real slack at 900 px for any date, same date form in the table (owner's
+  choice A), thresholds unchanged unless asked, date-independent test with
+  a fixed clock and the widest date.
+- Next action: UX-check the fix at 900 and 1280 px; after it is on
+  `main`, rebase and ship PR #30, then let 013 rebase and ship.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
