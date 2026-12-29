@@ -402,10 +402,17 @@
   typecheck, architecture, unit 35 files / 455 tests, build, e2e 302 passed
   / 44 skipped. Model routing: Amp session, `pnpm models:check` not
   applicable; nothing delegated.
-- Ship: `pnpm ship --mode auto-merge` after this commit.
-- Next action (state after the merge): T013 is live on `main`, which is
-  green again; Feature 013 and docs PR #30 can merge. Record the ship
-  result as the first commit of the next branch.
+- Ship result (2026-12-29, `pnpm ship --mode auto-merge`, exit 0, no
+  retries): PR <https://github.com/markusrt/kandidu/pull/31>, PR checks
+  green (verify ×2), rebase-merged as `0cd7eb5` (fix) and `1e1c9bc` (docs)
+  on `main`. Main run
+  <https://github.com/markusrt/kandidu/actions/runs/52521425493>: verify
+  7m12s, pages-check, deploy 51s, all success on attempt 1. Live
+  <https://markusrt.github.io/kandidu/> serves the new rule (checked in
+  the deployed CSS). Preview service `kandidu-preview` stopped.
+- Next action: none for T013; `main` is green again, Feature 013 and docs
+  PR #30 can merge. This record (fix thread commit `dd61792`) reaches
+  `main` with the coordinator's docs branch.
 
 ## 011-bestaetigungen-hinweise (parallel feature, started 2026-12-13)
 
@@ -2847,8 +2854,14 @@
   29.12., one lead) at 880/890/900/1280 px: full table, rows 62 px, first
   column text at the h1's left edge (32/144 px), no sideways scroll.
   Thresholds stay (no shift for more slack). OK given to ship.
-- Next action: verify the fix's ship; then rebase and ship PR #30, and
-  send 013 the merge commit to rebase and ship.
+- Fix ship verified by the coordinator (2026-12-29): PR #31 merged 12:33
+  UTC, `main` at `1e1c9bc` (fix `0cd7eb5`), main run 52521425493 attempt
+  1 success (verify, pages-check, deploy), no ship retries, live URL 200.
+  `main` is green again. Its ship record is carried on this branch and the
+  fix thread is archived. 013 told to rebase onto `1e1c9bc`, verify and
+  ship first; this docs branch (PR #30) follows.
+- Next action: verify 013's ship; then carry its ship record, archive the
+  013 thread, and ship PR #30.
 
 ## 004-template-download (parallel feature, started 2026-12-01)
 
